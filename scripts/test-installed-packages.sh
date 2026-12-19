@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# 署名済み一覧と公開Gitだけを使う。ビルドスクリプトは許可しない。
+set -euo pipefail
+root=$PWD
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+unset HAJIMU_ALLOW_SCRIPTS HAJIMU_REGISTRY HAJIMU_REGISTRY_PUBLIC_KEY
+export GIT_TERMINAL_PROMPT=0
+runner="$root/nihongo"
+target=$1
+count=0
+while read -r name; do
+  [[ $name =~ ^[a-zA-Z0-9_]+$ ]]
+  echo "::group::$name"
+  mkdir "$work/$name"
+  cd "$work/$name"
+  "$runner" pkg init
+  "$runner" pkg add "$name"
+  jq -e --arg name "$name" --arg os "$target" '.packages[$name][$os] | length == 64' hajimu.lock
+  test -f "hajimu_packages/$name/hajimu-prebuilt.hjp"
+  printf '取り込む "%s" として 試験\n表示("load-ok")\n' "$name" > check.jp
+  "$runner" pkg audit
+  "$runner" check.jp | grep load-ok
+  mv hajimu_packages first-install
+  "$runner" pkg install
+  "$runner" pkg audit
+  "$runner" check.jp | grep load-ok
+  "$runner" pkg remove "$name"
+  test ! -d "hajimu_packages/$name"
+  echo "::endgroup::"
+  count=$((count+1))
+done < <(jq -r '.packages | keys[]' "$root/registry/index.json" | tr -d '\r')
+test "$count" -eq 12
+echo "$target: $count packages passed"

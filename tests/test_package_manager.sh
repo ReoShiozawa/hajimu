@@ -163,4 +163,52 @@ fi
 mv "$WORK/parent.safe" hajimu_packages/sample_parent/hajimu.json
 "$HAJIMU_BIN" pkg audit
 
+# 登録コミットは開発ブランチより古くても取得でき、lockだけで復元できる。
+mkdir "$WORK/pinned"
+cd "$WORK/pinned"
+export HAJIMU_REGISTRY="$WORK/catalog.json"
+unset HAJIMU_REGISTRY_PUBLIC_KEY
+jq -n --arg source "$WORK/source" --arg commit "$old_commit" \
+  '{schema_version:1,packages:{sample_pkg:{version:"1.2.3",description:"sample",source:$source,commit:$commit}}}' > "$HAJIMU_REGISTRY"
+"$HAJIMU_BIN" pkg --help
+"$HAJIMU_BIN" pkg init
+"$HAJIMU_BIN" パッケージ 詳細 sample_pkg | grep -q "$old_commit"
+if "$HAJIMU_BIN" pkg add sample_pkg --typo; then exit 1; fi
+"$HAJIMU_BIN" pkg add sample_pkg
+test "$(jq -r '.packages.sample_pkg.commit' hajimu.lock)" = "$old_commit"
+jq -e '.dependencies.sample_pkg.source == null' hajimu.json
+mv "$HAJIMU_REGISTRY" "$WORK/old.json"
+mv hajimu_packages "$WORK/old_packages"
+"$HAJIMU_BIN" pkg install
+"$HAJIMU_BIN" pkg audit
+new_commit=$(git -C "$WORK/source" rev-parse HEAD)
+jq --arg commit "$new_commit" '.packages.sample_pkg |= (.version="1.3.0" | .commit=$commit)' \
+  "$WORK/old.json" > "$HAJIMU_REGISTRY"
+"$HAJIMU_BIN" pkg outdated | grep -q '更新可'
+"$HAJIMU_BIN" pkg update sample_pkg
+test "$(jq -r '.packages.sample_pkg.commit' hajimu.lock)" = "$new_commit"
+"$HAJIMU_BIN" パッケージ 更新確認 | grep -q '一致'
+jq '.packages.sample_pkg.version="1.4.0"' "$WORK/old.json" > "$HAJIMU_REGISTRY"
+if "$HAJIMU_BIN" pkg update sample_pkg; then exit 1; fi
+test "$(jq -r '.packages.sample_pkg.commit' hajimu.lock)" = "$new_commit"
+"$HAJIMU_BIN" pkg audit
+
+mv hajimu_packages/sample_pkg/main.jp "$WORK/missing.jp"
+if "$HAJIMU_BIN" pkg audit; then exit 1; fi
+mv "$WORK/missing.jp" hajimu_packages/sample_pkg/main.jp
+
+# 古い成果物が残っていても、ビルドに失敗した版を導入済みにしない。
+cd "$WORK/sample_native"
+printf 'old' > sample_native.hjp
+jq '.build="exit 1"' hajimu.json > next.json
+mv next.json hajimu.json
+git add sample_native.hjp hajimu.json
+git commit -q -m stale
+jq -n --arg source "$PWD" --arg commit "$(git rev-parse HEAD)" \
+  '{schema_version:1,packages:{sample_native:{version:"1.0.0",distribution:"source",source:$source,commit:$commit}}}' > "$HAJIMU_REGISTRY"
+cd "$WORK/pinned"
+if "$HAJIMU_BIN" pkg add --allow-scripts sample_native; then exit 1; fi
+test ! -d hajimu_packages/sample_native
+jq -e '.packages.sample_native == null' hajimu.lock
+"$HAJIMU_BIN" pkg audit
 echo "Package manager checks passed"

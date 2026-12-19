@@ -895,7 +895,7 @@ typedef struct {
     char version[PACKAGE_MAX_VERSION];
     char source[PACKAGE_MAX_PATH];
     char description[512];
-    char macos_runtime[128];
+    char runtime[192];
     PackageBinaries binaries;
     char commit[65];
     char distribution[16];
@@ -983,7 +983,13 @@ static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entr
         if (strcmp(key, "version") == 0) p = json_parse_string(p, entry->version, sizeof(entry->version));
         else if (strcmp(key, "source") == 0) p = json_parse_string(p, entry->source, sizeof(entry->source));
         else if (strcmp(key, "description") == 0) p = json_parse_string(p, entry->description, sizeof(entry->description));
-        else if (!strcmp(key, "macos_runtime")) p = json_parse_string(p, entry->macos_runtime, sizeof(entry->macos_runtime));
+#if defined(__APPLE__)
+        else if (!strcmp(key, "macos_runtime")) p = json_parse_string(p, entry->runtime, sizeof(entry->runtime));
+#elif defined(_WIN32)
+        else if (!strcmp(key, "windows_runtime")) p = json_parse_string(p, entry->runtime, sizeof(entry->runtime));
+#elif defined(__linux__)
+        else if (!strcmp(key, "linux_runtime")) p = json_parse_string(p, entry->runtime, sizeof(entry->runtime));
+#endif
         else if (!strcmp(key, "commit")) p = json_parse_string(p, entry->commit, sizeof(entry->commit));
         else if (!strcmp(key, "distribution")) p = json_parse_string(p, entry->distribution, sizeof(entry->distribution));
         else if (strcmp(key, "sha256") == 0) p = json_parse_string(p, entry->checksum, sizeof(entry->checksum));
@@ -1634,9 +1640,7 @@ static int package_install_spec(const char *name_or_url,
                     safe_copy(registry_commit, sizeof(registry_commit), entry->commit);
                     safe_copy(distribution, sizeof(distribution), entry->distribution);
                     binaries = entry->binaries;
-#ifdef __APPLE__
-                    if (entry->macos_runtime[0]) printf("実行時に必要: %s\n", entry->macos_runtime);
-#endif
+                    if (entry->runtime[0]) printf("実行時に必要: %s\n", entry->runtime);
                     if (!expected_checksum[0]) {
                         safe_copy(expected_checksum, sizeof(expected_checksum), entry->checksum);
                     }
@@ -2848,9 +2852,7 @@ int package_info(const char *name) {
            name, entry->version, entry->description, entry->source,
            entry->commit[0] ? entry->commit : "未指定", distribution_label(entry));
     if (!file_exists(PACKAGE_MANIFEST_FILE)) puts("初回のみ: hajimu pkg init");
-#ifdef __APPLE__
-    if (entry->macos_runtime[0]) printf("実行時に必要: %s\n", entry->macos_runtime);
-#endif
+    if (entry->runtime[0]) printf("実行時に必要: %s\n", entry->runtime);
     printf("追加: hajimu pkg add %s\n", name);
     if (*binary_hash(&entry->binaries))
         printf("配布物 SHA-256: %s\n", binary_hash(&entry->binaries));

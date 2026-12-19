@@ -3,9 +3,9 @@
 # はじむ — ローカルビルド + GitHub Release スクリプト
 # =============================================================================
 # 使い方:
-#   ./release.sh v1.3.1          macOS ビルド → タグ → GitHub Release
+#   ./release.sh v1.3.1          macOS ビルド → タグ → CIでドラフト作成
 #   ./release.sh v1.3.1 --win    macOS + Windows クロスコンパイル
-#   ./release.sh v1.3.1 --push   ビルドなし、コード push + タグ + Release のみ
+#   ./release.sh v1.3.1 --push   ローカルビルドを省略（配布検査は必須）
 # =============================================================================
 set -euo pipefail
 
@@ -28,7 +28,7 @@ if [[ -z "$VERSION" ]]; then
   echo ""
   echo "  <バージョン>   v1.3.1 形式 (v は自動付与)"
   echo "  --win          Windows クロスコンパイルも行う (mingw 必要)"
-  echo "  --push         ビルドせず push + Release 作成のみ"
+  echo "  --push         ローカルビルドを省略"
   exit 1
 fi
 
@@ -36,13 +36,16 @@ fi
 
 echo "=== はじむ $VERSION リリース ==="
 
-# ---------- gh CLI チェック ----------
-if ! command -v gh >/dev/null 2>&1; then
-  echo "⚠ gh CLI が見つかりません (brew install gh)"
-  echo "  ビルドとタグは行いますが Release 作成はスキップします"
-  HAS_GH=false
-else
-  HAS_GH=true
+[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
+if [[ "$(git branch --show-current)" != main || -n "$(git status --porcelain)" ]]; then
+  echo "リリース前に main の変更を確認し、必要なファイルをコミットしてください。" >&2
+  exit 1
+fi
+openssl dgst -sha256 -verify registry/public-key.pem -signature registry/index.json.sig registry/index.json
+node scripts/package-binaries.cjs --strict
+if git rev-parse --verify --quiet "refs/tags/$VERSION" >/dev/null; then
+  echo "タグが既に存在します: $VERSION" >&2
+  exit 1
 fi
 
 # ---------- ビルド ----------
@@ -68,37 +71,7 @@ if [[ "$PUSH_ONLY" == false ]]; then
   fi
 fi
 
-# ---------- Git タグ & Push ----------
-echo "--- Git push ---"
-git add -A
-git diff --cached --quiet || git commit -m "release: $VERSION"
-git push origin HEAD
-
-if git rev-parse "$VERSION" >/dev/null 2>&1; then
-  echo "  タグ $VERSION は既に存在します"
-else
-  git tag -a "$VERSION" -m "Release $VERSION"
-  echo "  タグ作成: $VERSION"
-fi
-git push origin "$VERSION"
-
-# ---------- GitHub Release ----------
-if [[ "$HAS_GH" == true ]]; then
-  # dist/ 内のファイルをアップロード
-  ASSETS=()
-  for f in dist/*; do
-    [[ -f "$f" ]] && ASSETS+=("$f")
-  done
-
-  if [[ ${#ASSETS[@]} -gt 0 ]]; then
-    echo "--- GitHub Release 作成 ---"
-    gh release create "$VERSION" "${ASSETS[@]}" \
-      --title "はじむ $VERSION" \
-      --generate-notes 2>/dev/null || \
-    gh release upload "$VERSION" "${ASSETS[@]}" --clobber 2>/dev/null || \
-    echo "⚠ Release 作成/アップロードに失敗 (手動で対応してください)"
-  fi
-fi
-
-echo ""
-echo "=== リリース完了: $VERSION ==="
+# 公開処理は Actions に一本化し、ローカルの dist/ や未コミット変更を送らない。
+git tag -a "$VERSION" -m "Release $VERSION" HEAD
+git push --atomic origin HEAD:refs/heads/main "refs/tags/$VERSION"
+echo "タグを送信しました。Actions の成功後に Release ドラフトを確認してください。"

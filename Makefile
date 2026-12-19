@@ -354,6 +354,10 @@ install: $(TARGET)
 	@echo "パッケージ仕様をインストール中 → $(SHARE_DIR)/"
 	@mkdir -p $(SHARE_DIR)/registry $(SHARE_DIR)/schemas
 	cp registry/index.json registry/index.json.sig registry/public-key.pem $(SHARE_DIR)/registry/
+	@mkdir -p $(SHARE_DIR)/registry/binaries
+	cp registry/binaries/*.hjp $(SHARE_DIR)/registry/binaries/
+	@mkdir -p $(SHARE_DIR)/registry/licenses
+	cp registry/licenses/*.txt $(SHARE_DIR)/registry/licenses/
 	cp schemas/*.json $(SHARE_DIR)/schemas/
 	@mkdir -p $(SHARE_DIR)/tools
 	cp tools/*.cjs $(SHARE_DIR)/tools/

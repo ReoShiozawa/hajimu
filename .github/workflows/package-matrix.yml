@@ -3,6 +3,7 @@ on:
   push:
     branches: [codex/package-matrix-151]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -44,6 +45,7 @@ jobs:
         shell: msys2 {0}
         run: bash scripts/native-packages.sh windows-x64
       - uses: actions/upload-artifact@v4
+        if: hashFiles('build/packages/*/*.hjp') != ''
         with:
           name: plugins-${{ matrix.target }}
           path: build/packages/${{ matrix.target }}/

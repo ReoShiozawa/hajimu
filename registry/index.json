@@ -7,8 +7,11 @@
       "commit": "b72d48e72b920087d9cd6ade17a44a1cc498d743",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_cel",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "xlsx、CSV、セル、範囲を扱う表計算パッケージ",
-      "macos-arm64": "744f9e54dbf1d43b924febeaed289e09af5d58f6e0f5449a5dfca904acc6f147"
+      "macos-arm64": "744f9e54dbf1d43b924febeaed289e09af5d58f6e0f5449a5dfca904acc6f147",
+      "linux-x64": "5368e8cdf1f02f3338d57d4dd0bb3ebc55c51b712fe322736e14328e722bbc32",
+      "windows-x64": "315b79d44c099191f5ec951b10f89d94de76c0e1a406caea1e4807f5c5e8a34e"
     },
     "engine_2d": {
       "version": "1.2.0",
@@ -16,16 +19,22 @@
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_2d",
       "description": "2D物理・タイルマップエンジン",
-      "macos-arm64": "bcd05fda8bc52f69aaf29c7c5f88716a2471bd3d2ed57269099733a864ff978b"
+      "macos-arm64": "bcd05fda8bc52f69aaf29c7c5f88716a2471bd3d2ed57269099733a864ff978b",
+      "linux-x64": "af9afb0b94eef1b62c5054cb2cabce474facb0bdd0b73885265315fefdf8c5c8",
+      "windows-x64": "19a5669c428d87aaf92c3cbcf3f4857d800ac6ac9c3b340c5aaa6cc92b70fc39"
     },
     "engine_3d": {
       "version": "2.0.0",
       "commit": "8c9080c264b4291dc7cd32c8b7ab1469fca2bf34",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_3d",
+      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
+      "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "OpenGLベースの3Dエンジン",
-      "macos-arm64": "036d2619a7d980a182c04ef298f4679e7b13b7cef657b48db1cebdad46371f81"
+      "macos-arm64": "036d2619a7d980a182c04ef298f4679e7b13b7cef657b48db1cebdad46371f81",
+      "linux-x64": "840685b41de8c5252b1ea896fbfb0258b94a864d37b5dc06c131d37414b364a5",
+      "windows-x64": "bab3dd51ac9473aa65db0fdce17eb65e79fef6ac82a746ccaaa14a4844d2d6ec"
     },
     "engine_audio": {
       "version": "1.3.0",
@@ -33,15 +42,20 @@
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_audio",
       "description": "BGM・効果音向けオーディオエンジン",
-      "macos-arm64": "c2f5582bca64203dee3e77cb5510a5077c8e700ef90f57d2d5fb721ba494b9ca"
+      "macos-arm64": "c2f5582bca64203dee3e77cb5510a5077c8e700ef90f57d2d5fb721ba494b9ca",
+      "linux-x64": "9a28a8297b27c9e06066acee5a2caee6dac9b013f2e6e27d59153573defe7bd9",
+      "windows-x64": "a3768d07e08393d22a3204f5e341c43913bb6dbd94440eef4283206795a2d91d"
     },
     "engine_core": {
       "version": "1.1.0",
       "commit": "e2297e3c474c81e235992a056c64648be1d5b238",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_core",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll",
       "description": "ECS、RenderGraph、VFS、入力、タスク実行基盤",
-      "macos-arm64": "c15509087f480681bae3cc14523b7bc791c650bf141484aac5151c2b18fca446"
+      "macos-arm64": "c15509087f480681bae3cc14523b7bc791c650bf141484aac5151c2b18fca446",
+      "linux-x64": "c3eed1de76ccec30797dff7d30fb903252bf5847a080cca2c7c4b18f312607a8",
+      "windows-x64": "8f0f154d925a5bb7271c3facd2a798bd6e5df56a91fd052305a7bdadee77004e"
     },
     "engine_physics": {
       "version": "1.0.0",
@@ -49,16 +63,22 @@
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_physics",
       "description": "剛体、コライダー、ジョイントを扱う物理エンジン",
-      "macos-arm64": "b2a10220afddbd6b465554acb411d8a3fcb62e771f41b3951a92a1a66d300d7a"
+      "macos-arm64": "b2a10220afddbd6b465554acb411d8a3fcb62e771f41b3951a92a1a66d300d7a",
+      "linux-x64": "39816fb6a8ac480de5fc41b67b01230f4dc70015b8df9eaf25a1ad2c32d10b74",
+      "windows-x64": "31a9b8840933b070bd0437b81102519161f4d0c93d8f48bc5352f99e8a480ffd"
     },
     "engine_render": {
       "version": "1.4.1",
       "commit": "63cdbb34a695e930e01d1e67b45aad3947c9bb72",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_render",
+      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
+      "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "SDL2とOpenGLによる2D描画エンジン",
-      "macos-arm64": "c7e917726200c8938685a66cff84db541f23fde26903721e84d7dc96a06ef2fd"
+      "macos-arm64": "c7e917726200c8938685a66cff84db541f23fde26903721e84d7dc96a06ef2fd",
+      "linux-x64": "ae076cfe1b721b0893d4eb70a2fd911215232ab5ac000d1c78b5dceac0f4d240",
+      "windows-x64": "c4b7fe7a644b8a218fb8ff8443ffd6f65c35db3721c026a025a5ce4598b99819"
     },
     "engine_rpg": {
       "version": "1.3.0",
@@ -66,7 +86,9 @@
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_rpg",
       "description": "バトル、データベース、会話、セーブ機能",
-      "macos-arm64": "61a0814fd23a870e3adeaf81008fe272868b2ead6b9e5f9eedb2c79f9670b5ed"
+      "macos-arm64": "61a0814fd23a870e3adeaf81008fe272868b2ead6b9e5f9eedb2c79f9670b5ed",
+      "linux-x64": "95e5159c9df92b87d0ce1728a40913f4769ab30641bc7bba92a573208d906bf0",
+      "windows-x64": "30b07bc32981a30e8ba3e6dbc819c3c6224b10e3e8cf3bf782a3b4d7ee97470b"
     },
     "engine_ui": {
       "version": "1.2.0",
@@ -74,32 +96,43 @@
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_ui",
       "description": "ゲーム内UIシステム",
-      "macos-arm64": "5161e888093ab57a49e5fc072f6357d935e6a6c4dd015d0d1f833d5f9b533130"
+      "macos-arm64": "5161e888093ab57a49e5fc072f6357d935e6a6c4dd015d0d1f833d5f9b533130",
+      "linux-x64": "f48d0ef3aebc56ec1dbcf3bbe01f8fb8c772bfad6dace79bc2e65bbd5830af35",
+      "windows-x64": "884110470f5acec9ab9ef30b3e423bf6a25d94cc06c0bb78d3c5d5993cc1fdbe"
     },
     "hajimu_gui": {
       "version": "14.50.0",
       "commit": "db3adb1c7a1cbbaca7f2d051341fb14735bdea05",
       "distribution": "dist",
       "source": "ReoShiozawa/hajimu_gui",
+      "linux_runtime": "X11, OpenGL, FreeType (Ubuntu: libx11-6 libgl1 libfreetype6)",
       "description": "はじむ向けデスクトップGUIパッケージ",
-      "macos-arm64": "b5c5c1d8978717b977c0a9658cf9071c85c7640da993e3bab49d5c494287298d"
+      "macos-arm64": "b5c5c1d8978717b977c0a9658cf9071c85c7640da993e3bab49d5c494287298d",
+      "linux-x64": "94ae3d3c66bcd37ed8ca6a4317449522c4a178885f9eec1a4b8a8214583409c5",
+      "windows-x64": "745cc54d7645503f007ce17ff2677b776925786c49ae47f9a558c1766a129b4d"
     },
     "hajimu_web": {
       "version": "5.4.1",
       "commit": "88ff81358e58df40b0fd95553379b8832fc9ee36",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_web",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
-      "macos-arm64": "f2011c3c696e7fe2bfeb0cf2c692e27bdb9466ea04e78c34e298565e3a790f64"
+      "macos-arm64": "f2011c3c696e7fe2bfeb0cf2c692e27bdb9466ea04e78c34e298565e3a790f64",
+      "linux-x64": "073755b328271bb61e8dfb4b448d342e61bdfac12601b85e26d88a6939f117f4",
+      "windows-x64": "f559c042f4d57a3a721d25ace9f161a33d89df188ddcc4d70b49d929e5d06920"
     },
     "hajimu_discord": {
       "version": "2.3.1",
       "commit": "cad2985c62905983c4153511d3afc6baeeb2e7c2",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_discord",
-      "macos_runtime": "Homebrew: brew install openssl@3 opus libsodium",
+      "windows_runtime": "UCRT64: OpenSSL 4, curl, opus, libsodium, winpthreads, zlib",
+      "linux_runtime": "OpenSSL 3, libcurl, zlib, libopus, libsodium (Ubuntu 24.04)",
       "description": "Discord Gateway・REST APIプラグイン",
-      "macos-arm64": "7a20a7b9dfe5ae0f7cd1b1d98bd07d00ad8a78874183a3dc6f13b1499a827202"
+      "macos-arm64": "66f9d61e8a52c4679f9cc6627091653a5fee307eb932665b16e4ae87c634c616",
+      "linux-x64": "0b53fc34f16b1053b0f0bafd4b146d22825d0daaed3ecf93ee94734c796fdc68",
+      "windows-x64": "97f18be147d1bbf69f32868500402416ba787a142fa5635abf68511c18551d51"
     }
   }
 }

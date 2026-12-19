@@ -65,6 +65,9 @@ Section "はじむ言語 (必須)" SecMain
 
     ; ── 実行ファイル ──────────────────────────────────────────
     File "win\dist\hajimu.exe"
+    SetOutPath "$INSTDIR\registry"
+    File /r "registry\*"
+    SetOutPath "$INSTDIR"
 
     ; ── 依存 DLL ─────────────────────────────────────────────
     File /nonfatal "win\dist\libcurl-x64.dll"
@@ -122,6 +125,7 @@ Section "Uninstall"
     Delete "$INSTDIR\libwinpthread-1.dll"
     Delete "$INSTDIR\${UNINSTALLER}"
     RMDir /r "$INSTDIR\licenses"
+    RMDir /r "$INSTDIR\registry"
     RMDir  "$INSTDIR"
 
     ; ── スタートメニューの削除 ───────────────────────────────

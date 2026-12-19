@@ -14,6 +14,10 @@ case "$target" in
   linux-x64) test "$(uname -sm)" = 'Linux x86_64'; make -j3 ;;
   *) exit 2 ;;
 esac
+# 全件を登録した後はソースの再ビルドではなく、配布するバイト列そのものを検査する。
+if jq -e --arg os "$target" '.packages | all(.[]; .[$os] != null)' registry/index.json >/dev/null; then
+  exec bash scripts/test-installed-packages.sh "$target"
+fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 build_one() (
