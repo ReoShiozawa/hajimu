@@ -1,0 +1,4 @@
+registry/index.json text eol=lf
+registry/*.sig binary
+registry/binaries/*.hjp binary
+scripts/*.sh text eol=lf

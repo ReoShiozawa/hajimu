@@ -44,7 +44,7 @@ build_one() (
   else
     ldd "$name.hjp"
   fi
-  printf '取り込む "%s.hjp" として 試験\n表示("load-ok")\n' "$name" > check.jp
+  printf '取り込む "./%s.hjp" として 試験\n表示("load-ok")\n' "$name" > check.jp
   "$root/nihongo" check.jp | grep -F load-ok
   rm check.jp
   jq -n --arg commit "$commit" --arg version "$version" --arg target "$target" '{commit:$commit,version:$version,target:$target}' > "$name.json"
