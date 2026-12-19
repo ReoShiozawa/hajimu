@@ -62,6 +62,11 @@
 // =============================================================================
 
 static bool g_allow_scripts = false;
+#ifdef _WIN32
+#define PACKAGE_NULL_DEVICE "NUL"
+#else
+#define PACKAGE_NULL_DEVICE "/dev/null"
+#endif
 static bool package_name_is_valid(const char *name);
 static bool relative_package_path_is_safe(const char *path);
 static bool is_hex_digest(const char *value, size_t length);
@@ -1047,6 +1052,7 @@ static bool registry_verify(const char *path, const char *key) {
 #ifdef _WIN32
         char temporary_dir[MAX_PATH];
         if(!GetTempPathA(sizeof(temporary_dir),temporary_dir) || !GetTempFileNameA(temporary_dir,"hjk",0,temporary_key)) return false;
+        for (char *s = temporary_key; *s; s++) if (*s == '\\') *s = '/';
         FILE *file=fopen(temporary_key,"wb");
 #else
         snprintf(temporary_key,sizeof(temporary_key),"/tmp/hajimu-registry-key.XXXXXX");
@@ -1330,7 +1336,7 @@ static int git_clone_from_cache(const char *cache, const char *dest, const char 
     int written;
     if (ref != NULL && ref[0] != '\0') {
         written = snprintf(cmd, sizeof(cmd),
-            "git --git-dir=\"%s\" cat-file -e \"%s^{commit}\" 2>/dev/null && "
+            "git --git-dir=\"%s\" cat-file -e \"%s^{commit}\" 2>" PACKAGE_NULL_DEVICE " && "
             "git clone -q --no-checkout \"%s\" \"%s\" && "
             "git -C \"%s\" checkout -q --detach \"%s\"",
             cache, ref, cache, dest, dest, ref);
@@ -1349,10 +1355,10 @@ static void git_refresh_cache(const char *url, const char *cache) {
     if (dir_exists(cache)) {
         snprintf(cmd, sizeof(cmd),
                  "git --git-dir=\"%s\" fetch -q --prune origin "
-                 "\"+refs/heads/*:refs/heads/*\" \"+refs/tags/*:refs/tags/*\" >/dev/null 2>&1",
+                 "\"+refs/heads/*:refs/heads/*\" \"+refs/tags/*:refs/tags/*\" >" PACKAGE_NULL_DEVICE " 2>&1",
                  cache);
     } else {
-        snprintf(cmd, sizeof(cmd), "git clone --mirror -q \"%s\" \"%s\" >/dev/null 2>&1",
+        snprintf(cmd, sizeof(cmd), "git clone --mirror -q \"%s\" \"%s\" >" PACKAGE_NULL_DEVICE " 2>&1",
                  url, cache);
     }
     (void)system(cmd);
@@ -1438,7 +1444,7 @@ static bool git_read_commit(const char *repo_dir, char commit[65]) {
     if (!shell_arg_is_safe(repo_dir)) return false;
     char cmd[PACKAGE_MAX_PATH + 64];
     int written = snprintf(cmd, sizeof(cmd),
-                           "git -C \"%s\" rev-parse HEAD 2>/dev/null", repo_dir);
+                           "git -C \"%s\" rev-parse HEAD 2>" PACKAGE_NULL_DEVICE, repo_dir);
     if (written < 0 || written >= (int)sizeof(cmd)) return false;
     FILE *pipe = popen(cmd, "r");
     if (pipe == NULL) return false;
@@ -1469,8 +1475,12 @@ int package_init(void) {
         return 1;
     }
     
+#ifdef _WIN32
+    for (char *s = cwd; *s; s++) if (*s == '\\') *s = '/';
+#endif
     char *dir_name = strrchr(cwd, '/');
     dir_name = dir_name ? dir_name + 1 : cwd;
+    if (!package_name_is_valid(dir_name)) dir_name = "my_project";
     
     PackageManifest manifest;
     memset(&manifest, 0, sizeof(manifest));
