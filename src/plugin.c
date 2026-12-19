@@ -390,8 +390,9 @@ bool plugin_load(PluginManager *mgr, const char *path, HajimuPluginInfo **info_o
     dlerror(); // エラーをクリア（POSIX専用）
 #endif
     HajimuPluginInitFn init_fn = (HajimuPluginInitFn)platform_dlsym(handle, HAJIMU_PLUGIN_INIT_SYMBOL);
-    const char *sym_error = platform_dlerror();
-    if (sym_error != NULL || init_fn == NULL) {
+    // Windows の GetLastError は GetProcAddress 成功時にも以前の値を保持する。
+    if (init_fn == NULL) {
+        const char *sym_error = platform_dlerror();
         fprintf(stderr, "エラー: プラグインに '%s' 関数が見つかりません: %s\n",
                 HAJIMU_PLUGIN_INIT_SYMBOL, path);
         if (sym_error) fprintf(stderr, "  詳細: %s\n", sym_error);

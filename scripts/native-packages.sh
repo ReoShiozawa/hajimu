@@ -34,6 +34,11 @@ build_one() (
     cmake -S . -B native "${flags[@]}"
     cmake --build native --target "$name" -j3
     cp "native/$name.hjp" "$out/"
+  elif [[ $target = windows-x64 && $name = hajimu_discord ]]; then
+    make -B "$name.hjp" HAJIMU_INCLUDE="$root/include" OPENSSL_PREFIX="$MINGW_PREFIX" \
+      OPUS_CFLAGS="-I$MINGW_PREFIX/include/opus" OPUS_LDFLAGS="-lopus" \
+      SODIUM_CFLAGS="-I$MINGW_PREFIX/include" SODIUM_LDFLAGS="-lsodium"
+    cp "$name.hjp" "$out/"
   else
     make -B "$name.hjp" HAJIMU_INCLUDE="$root/include" OPENSSL_PREFIX="${MINGW_PREFIX:-/usr}"
     cp "$name.hjp" "$out/"
