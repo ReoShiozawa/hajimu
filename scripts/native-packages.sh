@@ -8,7 +8,7 @@ mkdir -p "$out"
 openssl dgst -sha256 -verify registry/public-key.pem -signature registry/index.json.sig registry/index.json
 case "$target" in
   windows-x64)
-    test "${MSYSTEM:-}" = MINGW64
+    test "${MSYSTEM:-}" = UCRT64
     make -j3 TARGET=nihongo.exe CFLAGS="-O2 -std=gnu11 -D_WIN32_WINNT=0x0601" LDFLAGS="-lcurl -lws2_32 -lwsock32 -lpthread -lshell32 -lm -static-libgcc -Wl,--stack,16777216"
     ;;
   linux-x64) test "$(uname -sm)" = 'Linux x86_64'; make -j3 ;;
@@ -35,7 +35,7 @@ build_one() (
     cmake --build native --target "$name" -j3
     cp "native/$name.hjp" "$out/"
   else
-    make -B "$name.hjp" HAJIMU_INCLUDE="$root/include"
+    make -B "$name.hjp" HAJIMU_INCLUDE="$root/include" OPENSSL_PREFIX="${MINGW_PREFIX:-/usr}"
     cp "$name.hjp" "$out/"
   fi
   cd "$out"
@@ -58,5 +58,6 @@ while read -r name repo commit version; do
   set -e
   echo "::endgroup::"
   if ((status)); then echo "::error::$name build or import failed"; failed=1; fi
-done < <(jq -r '.packages|to_entries[]|[.key,.value.source,.value.commit,.value.version]|@tsv' registry/index.json)
+done < <(jq -r '.packages|to_entries[]|[.key,.value.source,.value.commit,.value.version]|@tsv' registry/index.json | tr -d '\r')
+test "$(find "$out" -name '*.json' | wc -l)" -eq 12
 exit "$failed"
