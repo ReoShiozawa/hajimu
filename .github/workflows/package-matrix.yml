@@ -13,10 +13,8 @@ jobs:
         include:
           - os: ubuntu-24.04
             target: linux-x64
-            shell: bash
           - os: windows-2022
             target: windows-x64
-            shell: msys2 {0}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -37,9 +35,14 @@ jobs:
             mingw-w64-x86_64-ninja mingw-w64-x86_64-curl mingw-w64-x86_64-SDL2
             mingw-w64-x86_64-libsodium mingw-w64-x86_64-opus mingw-w64-x86_64-jq
             mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
-      - name: Build and load pinned plugins
-        shell: ${{ matrix.shell }}
-        run: bash scripts/native-packages.sh ${{ matrix.target }}
+      - name: Linux build and import
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/native-packages.sh linux-x64
+      - name: Windows build and import
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: bash scripts/native-packages.sh windows-x64
       - uses: actions/upload-artifact@v4
         with:
           name: plugins-${{ matrix.target }}
