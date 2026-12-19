@@ -860,11 +860,45 @@ static bool download_to_file(const char *url, const char *dest_path) {
 
 #define PACKAGE_MAX_REGISTRY_ENTRIES 256
 
+// lock は他OSでも使うため、実行中の環境以外のハッシュも保持する。
+enum { MAC_ARM64, LINUX_X64, WINDOWS_X64, TARGET_COUNT };
+static const char *const binary_keys[] = {"macos-arm64", "linux-x64", "windows-x64"};
+typedef struct {
+    char hash[TARGET_COUNT][PACKAGE_SHA256_HEX];
+} PackageBinaries;
+
+static const char *parse_binary_hash(const char *p, const char *key, PackageBinaries *files) {
+    for (int i = 0; i < TARGET_COUNT; i++) {
+        if (strcmp(key, binary_keys[i])) continue;
+        if (files->hash[i][0]) return NULL;
+        const char *end = json_parse_string(p, files->hash[i], PACKAGE_SHA256_HEX);
+        return end && end - p == 66 && is_hex_digest(files->hash[i], 64) ? end : NULL;
+    }
+    return json_skip_value(p);
+}
+
+static const char *binary_hash(const PackageBinaries *files) {
+#if defined(__APPLE__) && (defined(__arm64__) || defined(__aarch64__))
+    return files->hash[MAC_ARM64];
+#elif defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
+    return files->hash[WINDOWS_X64];
+#elif defined(__linux__) && defined(__x86_64__)
+    return files->hash[LINUX_X64];
+#else
+    (void)files;
+    return "";
+#endif
+}
+
 typedef struct {
     char name[PACKAGE_MAX_NAME];
     char version[PACKAGE_MAX_VERSION];
     char source[PACKAGE_MAX_PATH];
     char description[512];
+    char macos_runtime[128];
+    PackageBinaries binaries;
+    char commit[65];
+    char distribution[16];
     char checksum[PACKAGE_SHA256_HEX];
 } PackageRegistryEntry;
 
@@ -878,7 +912,9 @@ typedef struct {
     char version[PACKAGE_MAX_VERSION];
     char source[PACKAGE_MAX_PATH];
     char commit[65];
+    char distribution[16];
     char checksum[PACKAGE_SHA256_HEX];
+    PackageBinaries binaries;
 } PackageLockEntry;
 
 typedef struct {
@@ -921,6 +957,10 @@ static const char *json_find_object(const char *json, const char *wanted_key) {
     return NULL;
 }
 
+static bool valid_distribution(const char *value) {
+    return !*value || !strcmp(value, "dist") || !strcmp(value, "source");
+}
+
 static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entry) {
     const char *p = json_skip_ws(*cursor);
     p = json_parse_string(p, entry->name, sizeof(entry->name));
@@ -943,8 +983,11 @@ static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entr
         if (strcmp(key, "version") == 0) p = json_parse_string(p, entry->version, sizeof(entry->version));
         else if (strcmp(key, "source") == 0) p = json_parse_string(p, entry->source, sizeof(entry->source));
         else if (strcmp(key, "description") == 0) p = json_parse_string(p, entry->description, sizeof(entry->description));
+        else if (!strcmp(key, "macos_runtime")) p = json_parse_string(p, entry->macos_runtime, sizeof(entry->macos_runtime));
+        else if (!strcmp(key, "commit")) p = json_parse_string(p, entry->commit, sizeof(entry->commit));
+        else if (!strcmp(key, "distribution")) p = json_parse_string(p, entry->distribution, sizeof(entry->distribution));
         else if (strcmp(key, "sha256") == 0) p = json_parse_string(p, entry->checksum, sizeof(entry->checksum));
-        else p = json_skip_value(p);
+        else p = parse_binary_hash(p, key, &entry->binaries);
         if (p == NULL) return false;
     }
     return false;
@@ -970,6 +1013,9 @@ static bool registry_parse_file(const char *path, PackageRegistry *registry) {
         PackageSemVer version;
         int source_type = classify_source(entry->source);
         if (!package_name_is_valid(entry->name) ||
+            !valid_distribution(entry->distribution) ||
+            (entry->commit[0] && !is_hex_digest(entry->commit, 40)) ||
+            (entry->distribution[0] && !entry->commit[0]) ||
             !semver_parse(entry->version, &version) ||
             source_type == 0 ||
             strncmp(entry->source, "http://", 7) == 0 ||
@@ -1023,6 +1069,30 @@ static bool registry_verify(const char *path, const char *key) {
     return verified;
 }
 
+// 開発用の本体に隣接する一覧と、任意のPREFIXにインストールした一覧を探す。
+static void bundled_registry_dir(char dir[PACKAGE_MAX_PATH]) {
+    char exe[PACKAGE_MAX_PATH] = {0};
+    dir[0] = 0;
+#if defined(__APPLE__)
+    uint32_t size = sizeof(exe);
+    if (_NSGetExecutablePath(exe, &size)) return;
+#elif defined(_WIN32)
+    if (GetModuleFileNameA(NULL, exe, sizeof(exe)) >= sizeof(exe)) return;
+    for (char *s = exe; *s; s++) if (*s == '\\') *s = '/';
+#elif defined(__linux__)
+    if (readlink("/proc/self/exe", exe, sizeof(exe)-1) < 0) return;
+#endif
+    char *sep = strrchr(exe, '/');
+    if (!sep) return;
+    *sep = 0;
+    const char *paths[] = {"registry", "../share/hajimu/registry", NULL};
+    for (int i = 0; paths[i]; i++) {
+        int n = snprintf(dir, PACKAGE_MAX_PATH, "%s/%s", exe, paths[i]);
+        if (n > 0 && n < PACKAGE_MAX_PATH && dir_exists(dir)) return;
+    }
+    dir[0] = 0;
+}
+
 static bool registry_load(PackageRegistry *registry) {
     const char *configured = getenv("HAJIMU_REGISTRY");
     if (configured != NULL && configured[0] != '\0') {
@@ -1049,6 +1119,12 @@ static bool registry_load(PackageRegistry *registry) {
 
     if (file_exists("registry/index.json") && registry_verify("registry/index.json",NULL) && registry_parse_file("registry/index.json", registry)) {
         return true;
+    }
+    char bundled[PACKAGE_MAX_PATH], index[PACKAGE_MAX_PATH + 16];
+    bundled_registry_dir(bundled);
+    if (bundled[0]) {
+        snprintf(index, sizeof(index), "%s/index.json", bundled);
+        if (file_exists(index)) return registry_verify(index,NULL) && registry_parse_file(index,registry);
     }
     static const char *installed_registry_paths[] = {
         "/usr/local/share/hajimu/registry/index.json",
@@ -1106,8 +1182,9 @@ static bool parse_lock_entry(const char **cursor, PackageLockEntry *entry) {
         if (strcmp(key, "version") == 0) p = json_parse_string(p, entry->version, sizeof(entry->version));
         else if (strcmp(key, "source") == 0) p = json_parse_string(p, entry->source, sizeof(entry->source));
         else if (strcmp(key, "commit") == 0) p = json_parse_string(p, entry->commit, sizeof(entry->commit));
+        else if (!strcmp(key, "distribution")) p = json_parse_string(p, entry->distribution, sizeof(entry->distribution));
         else if (strcmp(key, "sha256") == 0) p = json_parse_string(p, entry->checksum, sizeof(entry->checksum));
-        else p = json_skip_value(p);
+        else p = parse_binary_hash(p, key, &entry->binaries);
         if (p == NULL) return false;
     }
     return false;
@@ -1132,6 +1209,7 @@ static bool lock_read(PackageLock *lock) {
         PackageSemVer version;
         int source_type = classify_source(entry->source);
         if (!package_name_is_valid(entry->name) ||
+            !valid_distribution(entry->distribution) ||
             !semver_parse(entry->version, &version) ||
             source_type == 0 ||
             strncmp(entry->source, "http://", 7) == 0 ||
@@ -1170,6 +1248,13 @@ static bool lock_write(const PackageLock *lock) {
         fputs("      \"version\": ", file); json_write_string(file, entry->version); fputs(",\n", file);
         fputs("      \"source\": ", file); json_write_string(file, entry->source); fputs(",\n", file);
         fputs("      \"commit\": ", file); json_write_string(file, entry->commit);
+        if (entry->distribution[0]) {
+            fputs(",\n      \"distribution\": ", file); json_write_string(file, entry->distribution);
+        }
+        for (int j = 0; j < TARGET_COUNT; j++) {
+            if (entry->binaries.hash[j][0])
+                fprintf(file, ",\n      \"%s\": \"%s\"", binary_keys[j], entry->binaries.hash[j]);
+        }
         if (entry->checksum[0]) {
             fputs(",\n      \"sha256\": ", file); json_write_string(file, entry->checksum);
         }
@@ -1406,6 +1491,70 @@ int package_init(void) {
     return 0;
 }
 
+// 公式 dist の macos は現時点では arm64 専用。未提供のCPUではビルドする。
+static const char *distribution_target(void) {
+#if defined(__APPLE__) && (defined(__arm64__) || defined(__aarch64__))
+    return "macos";
+#elif defined(_WIN32) && (defined(__x86_64__) || defined(_M_X64))
+    return "windows-x64";
+#elif defined(__linux__) && defined(__x86_64__)
+    return "linux-x64";
+#else
+    return NULL;
+#endif
+}
+
+// 署名付き一覧またはlockにあるハッシュをファイル名として使用する。
+// コピー先は新規checkout内の専用ファイル。破損時は別の版に切り替えない。
+static bool install_binary(const char *hash, const char *dest) {
+    const char *index = getenv("HAJIMU_REGISTRY");
+    char local[PACKAGE_MAX_PATH] = {0};
+    if (index && *index && strncmp(index, "https://", 8)) {
+        safe_copy(local, sizeof(local), index);
+        char *slash = strrchr(local, '/');
+#ifdef _WIN32
+        char *back = strrchr(local, '\\');
+        if (back && (!slash || back > slash)) slash = back;
+#endif
+        if (slash) *slash = 0;
+        else strcpy(local, ".");
+    }
+    char bundled[PACKAGE_MAX_PATH];
+    bundled_registry_dir(bundled);
+    const char *dirs[] = {local, "registry", bundled, "/usr/local/share/hajimu/registry",
+                          "/opt/homebrew/share/hajimu/registry", "/usr/share/hajimu/registry", NULL};
+    if (path_exists(dest)) return false;
+    for (int i = 0; dirs[i]; i++) {
+        if (!*dirs[i]) continue;
+        char src[PACKAGE_MAX_PATH + 96];
+        snprintf(src, sizeof(src), "%s/binaries/%s.hjp", dirs[i], hash);
+        FILE *in = fopen(src, "rb");
+        if (!in) continue;
+        FILE *out = fopen(dest, "wbx");
+        if (!out) { fclose(in); return false; }
+        unsigned char buf[16384];
+        size_t n;
+        bool ok = true;
+        while ((n = fread(buf, 1, sizeof(buf), in))) {
+            if (fwrite(buf, 1, n, out) != n) { ok = false; break; }
+        }
+        if (ferror(in) || !feof(in)) ok = false;
+        fclose(in);
+        if (fclose(out)) ok = false;
+        return ok && verify_file_checksum(dest, hash);
+    }
+    char url[256];
+    snprintf(url, sizeof(url), "https://raw.githubusercontent.com/ReoShiozawa/hajimu/main/registry/binaries/%s.hjp", hash);
+    return download_to_file(url, dest) && verify_file_checksum(dest, hash);
+}
+
+static bool installed_entry_exists(const char *dir, const PackageManifest *manifest) {
+    char path[PACKAGE_MAX_PATH + PACKAGE_MAX_NAME + 2];
+    if (!relative_package_path_is_safe(manifest->main_file)) return false;
+    snprintf(path, sizeof(path), "%s/%s", dir, manifest->main_file);
+    return file_exists(path);
+}
+
 static int package_install_spec(const char *name_or_url,
                                 const char *explicit_source,
                                 const char *explicit_requirement,
@@ -1426,6 +1575,14 @@ static int package_install_spec(const char *name_or_url,
     char requirement[PACKAGE_MAX_REQUIREMENT] = "*";
     char expected_checksum[PACKAGE_SHA256_HEX] = {0};
     char resolved_registry_version[PACKAGE_MAX_VERSION] = {0};
+    char registry_commit[65] = {0};
+    char distribution[16] = {0};
+    PackageBinaries binaries = {0};
+    PackageLock lock;
+    if (!lock_read(&lock)) {
+        fprintf(stderr, "エラー: %s を読み込めません\n", PACKAGE_LOCK_FILE);
+        return 1;
+    }
 
     if (explicit_requirement != NULL && explicit_requirement[0]) {
         safe_copy(requirement, sizeof(requirement), explicit_requirement);
@@ -1460,7 +1617,8 @@ static int package_install_spec(const char *name_or_url,
             }
         }
 
-        if (url[0] == '\0') {
+        // 固定済みならレジストリが更新・停止しても同じ版を復元する。
+        if (!url[0] && !lock_find(&lock, package_name)) {
             PackageRegistry registry;
             if (registry_load(&registry)) {
                 const PackageRegistryEntry *entry = registry_find(&registry, package_name);
@@ -1473,6 +1631,12 @@ static int package_install_spec(const char *name_or_url,
                     }
                     normalize_github_url(entry->source, url, sizeof(url));
                     safe_copy(resolved_registry_version, sizeof(resolved_registry_version), entry->version);
+                    safe_copy(registry_commit, sizeof(registry_commit), entry->commit);
+                    safe_copy(distribution, sizeof(distribution), entry->distribution);
+                    binaries = entry->binaries;
+#ifdef __APPLE__
+                    if (entry->macos_runtime[0]) printf("実行時に必要: %s\n", entry->macos_runtime);
+#endif
                     if (!expected_checksum[0]) {
                         safe_copy(expected_checksum, sizeof(expected_checksum), entry->checksum);
                     }
@@ -1495,13 +1659,8 @@ static int package_install_spec(const char *name_or_url,
         return 1;
     }
 
-    PackageLock lock;
-    if (!lock_read(&lock)) {
-        fprintf(stderr, "エラー: %s を読み込めません\n", PACKAGE_LOCK_FILE);
-        return 1;
-    }
     PackageLockEntry *locked = lock_find(&lock, package_name);
-    const char *locked_commit = NULL;
+    const char *locked_commit = registry_commit;
     if (locked != NULL) {
         if (!semver_satisfies(locked->version, requirement)) {
             fprintf(stderr, "エラー: lockfileの %s v%s は要求 %s と互換性がありません\n",
@@ -1517,6 +1676,9 @@ static int package_install_spec(const char *name_or_url,
         if (locked_url[0]) safe_copy(url, sizeof(url), locked_url);
         if (locked->checksum[0]) safe_copy(expected_checksum, sizeof(expected_checksum), locked->checksum);
         locked_commit = locked->commit;
+        safe_copy(distribution, sizeof(distribution), locked->distribution);
+        binaries = locked->binaries;
+        safe_copy(resolved_registry_version, sizeof(resolved_registry_version), locked->version);
     }
     
     // ローカルパッケージディレクトリに配置
@@ -1545,6 +1707,11 @@ static int package_install_spec(const char *name_or_url,
                     package_name);
             return 1;
         }
+        if (locked->distribution[0] && !installed_entry_exists(pkg_dir, &installed)) {
+            fprintf(stderr, "起動ファイルがありません: %s/%s。hajimu pkg update %s で再導入してください。\n",
+                    pkg_dir, installed.main_file, package_name);
+            return 1;
+        }
         printf("✓ %s v%s (lockfileと一致)\n", package_name, installed.version);
         return 0;
     }
@@ -1566,7 +1733,8 @@ static int package_install_spec(const char *name_or_url,
     }
     
     char resolved_commit[65] = {0};
-    if (!git_read_commit(pkg_dir, resolved_commit)) {
+    if (!git_read_commit(pkg_dir, resolved_commit) ||
+        (*locked_commit && strcasecmp(locked_commit, resolved_commit))) {
         fprintf(stderr, "エラー: パッケージ '%s' のコミットを特定できません\n", package_name);
         remove_directory(pkg_dir);
         return 1;
@@ -1596,10 +1764,15 @@ static int package_install_spec(const char *name_or_url,
             remove_directory(pkg_dir);
             return 1;
         }
+        if ((registry_commit[0] || distribution[0]) && strcmp(pkg_manifest.name, package_name)) {
+            fprintf(stderr, "エラー: 要求名 %s と取得した名前 %s が異なります\n", package_name, pkg_manifest.name);
+            remove_directory(pkg_dir);
+            return 1;
+        }
         if (resolved_registry_version[0] &&
             strcmp(pkg_manifest.version, resolved_registry_version) != 0) {
             fprintf(stderr,
-                    "エラー: レジストリのバージョン %s と取得したマニフェスト %s が一致しません\n",
+                    "エラー: 固定バージョン %s と取得したマニフェスト %s が一致しません\n",
                     resolved_registry_version, pkg_manifest.version);
             remove_directory(pkg_dir);
             return 1;
@@ -1665,6 +1838,11 @@ static int package_install_spec(const char *name_or_url,
         }
 
         if (is_script_package) {
+            if (!installed_entry_exists(pkg_dir, &pkg_manifest)) {
+                fprintf(stderr, "エラー: %s の起動ファイル %s がありません\n", package_name, pkg_manifest.main_file);
+                remove_directory(pkg_dir);
+                return 1;
+            }
             printf("   📜 スクリプトパッケージとして認識しました\n");
             printf("      ビルド不要・クロスプラットフォームで動作します\n");
             // pure .jp パッケージはそのまま使用可能 (goto 後の依存追加に進む)
@@ -1672,10 +1850,39 @@ static int package_install_spec(const char *name_or_url,
         }
 
         char found_hjp[PACKAGE_MAX_PATH] = {0};
-        bool hjp_found = find_hjp_recursive(pkg_dir, found_hjp, sizeof(found_hjp), 0);
+        bool managed = distribution[0] != '\0';
+        const char *digest = binary_hash(&binaries);
+        if (*digest) {
+            snprintf(found_hjp, sizeof(found_hjp), "%s/hajimu-prebuilt.hjp", pkg_dir);
+            safe_copy(pkg_manifest.main_file, sizeof(pkg_manifest.main_file), "hajimu-prebuilt.hjp");
+            if (!*locked_commit || (*expected_checksum && strcasecmp(expected_checksum, digest)) ||
+                !install_binary(digest, found_hjp) || !write_manifest(manifest_path, &pkg_manifest)) {
+                fprintf(stderr, "エラー: %s の配布物を取得・検証できません。レジストリと同梱ファイルを確認してください。\n", package_name);
+                remove_directory(pkg_dir);
+                return 1;
+            }
+            printf("   検証済みの配布物を使用しました（ビルド不要）\n");
+            goto post_install_done;
+        }
+        if (!strcmp(distribution, "dist") && distribution_target()) {
+            char entry[PACKAGE_MAX_NAME + 48];
+            snprintf(entry, sizeof(entry), "dist/%s-%s.hjp", package_name, distribution_target());
+            snprintf(found_hjp, sizeof(found_hjp), "%s/%s", pkg_dir, entry);
+            if (file_exists(found_hjp)) {
+                safe_copy(pkg_manifest.main_file, sizeof(pkg_manifest.main_file), entry);
+                if (!write_manifest(manifest_path, &pkg_manifest)) {
+                    fprintf(stderr, "エラー: %s の起動ファイルを設定できません\n", package_name);
+                    remove_directory(pkg_dir);
+                    return 1;
+                }
+                printf("   使用するプラグイン: %s\n", entry);
+                goto post_install_done;
+            }
+        }
+        bool hjp_found = !managed && find_hjp_recursive(pkg_dir, found_hjp, sizeof(found_hjp), 0);
 
         /* ---- pre-built .hjp のダウンロードを試みる ---- */
-        if (!hjp_found) {
+        if (!managed && !hjp_found) {
             char release_candidates[1][PACKAGE_MAX_PATH];
             int  n_candidates = 0;
             const char *release_checksum = expected_checksum;
@@ -1723,7 +1930,8 @@ static int package_install_spec(const char *name_or_url,
 
         if (!hjp_found) {
             // ビルドコマンドを決定（hajimu.json の "ビルド" → Makefile → 自動検出）
-            char build_cmd[PACKAGE_MAX_PATH * 2] = {0};
+            char build_cmd[PACKAGE_MAX_PATH * 5] = {0};
+            bool build_ok = false;
 
             // はじむヘッダーのパスを自動検出
             char include_dir[PACKAGE_MAX_PATH] = {0};
@@ -1743,7 +1951,9 @@ static int package_install_spec(const char *name_or_url,
                     if (last_slash) {
                         *last_slash = '\0';
                         snprintf(include_dir, sizeof(include_dir), "%s/include", self_path);
-                        if (!dir_exists(include_dir)) include_dir[0] = '\0';
+                        char header[PACKAGE_MAX_PATH + 32];
+                        snprintf(header, sizeof(header), "%s/hajimu_plugin.h", include_dir);
+                        if (!file_exists(header)) include_dir[0] = '\0';
                     }
                 }
                 /* バイナリ隣に include/ がない場合はシステム標準パスを試す */
@@ -1764,7 +1974,23 @@ static int package_install_spec(const char *name_or_url,
             }
 
             char user_cmd[PACKAGE_MAX_PATH] = {0};
-            if (has_manifest && pkg_manifest.build_cmd[0]) {
+            if (managed && (!strcmp(pkg_manifest.build_cmd, "make") ||
+                            !strncmp(pkg_manifest.build_cmd, "make ", 5))) {
+                // Git同梱の旧成果物が新しいタイムスタンプでも必ず作り直す。
+                // 古い公式Makefileには環境変数だけではヘッダー指定が届かない。
+                const char *flags = "";
+#ifndef _WIN32
+                if (include_dir[0]) {
+                    flags = " 'CMAKE_FLAGS=-DCMAKE_BUILD_TYPE=Release -DHAJIMU_INCLUDE_DIR=\"$(HAJIMU_INCLUDE)\"'";
+                }
+#endif
+                int n = snprintf(user_cmd, sizeof(user_cmd), "make -B%s%s", flags, pkg_manifest.build_cmd + 4);
+                if (n < 0 || n >= (int)sizeof(user_cmd)) {
+                    fprintf(stderr, "エラー: ビルドコマンドが長すぎます\n");
+                    remove_directory(pkg_dir);
+                    return 1;
+                }
+            } else if (has_manifest && pkg_manifest.build_cmd[0]) {
                 snprintf(user_cmd, sizeof(user_cmd), "%s", pkg_manifest.build_cmd);
             } else {
                 char makefile_path[PACKAGE_MAX_PATH + 32];
@@ -2027,8 +2253,8 @@ static int package_install_spec(const char *name_or_url,
 #else
                 if (include_dir[0]) {
                     snprintf(build_cmd, sizeof(build_cmd),
-                             "cd \"%s\" && HAJIMU_INCLUDE=\"%s\" %s 2>&1",
-                             pkg_dir, include_dir, user_cmd);
+                             "cd \"%s\" && HAJIMU_INCLUDE=\"%s\" CMAKE_INCLUDE_PATH=\"%s${CMAKE_INCLUDE_PATH:+:$CMAKE_INCLUDE_PATH}\" %s 2>&1",
+                             pkg_dir, include_dir, include_dir, user_cmd);
                 } else {
                     snprintf(build_cmd, sizeof(build_cmd),
                              "cd \"%s\" && %s 2>&1", pkg_dir, user_cmd);
@@ -2058,11 +2284,12 @@ static int package_install_spec(const char *name_or_url,
 #ifdef _WIN32
                     if (orig_dir[0]) _chdir(orig_dir); /* 元ディレクトリに復帰 */
 #endif
-                    if (WEXITSTATUS(bstatus) == 0) {
-                        printf("   ✅ ビルド成功\n");
+                    if (bstatus == 0) {
+                        build_ok = true;
+                        printf("   ビルド成功\n");
                         /* ビルド後に生成された .hjp を再帰検索し hajimu.json の main を更新 */
                         char built_hjp[PACKAGE_MAX_PATH] = {0};
-                        if (find_hjp_recursive(pkg_dir, built_hjp, sizeof(built_hjp), 0)) {
+                        if (!managed && find_hjp_recursive(pkg_dir, built_hjp, sizeof(built_hjp), 0)) {
                             /* pkg_dir 相対パスに変換 */
                             const char *rel = built_hjp;
                             size_t prefix_len = strlen(pkg_dir);
@@ -2114,7 +2341,14 @@ static int package_install_spec(const char *name_or_url,
             }
 
             char final_hjp[PACKAGE_MAX_PATH] = {0};
-            if (!find_hjp_recursive(pkg_dir, final_hjp, sizeof(final_hjp), 0)) {
+            snprintf(final_hjp, sizeof(final_hjp), "%s/%s", pkg_dir, pkg_manifest.main_file);
+            if (!build_ok) {
+                fprintf(stderr, "エラー: %s をビルドできません。上のログと開発環境を確認してください。\n", package_name);
+                remove_directory(pkg_dir);
+                return 1;
+            }
+            if (managed ? !file_exists(final_hjp) :
+                          !find_hjp_recursive(pkg_dir, final_hjp, sizeof(final_hjp), 0)) {
                 fprintf(stderr, "エラー: パッケージ '%s' のビルド成果物がありません\n", package_name);
                 remove_directory(pkg_dir);
                 return 1;
@@ -2145,6 +2379,8 @@ static int package_install_spec(const char *name_or_url,
     safe_copy(lock_entry->version, sizeof(lock_entry->version), pkg_manifest.version);
     safe_copy(lock_entry->source, sizeof(lock_entry->source), url);
     safe_copy(lock_entry->commit, sizeof(lock_entry->commit), resolved_commit);
+    safe_copy(lock_entry->distribution, sizeof(lock_entry->distribution), distribution);
+    lock_entry->binaries = binaries;
     safe_copy(lock_entry->checksum, sizeof(lock_entry->checksum), expected_checksum);
     if (!lock_write(&latest_lock)) {
         fprintf(stderr, "エラー: %s を書き込めません\n", PACKAGE_LOCK_FILE);
@@ -2186,7 +2422,10 @@ static int package_install_spec(const char *name_or_url,
             if (git_ext && strlen(git_ext) == 4) *git_ext = '\0';
             // https://github.com/ を除去して user/repo 形式に
             const char *gh_prefix = "https://github.com/";
-            if (strncmp(clean_url, gh_prefix, strlen(gh_prefix)) == 0) {
+            if (registry_commit[0]) {
+                // 名前で追加した依存の更新先は、開発ブランチではなくレジストリ。
+                project.deps[project.dep_count].source[0] = '\0';
+            } else if (strncmp(clean_url, gh_prefix, strlen(gh_prefix)) == 0) {
                 snprintf(project.deps[project.dep_count].source,
                          sizeof(project.deps[0].source), "%s", 
                          clean_url + strlen(gh_prefix));
@@ -2583,6 +2822,84 @@ static bool contains_ignore_case(const char *text, const char *query) {
     return false;
 }
 
+static const char *distribution_label(const PackageRegistryEntry *entry) {
+    if (*binary_hash(&entry->binaries)) return "ビルド不要";
+    if (!entry->distribution[0]) return "取得後に判定";
+    if (!strcmp(entry->distribution, "dist") && distribution_target()) return "同梱版";
+    return "要ビルド";
+}
+
+int package_info(const char *name) {
+    if (!name) {
+        fprintf(stderr, "使い方: hajimu pkg info <名前>（例: hajimu pkg info hajimu_gui）\n");
+        return 1;
+    }
+    PackageRegistry registry;
+    if (!registry_load(&registry)) {
+        fprintf(stderr, "レジストリを読み込めません。接続先と署名を確認してください。\n");
+        return 1;
+    }
+    const PackageRegistryEntry *entry = registry_find(&registry, name);
+    if (!entry) {
+        fprintf(stderr, "%s は未登録です。hajimu pkg search で名前を確認してください。\n", name);
+        return 1;
+    }
+    printf("%s %s\n%s\n取得元: %s\n固定コミット: %s\n配布: %s\n",
+           name, entry->version, entry->description, entry->source,
+           entry->commit[0] ? entry->commit : "未指定", distribution_label(entry));
+    if (!file_exists(PACKAGE_MANIFEST_FILE)) puts("初回のみ: hajimu pkg init");
+#ifdef __APPLE__
+    if (entry->macos_runtime[0]) printf("実行時に必要: %s\n", entry->macos_runtime);
+#endif
+    printf("追加: hajimu pkg add %s\n", name);
+    if (*binary_hash(&entry->binaries))
+        printf("配布物 SHA-256: %s\n", binary_hash(&entry->binaries));
+    else if (!strcmp(entry->distribution, "source") ||
+             (!strcmp(entry->distribution, "dist") && !distribution_target()))
+        puts("ビルド内容を確認し、信頼できる場合だけ --allow-scripts を付けてください。");
+    return 0;
+}
+
+int package_outdated(void) {
+    PackageManifest project;
+    PackageLock lock;
+    PackageRegistry registry;
+    if (!package_read_manifest(PACKAGE_MANIFEST_FILE, &project) ||
+        validate_manifest_data(&project, PACKAGE_MANIFEST_FILE) || !lock_read(&lock)) {
+        fprintf(stderr, "プロジェクト内で実行し、hajimu.json と hajimu.lock を確認してください。\n");
+        return 1;
+    }
+    if (!project.dep_count) {
+        puts("依存パッケージはありません");
+        return 0;
+    }
+    if (!registry_load(&registry)) {
+        fprintf(stderr, "レジストリを読み込めません。接続先と署名を確認してください。\n");
+        return 1;
+    }
+    for (int i = 0; i < project.dep_count; i++) {
+        const PackageDep *dep = &project.deps[i];
+        const PackageLockEntry *pin = lock_find(&lock, dep->name);
+        const PackageRegistryEntry *entry = registry_find(&registry, dep->name);
+        const char *status;
+        if (dep->source[0]) status = "取得元を直接指定（比較対象外）";
+        else if (!entry) status = "未登録";
+        else if (!pin) status = "未固定: hajimu pkg install";
+        else if (!semver_satisfies(entry->version, dep->requirement)) status = "制約外";
+        else {
+            PackageSemVer current, available;
+            semver_parse(pin->version, &current);
+            semver_parse(entry->version, &available);
+            int cmp = semver_compare(available, current);
+            status = cmp > 0 ? "更新可" : cmp < 0 ? "固定版が新しい" :
+                     entry->commit[0] && strcmp(entry->commit, pin->commit) ? "同版・コミット差分" : "一致";
+        }
+        printf("%s  固定:%s  要求:%s  登録:%s  %s\n", dep->name, pin ? pin->version : "-",
+               dep->requirement, entry && !dep->source[0] ? entry->version : "-", status);
+    }
+    return 0;
+}
+
 int package_search(const char *query) {
     PackageRegistry registry;
     if (!registry_load(&registry)) {
@@ -2594,10 +2911,11 @@ int package_search(const char *query) {
         const PackageRegistryEntry *entry = &registry.entries[i];
         if (!contains_ignore_case(entry->name, query) &&
             !contains_ignore_case(entry->description, query)) continue;
-        printf("%-24s %10s  %s\n", entry->name, entry->version, entry->description);
+        printf("%-24s %10s  %s  %s\n", entry->name, entry->version, distribution_label(entry), entry->description);
         matches++;
     }
     if (matches == 0) printf("一致するパッケージはありません\n");
+    else puts("詳細: hajimu pkg info <名前>    追加: hajimu pkg add <名前>");
     return 0;
 }
 
@@ -2674,6 +2992,22 @@ int package_audit(void) {
         PackageManifest installed;
         if(!package_read_manifest(manifest_path,&installed) || strcmp(installed.version,lock.entries[i].version)!=0) {
             fprintf(stderr,"不整合: %sの推移依存が導入状態と一致しません\n",lock.entries[i].name);problems++;continue;
+        }
+        const char *hash = binary_hash(&lock.entries[i].binaries);
+        if (*hash) {
+            char binary[PACKAGE_MAX_PATH + PACKAGE_MAX_NAME + 32];
+            snprintf(binary, sizeof(binary), "%s/%s/hajimu-prebuilt.hjp", PACKAGE_LOCAL_DIR, lock.entries[i].name);
+            if (strcmp(installed.main_file, "hajimu-prebuilt.hjp") || !verify_file_checksum(binary, hash)) {
+                fprintf(stderr, "配布物の不整合: %s\n", lock.entries[i].name);
+                problems++;
+            }
+        } else if (lock.entries[i].distribution[0] || has_source_script_extension(installed.main_file)) {
+            char dir[PACKAGE_MAX_PATH];
+            get_package_path(lock.entries[i].name, true, dir, sizeof(dir));
+            if (!installed_entry_exists(dir, &installed)) {
+                fprintf(stderr, "起動ファイルがありません: %s/%s\n", dir, installed.main_file);
+                problems++;
+            }
         }
         for(int j=0;j<installed.dep_count;j++) {
             PackageLockEntry *dependency=lock_find(&lock,installed.deps[j].name);

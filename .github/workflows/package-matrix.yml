@@ -1,0 +1,47 @@
+name: Native packages
+on:
+  push:
+    branches: [codex/package-matrix-151]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x64
+            shell: bash
+          - os: windows-2022
+            target: windows-x64
+            shell: msys2 {0}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libcurl4-openssl-dev libsdl2-dev libgl-dev libfreetype-dev libopus-dev libsodium-dev libssl-dev zlib1g-dev ninja-build
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          install: >-
+            make git openssl mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja mingw-w64-x86_64-curl mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-libsodium mingw-w64-x86_64-opus mingw-w64-x86_64-jq
+            mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
+      - name: Build and load pinned plugins
+        shell: ${{ matrix.shell }}
+        run: bash scripts/native-packages.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins-${{ matrix.target }}
+          path: build/packages/${{ matrix.target }}/
+          if-no-files-found: error

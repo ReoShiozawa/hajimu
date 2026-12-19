@@ -723,11 +723,14 @@ int main(int argc, char *argv[]) {
 
     // パッケージ管理サブコマンド
     if (argc >= 2 && (strcmp(argv[1], "パッケージ") == 0 || strcmp(argv[1], "pkg") == 0)) {
-        if (argc < 3) {
+        if (argc < 3 || !strcmp(argv[2], "--help") || !strcmp(argv[2], "help") || !strcmp(argv[2], "-h")) {
             printf("使用方法: %s パッケージ <コマンド> [引数]\n", argv[0]);
+            printf("例: hajimu pkg init → hajimu pkg search gui → hajimu pkg info hajimu_gui → hajimu pkg add hajimu_gui\n");
             printf("\nコマンド:\n");
             printf("  初期化 (init)              プロジェクトを初期化\n");
-            printf("  追加 (add) <ユーザー/リポ> パッケージを追加\n");
+            printf("  追加 (add) <名前または取得元> 依存に追加して導入\n");
+            printf("  詳細 (info) <名前>         登録版・取得元・導入方法を表示\n");
+            printf("  更新確認 (outdated)        直接依存の固定版と登録版を比較\n");
             printf("  削除 (remove) <名前>       パッケージを削除\n");
             printf("  一覧 (list)                インストール済み一覧\n");
             printf("  インストール (install)     全依存をインストール\n");
@@ -736,46 +739,61 @@ int main(int argc, char *argv[]) {
             printf("  検証 (validate) [ファイル] マニフェストを検証\n");
             printf("  監査 (audit)               lockfileと導入状態を監査\n");
             printf("\nビルドが必要なパッケージには --allow-scripts を明示してください。\n");
-            return 1;
+            return argc < 3 ? 1 : 0;
         }
 
+        const char *arg = NULL;
+        const char *subcmd = argv[2];
         for (int i = 3; i < argc; i++) {
-            if (strcmp(argv[i], "--allow-scripts") == 0) {
+            if (strcmp(argv[i], "--allow-scripts") == 0 &&
+                (!strcmp(subcmd,"add") || !strcmp(subcmd,"追加") ||
+                 !strcmp(subcmd,"install") || !strcmp(subcmd,"インストール") ||
+                 !strcmp(subcmd,"update") || !strcmp(subcmd,"更新"))) {
                 package_set_allow_scripts(true);
+            } else if (argv[i][0] == '-' || arg) {
+                fprintf(stderr, "引数を確認してください: %s (hajimu pkg --help)\n", argv[i]);
+                return 1;
+            } else {
+                arg = argv[i];
             }
         }
-        
-        const char *subcmd = argv[2];
+        if (arg && (!strcmp(subcmd,"init") || !strcmp(subcmd,"初期化") ||
+                    !strcmp(subcmd,"list") || !strcmp(subcmd,"一覧") ||
+                    !strcmp(subcmd,"audit") || !strcmp(subcmd,"監査") ||
+                    !strcmp(subcmd,"outdated") || !strcmp(subcmd,"更新確認"))) {
+            fprintf(stderr, "%s に引数は不要です (hajimu pkg --help)\n", subcmd);
+            return 1;
+        }
         
         if (strcmp(subcmd, "初期化") == 0 || strcmp(subcmd, "init") == 0) {
             return package_init();
         } else if (strcmp(subcmd, "追加") == 0 || strcmp(subcmd, "add") == 0) {
-            if (argc < 4) {
+            if (!arg) {
                 fprintf(stderr, "エラー: パッケージ名またはリポジトリURLを指定してください\n");
                 fprintf(stderr, "  例: %s パッケージ 追加 ユーザー名/リポジトリ名\n", argv[0]);
                 return 1;
             }
-            return package_install(argv[3]);
+            return package_install(arg);
         } else if (strcmp(subcmd, "削除") == 0 || strcmp(subcmd, "remove") == 0) {
-            if (argc < 4) {
+            if (!arg) {
                 fprintf(stderr, "エラー: パッケージ名を指定してください\n");
                 return 1;
             }
-            return package_remove(argv[3]);
+            return package_remove(arg);
         } else if (strcmp(subcmd, "一覧") == 0 || strcmp(subcmd, "list") == 0) {
             return package_list();
         } else if (strcmp(subcmd, "インストール") == 0 || strcmp(subcmd, "install") == 0) {
-            if (argc >= 4 && strcmp(argv[3], "--allow-scripts") != 0) {
-                return package_install(argv[3]);
-            }
-            return package_install_all();
+            return arg ? package_install(arg) : package_install_all();
+        } else if (!strcmp(subcmd, "詳細") || !strcmp(subcmd, "info")) {
+            return package_info(arg);
+        } else if (!strcmp(subcmd, "更新確認") || !strcmp(subcmd, "outdated")) {
+            return package_outdated();
         } else if (strcmp(subcmd, "検索") == 0 || strcmp(subcmd, "search") == 0) {
-            return package_search(argc >= 4 ? argv[3] : "");
+            return package_search(arg ? arg : "");
         } else if (strcmp(subcmd, "更新") == 0 || strcmp(subcmd, "update") == 0) {
-            return package_update(argc >= 4 && strcmp(argv[3], "--allow-scripts") != 0
-                                      ? argv[3] : NULL);
+            return package_update(arg);
         } else if (strcmp(subcmd, "検証") == 0 || strcmp(subcmd, "validate") == 0) {
-            return package_validate(argc >= 4 ? argv[3] : NULL);
+            return package_validate(arg);
         } else if (strcmp(subcmd, "監査") == 0 || strcmp(subcmd, "audit") == 0) {
             return package_audit();
         } else {

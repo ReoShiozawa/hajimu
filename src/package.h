@@ -122,6 +122,8 @@ int package_validate(const char *path);
 
 /** 公式レジストリからパッケージを検索する。 */
 int package_search(const char *query);
+int package_info(const char *name);
+int package_outdated(void);
 
 /** インストール状態とlockfileの整合性を検査する。 */
 int package_audit(void);
