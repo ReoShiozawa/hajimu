@@ -25,6 +25,10 @@ while read -r name; do
   "$runner" pkg install
   "$runner" pkg audit
   "$runner" check.jp | grep load-ok
+  if [[ $target == windows-x64 ]]; then
+    printf 'read-only' > "hajimu_packages/$name/読み取り専用.txt"
+    attrib.exe +R "$(cygpath -w "$PWD/hajimu_packages/$name/読み取り専用.txt")"
+  fi
   "$runner" pkg remove "$name"
   test ! -d "hajimu_packages/$name"
   echo "::endgroup::"

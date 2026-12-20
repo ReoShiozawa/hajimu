@@ -7,6 +7,14 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/hajimu-package-test.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT HUP INT TERM
 
 mkdir -p "$WORK/source" "$WORK/project"
+# 日本語や空白のある作業フォルダでも初期化直後に検証できること。
+mkdir "$WORK/はじむ 練習"
+(
+  cd "$WORK/はじむ 練習"
+  "$HAJIMU_BIN" pkg init
+  "$HAJIMU_BIN" pkg validate
+  jq -e '.name == "my_project"' hajimu.json
+)
 cat > "$WORK/source/hajimu.json" <<'JSON'
 {
   "schema_version": 2,

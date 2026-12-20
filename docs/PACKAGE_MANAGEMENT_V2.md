@@ -2,6 +2,47 @@
 
 パッケージ管理 v2 は、依存関係を再現可能かつ安全に導入するための仕様です。
 
+## 最初のパッケージを使う
+
+以下は v1.5.1 開発版の操作です。空の作業フォルダで、Git が使える状態で始めます。
+既存プロジェクトでは初期化を省いてください。
+フォルダ名に日本語や空白がある場合は、フォルダを変更せず、マニフェスト内の名前を `my_project` として初期化します。
+
+```sh
+hajimu pkg init
+hajimu pkg search gui
+hajimu pkg info hajimu_gui
+hajimu pkg add hajimu_gui
+hajimu pkg audit
+```
+
+`main.jp` に次の2行を書き、`hajimu main.jp` で確認します。
+
+```jp
+取り込む "hajimu_gui" として GUI
+表示("読み込み成功")
+```
+
+「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
+macOS（Apple Silicon）、Linux x64、Windows x64 向けの開発版では各12件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+Windows は MSYS2 UCRT64 の DLL を使用しています。必要な DLL を含むディレクトリを PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
+「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。
+取得元と固定コミットのビルド内容を確認してから、信頼できる場合だけ
+`hajimu pkg add 名前 --allow-scripts` を使います。許可はその呼び出しの依存先にも及びます。
+日本語では `hajimu パッケージ 詳細 hajimu_gui` のように指定できます。
+
+## 共同開発と更新
+
+1. `hajimu.json` と `hajimu.lock` を一緒に Git へ保存します。各PCで生成する `hajimu_packages/` は共有しません。
+2. 別のPCでは `hajimu pkg install`。固定済みなら登録版が変わっても同じコミットと配布方式を使います。Git の取得やビルドにはネット接続が必要な場合があります。
+3. `hajimu pkg outdated`（更新確認）はファイルを変更しません。直接依存の制約・固定版・登録版を比較します。
+4. `hajimu pkg update 名前` で更新し、`hajimu pkg audit` と実行テストを行い、lockの変更を確認します。
+
+登録名から追加すると `source` は省略され、次回更新でもレジストリを使います。
+`source` を書くと Git の取得先を直接指定するため、登録版の選択・配布方式の適用対象外です。
+既存の直接指定を移行するときは、取得元が同じことを確認して `source` を外し、
+`pkg update 名前` で再解決します。従来のlockは自動で書き換えません。
+
 ## 主な変更
 
 - `hajimu.json`に`schema_version: 2`を追加
@@ -23,8 +64,7 @@
   "entry": "main.jp",
   "dependencies": {
     "hajimu_gui": {
-      "version": "^14.5.0",
-      "source": "ReoShiozawa/hajimu_gui"
+      "version": "^14.50.0"
     }
   }
 }
@@ -47,4 +87,11 @@ hajimu pkg audit
 
 ## 信頼境界
 
-Gitリポジトリはlockfileのコミットへ固定されます。配布バイナリはマニフェストまたはレジストリのSHA-256と一致する場合だけ使用します。lockfile、パッケージ名、エントリパスは利用前に検証され、パッケージ外を指すパスは拒否されます。ビルドスクリプトは任意コードを実行できるため、内容を確認してから`--allow-scripts`を指定してください。
+公式レジストリの署名を確認し、登録コミットと実際の取得コミットを照合します。
+OS・CPU別のハッシュがある場合は `registry/binaries/<SHA-256>.hjp` を優先し、手元になければ公式GitHubから取得します。
+ハッシュ不一致はエラーで停止し、旧成果物には切り替えません。各OSのハッシュをlockにも保存し、`pkg audit` で現在の環境の配布物を再検査できます。
+対象のハッシュが未登録の場合のみ、`dist` は固定したGitツリー内のOS別ファイルを使用し、`source` は同梱の旧成果物を採用しません。
+別URLから取得する配布物にはSHA-256が必要です。署名は導入済みファイル全体の再検証ではありません。
+外部HTTPSレジストリには `HAJIMU_REGISTRY_PUBLIC_KEY` が必要です。ローカルファイル指定では公開鍵を省略すると署名検証を行いません。
+
+[各パッケージの状態とリリース判定](PACKAGE_RELEASE_1_5_1.md)

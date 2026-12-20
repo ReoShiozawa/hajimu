@@ -212,22 +212,61 @@ static bool find_hjp_recursive(const char *dir, char *out, int out_size, int dep
     return false;
 }
 
-/**
- * ディレクトリを再帰的に削除
- */
+#ifdef _WIN32
+// Gitの読み取り専用packと日本語ファイル名を扱う。再解析ポイントの先は辿らない。
+static int remove_package_tree_w(WCHAR *path) {
+    DWORD attr = GetFileAttributesW(path);
+    if (attr == INVALID_FILE_ATTRIBUTES) return -1;
+    if (!(attr & FILE_ATTRIBUTE_DIRECTORY)) {
+        bool readonly = (attr & FILE_ATTRIBUTE_READONLY) && !(attr & FILE_ATTRIBUTE_REPARSE_POINT);
+        if (readonly && !SetFileAttributesW(path, attr & ~FILE_ATTRIBUTE_READONLY)) return -1;
+        if (DeleteFileW(path)) return 0;
+        DWORD error = GetLastError();
+        if (readonly) SetFileAttributesW(path, attr);
+        SetLastError(error);
+        return -1;
+    }
+    if (attr & FILE_ATTRIBUTE_REPARSE_POINT) return RemoveDirectoryW(path) ? 0 : -1;
+    size_t len = wcslen(path);
+    if (len + 3 > PACKAGE_MAX_PATH) { SetLastError(ERROR_FILENAME_EXCED_RANGE); return -1; }
+    wcscpy(path + len, L"\\*");
+    WIN32_FIND_DATAW entry;
+    HANDLE search = FindFirstFileW(path, &entry);
+    path[len] = 0;
+    if (search == INVALID_HANDLE_VALUE) {
+        if (GetLastError() != ERROR_FILE_NOT_FOUND) return -1;
+    } else {
+        DWORD error = ERROR_SUCCESS;
+        do {
+            if (!wcscmp(entry.cFileName, L".") || !wcscmp(entry.cFileName, L"..")) continue;
+            if (len + 2 + wcslen(entry.cFileName) > PACKAGE_MAX_PATH) {
+                error = ERROR_FILENAME_EXCED_RANGE;
+                break;
+            }
+            path[len] = L'\\';
+            wcscpy(path + len + 1, entry.cFileName);
+            if (remove_package_tree_w(path)) { error = GetLastError(); break; }
+            path[len] = 0;
+        } while (FindNextFileW(search, &entry));
+        if (!error && GetLastError() != ERROR_NO_MORE_FILES) error = GetLastError();
+        FindClose(search);
+        if (error) { SetLastError(error); return -1; }
+    }
+    return RemoveDirectoryW(path) ? 0 : -1;
+}
+#endif
+
 static int remove_directory(const char *path) {
 #ifdef _WIN32
-    DWORD root_attributes = GetFileAttributesA(path);
-    if (root_attributes == INVALID_FILE_ATTRIBUTES) return -1;
-    if ((root_attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
-        return (root_attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 ? rmdir(path) : unlink(path);
-    }
-    if ((root_attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) return unlink(path);
+    WCHAR wide[PACKAGE_MAX_PATH];
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, PACKAGE_MAX_PATH)) return -1;
+    if (remove_package_tree_w(wide) == 0) return 0;
+    fprintf(stderr, "削除失敗 (Windows %lu): %s\n", GetLastError(), path);
+    return -1;
 #else
     struct stat root_st;
     if (lstat(path, &root_st) != 0) return -1;
     if (!S_ISDIR(root_st.st_mode)) return unlink(path);
-#endif
 
     DIR *dir = opendir(path);
     if (!dir) return -1;
@@ -241,19 +280,6 @@ static int remove_directory(const char *path) {
         
         snprintf(filepath, sizeof(filepath), "%s/%s", path, entry->d_name);
         
-#ifdef _WIN32
-        DWORD attributes = GetFileAttributesA(filepath);
-        if (attributes != INVALID_FILE_ATTRIBUTES) {
-            if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
-                if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) rmdir(filepath);
-                else unlink(filepath);
-            } else if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-                remove_directory(filepath);
-            } else {
-                unlink(filepath);
-            }
-        }
-#else
         struct stat st;
         if (lstat(filepath, &st) == 0) {
             if (S_ISDIR(st.st_mode)) {
@@ -262,10 +288,10 @@ static int remove_directory(const char *path) {
                 unlink(filepath);
             }
         }
-#endif
     }
     closedir(dir);
     return rmdir(path);
+#endif
 }
 
 /**

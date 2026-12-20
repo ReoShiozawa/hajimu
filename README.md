@@ -189,6 +189,7 @@ print(to_string(await_task(task, 2)))  // 42
 - [プラグイン開発ガイド](docs/外部パッケージ開発ガイド.md)
 - [Plugin Development Guide](docs/PLUGIN_DEVELOPMENT.md)
 - [パッケージ管理 v2](docs/PACKAGE_MANAGEMENT_V2.md)
+- [v1.5.1 の目標と公式パッケージの配布状況](docs/PACKAGE_RELEASE_1_5_1.md)
 - [P0対応報告](docs/P0_REMEDIATION_REPORT.md)
 - [言語仕様](docs/LANGUAGE_SPECIFICATION.md)
 - [開発基盤・配布の運用](docs/DEVELOPMENT_FOUNDATION.md)

@@ -104,6 +104,12 @@ Hajimu is young, but it is already more than a sketch.
 | Tooling | VS Code extension, syntax highlighting, completions, diagnostics |
 | Web | WASM target for browser-based education tools |
 
+On the development branch, run `hajimu pkg search` to discover packages and
+`hajimu pkg info hajimu_gui` to inspect the source and pinned commit before adding it.
+Commit both `hajimu.json` and `hajimu.lock`. Use `hajimu pkg install` to restore
+the project and `hajimu pkg outdated` to compare direct dependencies with the registry.
+Source builds require explicit permission to run third-party scripts.
+
 It is suitable today for:
 
 - language design experiments
