@@ -27,6 +27,8 @@ collect() {
   done
 }
 collect "$MINGW_PREFIX/bin/openssl.exe"
+# sdl2-compat は SDL3 を実行時にロードするため、PE のインポート表には現れない。
+if [[ -f "$MINGW_PREFIX/bin/SDL3.dll" ]]; then collect "$MINGW_PREFIX/bin/SDL3.dll"; fi
 while read -r hash; do
   [[ "$hash" =~ ^[a-f0-9]{64}$ ]]
   collect "registry/binaries/$hash.hjp"

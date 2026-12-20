@@ -37,11 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 依存インストール
+      - name: Check macOS SDK and registry verifier
         run: |
-          brew install openssl curl
-          BREW_PREFIX="$(brew --prefix)"
-          echo "PKG_CONFIG_PATH=${BREW_PREFIX}/opt/openssl/lib/pkgconfig:${BREW_PREFIX}/lib/pkgconfig" >> "$GITHUB_ENV"
+          xcrun --show-sdk-path
+          openssl dgst -sha256 -verify registry/public-key.pem -signature registry/index.json.sig registry/index.json
 
       - name: ビルド
         run: make
@@ -137,7 +136,7 @@ jobs:
           msystem: UCRT64
           install: >-
             mingw-w64-ucrt-x86_64-binutils mingw-w64-ucrt-x86_64-jq
-            mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-sdl3
             mingw-w64-ucrt-x86_64-libsodium mingw-w64-ucrt-x86_64-opus
             mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-libwinpthread
@@ -268,6 +267,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
+          body_path: docs/releases/${{ github.ref_name }}.md
+          name: はじむ ${{ github.ref_name }}
           fail_on_unmatched_files: true
           files: |
             install-manifests/*

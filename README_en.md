@@ -104,7 +104,7 @@ Hajimu is young, but it is already more than a sketch.
 | Tooling | VS Code extension, syntax highlighting, completions, diagnostics |
 | Web | WASM target for browser-based education tools |
 
-On the development branch, run `hajimu pkg search` to discover packages and
+Run `hajimu pkg search` to discover packages and
 `hajimu pkg info hajimu_gui` to inspect the source and pinned commit before adding it.
 Commit both `hajimu.json` and `hajimu.lock`. Use `hajimu pkg install` to restore
 the project and `hajimu pkg outdated` to compare direct dependencies with the registry.
@@ -138,19 +138,10 @@ brew install hajimu
 Download the latest installer from
 [GitHub Releases](https://github.com/ReoShiozawa/hajimu/releases).
 
-For v1.5.0, the main installer asset is:
-
-```text
-hajimu_setup-1.5.0.exe
-```
-
-Portable Windows usage is also supported. Keep these files in the same folder:
-
-```text
-hajimu-windows-x64.exe
-libcurl-x64.dll
-libwinpthread-1.dll
-```
+Use `hajimu_setup.exe` and open a new terminal to run `hajimu --version`.
+For a portable install, extract **all** of `hajimu-windows-x64.zip` and add its
+directory to PATH. The standalone executable needs the accompanying DLLs.
+Install Git for Windows to fetch package sources.
 
 ### Build From Source
 

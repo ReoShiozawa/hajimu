@@ -79,7 +79,9 @@ brew install hajimu
 
 ### Windows
 
-[GitHub Releases](https://github.com/ReoShiozawa/hajimu/releases) から `hajimu_setup-1.5.0.exe` をダウンロードして実行してください。インストーラーは `hajimu.exe` と必要な DLL を配置し、PATH に追加します。
+[GitHub Releases](https://github.com/ReoShiozawa/hajimu/releases) から `hajimu_setup.exe` をダウンロードして実行してください。インストーラーは本体、実行時 DLL、署名付きパッケージ一覧を配置し、PATH に追加します。新しいターミナルで `hajimu --version` を確認してください。
+
+ポータブル版は `hajimu-windows-x64.zip` をフォルダごと展開します。`hajimu.exe` だけでは動作しません。パッケージの取得には Git for Windows とネットワーク接続が必要です。
 
 ポータブルに使う場合は、`hajimu-windows-x64.exe`、`libcurl-x64.dll`、`libwinpthread-1.dll` を同じフォルダーに置いてください。
 

@@ -1570,6 +1570,15 @@ static bool install_binary(const char *hash, const char *dest) {
         if (!*dirs[i]) continue;
         char src[PACKAGE_MAX_PATH + 96];
         snprintf(src, sizeof(src), "%s/binaries/%s.hjp", dirs[i], hash);
+#ifdef _WIN32
+        // MSVCRTでは fopen の排他的作成モードを使わず、既存ファイルの上書きを拒否する。
+        if (!file_exists(src)) continue;
+        if (!CopyFileA(src, dest, TRUE)) {
+            fprintf(stderr, "配布物のコピー失敗 (Windows %lu): %s\n", GetLastError(), src);
+            return false;
+        }
+        return verify_file_checksum(dest, hash);
+#else
         FILE *in = fopen(src, "rb");
         if (!in) continue;
         FILE *out = fopen(dest, "wbx");
@@ -1584,6 +1593,7 @@ static bool install_binary(const char *hash, const char *dest) {
         fclose(in);
         if (fclose(out)) ok = false;
         return ok && verify_file_checksum(dest, hash);
+#endif
     }
     char url[256];
     snprintf(url, sizeof(url), "https://raw.githubusercontent.com/ReoShiozawa/hajimu/main/registry/binaries/%s.hjp", hash);
@@ -1896,8 +1906,13 @@ static int package_install_spec(const char *name_or_url,
             snprintf(found_hjp, sizeof(found_hjp), "%s/hajimu-prebuilt.hjp", pkg_dir);
             safe_copy(pkg_manifest.main_file, sizeof(pkg_manifest.main_file), "hajimu-prebuilt.hjp");
             if (!*locked_commit || (*expected_checksum && strcasecmp(expected_checksum, digest)) ||
-                !install_binary(digest, found_hjp) || !write_manifest(manifest_path, &pkg_manifest)) {
+                !install_binary(digest, found_hjp)) {
                 fprintf(stderr, "エラー: %s の配布物を取得・検証できません。レジストリと同梱ファイルを確認してください。\n", package_name);
+                remove_directory(pkg_dir);
+                return 1;
+            }
+            if (!write_manifest(manifest_path, &pkg_manifest)) {
+                fprintf(stderr, "エラー: %s の起動ファイルを登録できません\n", manifest_path);
                 remove_directory(pkg_dir);
                 return 1;
             }

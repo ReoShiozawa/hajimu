@@ -24,6 +24,10 @@ $index = Get-Content "$dir\registry\index.json" -Raw -Encoding utf8 | ConvertFro
 $names = @($index.packages.psobject.Properties.Name)
 if ($names.Count -ne 12) { throw "Incomplete registry" }
 foreach ($name in $names) {
+  $hash = $index.packages.$name.'windows-x64'
+  if ((Get-FileHash "$dir\registry\binaries\$hash.hjp").Hash -ne $hash) { throw "Bad package: $name" }
+}
+foreach ($name in $names) {
   $project = Join-Path $env:RUNNER_TEMP "test $name"
   New-Item -Type Directory $project | Out-Null
   Push-Location $project
