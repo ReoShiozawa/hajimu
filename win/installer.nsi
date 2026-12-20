@@ -14,7 +14,7 @@
 ; ── バージョン情報 ─────────────────────────────────────────────
 !define APP_NAME        "はじむ言語"
 !define APP_NAME_EN     "Hajimu"
-!define APP_VERSION     "1.5.0"
+!define APP_VERSION     "1.5.1"
 !define APP_PUBLISHER   "Reo Shiozawa"
 !define APP_URL         "https://github.com/ReoShiozawa/hajimu"
 !define APP_EXE         "hajimu.exe"
@@ -70,8 +70,10 @@ Section "はじむ言語 (必須)" SecMain
     SetOutPath "$INSTDIR"
 
     ; ── 依存 DLL ─────────────────────────────────────────────
-    File /nonfatal "win\dist\libcurl-x64.dll"
-    File /nonfatal "win\dist\libwinpthread-1.dll"
+    File "win\dist\*.dll"
+    !if /FileExists "win\runtime-remove.nsh"
+        File "win\dist\openssl.exe"
+    !endif
 
     SetOutPath "$INSTDIR\licenses"
     File /r "win\dist\licenses\*"
@@ -98,12 +100,12 @@ Section "はじむ言語 (必須)" SecMain
 
     ; ── システム PATH に追加 (PowerShell 経由) ─────────────
     ; 既に含まれている場合は追加しない
-    nsExec::ExecToStack 'powershell -NoProfile -NonInteractive -Command \
-        "$$p = [Environment]::GetEnvironmentVariable(\"PATH\", \"Machine\"); \
-         if ($$p -notlike \"*$INSTDIR*\") { \
-           [Environment]::SetEnvironmentVariable(\"PATH\", $$p + \";$INSTDIR\", \"Machine\") \
-         }"'
-    Pop $0  ; 戻り値 (0=成功)
+    System::Call 'kernel32::SetEnvironmentVariable(t "HAJIMU_SETUP_DIR", t "$INSTDIR")'
+    nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$$ErrorActionPreference = $\'Stop$\'; $$d = $$env:HAJIMU_SETUP_DIR; $$p = [Environment]::GetEnvironmentVariable($\'Path$\', $\'Machine$\'); $$items = $$p -split $\';$\'; if ($$items -notcontains $$d) { [Environment]::SetEnvironmentVariable($\'Path$\', $$p + $\';$\' + $$d, $\'Machine$\') }"'
+    Pop $0
+    Pop $1
+    StrCmp $0 0 +2
+    SetErrorLevel 1
     ; PATH 変更を現在のプロセス環境にも反映
     SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
@@ -123,6 +125,9 @@ Section "Uninstall"
     Delete "$INSTDIR\hajimu.exe"
     Delete "$INSTDIR\libcurl-x64.dll"
     Delete "$INSTDIR\libwinpthread-1.dll"
+    !if /FileExists "win\runtime-remove.nsh"
+        !include "win\runtime-remove.nsh"
+    !endif
     Delete "$INSTDIR\${UNINSTALLER}"
     RMDir /r "$INSTDIR\licenses"
     RMDir /r "$INSTDIR\registry"
@@ -138,10 +143,11 @@ Section "Uninstall"
     DeleteRegKey ${REG_ROOT} "${REG_APP_PATH}"
 
     ; ── PATH から削除 (PowerShell 経由) ─────────────────────
-    nsExec::ExecToStack 'powershell -NoProfile -NonInteractive -Command \
-        "$$p = [Environment]::GetEnvironmentVariable(\"PATH\", \"Machine\"); \
-         $$newPath = ($$p -split \";\" | Where-Object { $$_ -ne \"$INSTDIR\" }) -join \";\"; \
-         [Environment]::SetEnvironmentVariable(\"PATH\", $$newPath, \"Machine\")"'
+    System::Call 'kernel32::SetEnvironmentVariable(t "HAJIMU_SETUP_DIR", t "$INSTDIR")'
+    nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$$ErrorActionPreference = $\'Stop$\'; $$d = $$env:HAJIMU_SETUP_DIR; $$p = [Environment]::GetEnvironmentVariable($\'Path$\', $\'Machine$\'); $$items = $$p -split $\';$\'; if ($$items -contains $$d) { [Environment]::SetEnvironmentVariable($\'Path$\', (($$items | Where-Object { $$_ -ne $$d }) -join $\';$\'), $\'Machine$\') }"'
     Pop $0
+    Pop $1
+    StrCmp $0 0 +2
+    SetErrorLevel 1
     SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 SectionEnd

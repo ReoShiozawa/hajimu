@@ -1294,9 +1294,9 @@ void register_builtins(Evaluator *eval) {
         env_define(eval->global, "arch",
                    value_string(arch), true);
         env_define(eval->global, "はじむバージョン",
-                   value_string("1.5.0"), true);
+                   value_string("1.5.1"), true);
         env_define(eval->global, "hajimu_version",
-                   value_string("1.5.0"), true);
+                   value_string("1.5.1"), true);
 
         /* システム辞書: システム["OS"] / system["architecture"] など二言語で参照できる。 */
         Value sys = value_dict();
@@ -1307,8 +1307,8 @@ void register_builtins(Evaluator *eval) {
         dict_set(&sys, "アーキテクチャ",    value_string(arch));
         dict_set(&sys, "architecture", value_string(arch));
         dict_set(&sys, "arch",         value_string(arch));
-        dict_set(&sys, "バージョン",       value_string("1.5.0"));
-        dict_set(&sys, "version",      value_string("1.5.0"));
+        dict_set(&sys, "バージョン",       value_string("1.5.1"));
+        dict_set(&sys, "version",      value_string("1.5.1"));
 #if defined(_WIN32)
         dict_set(&sys, "区切り文字",       value_string("\\"));
         dict_set(&sys, "path_separator", value_string("\\"));

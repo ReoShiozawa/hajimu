@@ -1,0 +1,41 @@
+$ErrorActionPreference = "Stop"
+$dir = Join-Path $env:ProgramFiles "Hajimu"
+if (Test-Path $dir) { throw "Expected a fresh runner" }
+$gitBin = Split-Path (Get-Command git.exe).Source
+$env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0;$gitBin"
+Remove-Item Env:HAJIMU_REGISTRY,Env:HAJIMU_ALLOW_SCRIPTS -ErrorAction SilentlyContinue
+if (Get-Command gcc,cmake,make,openssl,hajimu -ErrorAction SilentlyContinue) { throw "Non-clean PATH" }
+$before = [Environment]::GetEnvironmentVariable("Path","Machine")
+function Setup {
+  $result = Start-Process .\hajimu_setup.exe -ArgumentList "/S" -Wait -PassThru
+  if ($result.ExitCode) { throw "Installer failed: $($result.ExitCode)" }
+}
+Setup
+Setup
+$paths = [Environment]::GetEnvironmentVariable("Path","Machine") -split ";"
+if (@($paths | Where-Object { $_ -eq $dir }).Count -ne 1) { throw "PATH registration failed" }
+$env:Path = "$dir;$env:Path"
+function Run-Hajimu {
+  & "$dir\hajimu.exe" @args
+  if ($LASTEXITCODE) { throw "hajimu failed: $args" }
+}
+Run-Hajimu --version
+$index = Get-Content "$dir\registry\index.json" -Raw -Encoding utf8 | ConvertFrom-Json
+$names = @($index.packages.psobject.Properties.Name)
+if ($names.Count -ne 12) { throw "Incomplete registry" }
+foreach ($name in $names) {
+  $project = Join-Path $env:RUNNER_TEMP "test $name"
+  New-Item -Type Directory $project | Out-Null
+  Push-Location $project
+  Run-Hajimu pkg init
+  Run-Hajimu pkg add $name
+  Run-Hajimu pkg audit
+  Set-Content main.jp "取り込む `"$name`" として 試験`n表示(`"load-ok`")" -Encoding utf8NoBOM
+  if ((Run-Hajimu main.jp) -notcontains "load-ok") { throw "Import failed: $name" }
+  Run-Hajimu pkg remove $name
+  Pop-Location
+}
+$result = Start-Process "$dir\Uninstall Hajimu.exe" -ArgumentList "/S" -PassThru -Wait
+if ($result.ExitCode -or (Test-Path "$dir\hajimu.exe")) { throw "Uninstall failed" }
+if ([Environment]::GetEnvironmentVariable("Path","Machine") -ne $before) { throw "PATH not restored" }
+Write-Host "Installer, reinstall, 12 imports, removal and PATH restoration passed."

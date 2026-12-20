@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, codex/package-matrix-151 ]
     tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
@@ -126,7 +126,31 @@ jobs:
 
 
   # ── Windows インストーラー (mingw-w64 クロスコンパイル + NSIS) ─
+  windows-runtime:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-binutils mingw-w64-ucrt-x86_64-jq
+            mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-libsodium mingw-w64-ucrt-x86_64-opus
+            mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-libwinpthread
+      - shell: msys2 {0}
+        run: bash win/collect-runtime.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-runtime
+          path: runtime/
+          if-no-files-found: error
+
   build-windows-installer:
+    needs: windows-runtime
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -155,15 +179,23 @@ jobs:
           echo "--- win/dist の内容 ---"
           ls -lh win/dist/
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-runtime
+          path: win/runtime
       - name: NSIS インストーラーを生成
         run: |
+          cp -r win/runtime/. win/dist/
+          for f in win/runtime/*.dll win/runtime/openssl.exe; do
+            printf 'Delete "$INSTDIR\\%s"\n' "$(basename "$f")"
+          done > win/runtime-remove.nsh
           makensis -NOCD win/installer.nsi
           ls -lh win/dist/hajimu_setup.exe
 
       - name: チェックサム生成
         run: |
           cp -R registry win/dist/
-          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe *.dll licenses registry)
+          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe openssl.exe *.dll licenses registry)
           sha256sum win/dist/hajimu.exe > win/dist/hajimu.exe.sha256
           sha256sum win/dist/hajimu_setup.exe > win/dist/hajimu_setup.exe.sha256
           sha256sum win/dist/hajimu-windows-x64.zip > win/dist/hajimu-windows-x64.zip.sha256
@@ -189,9 +221,23 @@ jobs:
           artifact-name: sbom-build-windows-installer
 
 
+  clean-installer:
+    runs-on: windows-2022
+    needs: build-windows-installer
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: hajimu-windows
+      - shell: pwsh
+        run: ./win/test-installed.ps1
+
   install-manifests:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-macos, build-linux, build-windows-installer, package-imports]
+    needs: [build-macos, build-linux, clean-installer, package-imports]
     runs-on: ubuntu-latest
     permissions:
       contents: write
