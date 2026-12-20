@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    branches: [ main, codex/package-matrix-151 ]
+    branches: [ main ]
     tags: [ 'v*' ]
   pull_request:
     branches: [ main ]

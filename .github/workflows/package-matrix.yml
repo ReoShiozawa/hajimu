@@ -1,7 +1,5 @@
 name: Native packages
 on:
-  push:
-    branches: [codex/package-matrix-151]
   workflow_dispatch:
   workflow_call:
 permissions:
