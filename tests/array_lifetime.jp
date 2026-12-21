@@ -1,0 +1,12 @@
+// 内包表記・ペア配列の一時値を繰り返し作り、元の配列が残ることも確認する。
+var count = 0
+var total = 0
+while count < 500:
+    var rows = [[item, "abc"] を item から range(256)]
+    var pairs = zip(rows, rows)
+    var items = flat(pairs)
+    total += len(items)
+    count += 1
+end
+print(total)
+print(rows[0][1])

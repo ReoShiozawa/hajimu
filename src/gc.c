@@ -11,6 +11,8 @@ static pthread_mutex_t g_gc_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 typedef void (*ClosureVisitor)(Environment *env, void *ctx);
 
+static void gc_untrack_locked(GC *gc, Environment *env);
+
 static bool gc_is_tracked(GC *gc, Environment *env) {
     (void)gc;
     if (env == NULL) return false;
@@ -121,10 +123,7 @@ static void gc_subtract_internal_refs(GC *gc) {
     for (GCNode *node = gc->head.gc_next; node != &gc->head; node = node->gc_next) {
         Environment *env = (Environment *)node;
 
-        // 親環境への参照も内部参照として減算
-        if (env->parent != NULL && gc_is_tracked(gc, env->parent)) {
-            env->parent->gc_node.gc_refs--;
-        }
+        // parentはenv_newでretainしていない借用参照なので減算しない。
 
         for (int i = 0; i < ENV_HASH_SIZE; i++) {
             EnvEntry *entry = env->table[i];
@@ -148,6 +147,7 @@ static void gc_mark_env(GC *gc, Environment *env) {
     if (env->gc_node.gc_marked) return;
 
     env->gc_node.gc_marked = true;
+    if (env->parent != NULL) gc_mark_env(gc, env->parent);
     for (int i = 0; i < ENV_HASH_SIZE; i++) {
         EnvEntry *entry = env->table[i];
         while (entry != NULL) {
@@ -182,7 +182,8 @@ static int gc_sweep(GC *gc) {
 
     for (int i = 0; i < unreachable_count; i++) {
         Environment *env = unreachable[i];
-        gc_untrack(gc, env);
+        /* 収集中は既にGCロックを保持しているため、再取得しない。 */
+        gc_untrack_locked(gc, env);
 
         for (int j = 0; j < ENV_HASH_SIZE; j++) {
             EnvEntry *entry = env->table[j];
@@ -277,14 +278,8 @@ void gc_track(GC *gc, Environment *env) {
     pthread_mutex_unlock(&g_gc_mutex);
 }
 
-void gc_untrack(GC *gc, Environment *env) {
-    if (gc == NULL || env == NULL) return;
-
-    pthread_mutex_lock(&g_gc_mutex);
-    if (!gc_is_tracked(gc, env)) {
-        pthread_mutex_unlock(&g_gc_mutex);
-        return;
-    }
+static void gc_untrack_locked(GC *gc, Environment *env) {
+    if (!gc_is_tracked(gc, env)) return;
 
     GCNode *node = &env->gc_node;
     node->gc_prev->gc_next = node->gc_next;
@@ -297,6 +292,13 @@ void gc_untrack(GC *gc, Environment *env) {
     if (gc->tracked_count > 0) {
         gc->tracked_count--;
     }
+}
+
+void gc_untrack(GC *gc, Environment *env) {
+    if (gc == NULL || env == NULL) return;
+
+    pthread_mutex_lock(&g_gc_mutex);
+    gc_untrack_locked(gc, env);
     pthread_mutex_unlock(&g_gc_mutex);
 }
 

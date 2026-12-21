@@ -40,6 +40,7 @@ typedef struct {
  * プラグイン関数の型
  */
 typedef Value (*HajimuPluginFn)(int argc, Value *argv);
+typedef bool (*HajimuPluginBorrowedArgsFn)(HajimuPluginFn fn);
 
 /**
  * 関数登録用の構造体
@@ -84,6 +85,7 @@ typedef struct {
     char *name;             // プラグイン名
     void *handle;           // dlopen / LoadLibrary ハンドル
     HajimuPluginInfo *info; // プラグイン情報
+    HajimuPluginBorrowedArgsFn borrows_arguments;
 } LoadedPlugin;
 
 typedef struct {
@@ -135,5 +137,7 @@ LoadedPlugin *plugin_find(PluginManager *mgr, const char *name);
  * ロード済みプラグインにランタイムコールバックを注入
  */
 void plugin_set_runtime(LoadedPlugin *plugin, HajimuRuntime *rt);
+
+bool plugin_borrows_arguments(PluginManager *mgr, HajimuPluginFn fn);
 
 #endif // PLUGIN_H

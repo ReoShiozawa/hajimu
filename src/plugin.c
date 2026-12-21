@@ -452,11 +452,22 @@ bool plugin_load(PluginManager *mgr, const char *path, HajimuPluginInfo **info_o
     }
     p->handle = handle;
     p->info = info;
+    p->borrows_arguments = (HajimuPluginBorrowedArgsFn)
+        platform_dlsym(handle, "hajimu_plugin_borrows_arguments");
     mgr->count++;
     
     if (info_out) *info_out = info;
     
     return true;
+}
+
+bool plugin_borrows_arguments(PluginManager *mgr, HajimuPluginFn fn) {
+    if (mgr == NULL || fn == NULL) return false;
+    for (int i = 0; i < mgr->count; i++) {
+        if (mgr->plugins[i].borrows_arguments != NULL &&
+            mgr->plugins[i].borrows_arguments(fn)) return true;
+    }
+    return false;
 }
 
 // =============================================================================

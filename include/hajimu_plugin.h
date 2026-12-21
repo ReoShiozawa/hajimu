@@ -469,6 +469,17 @@ typedef struct {
     int max_args;               // 最大引数数（-1で可変長）
 } HajimuPluginFunc;
 
+/**
+ * 任意の追加エクスポート:
+ * bool hajimu_plugin_borrows_arguments(Value (*fn)(int, Value *));
+ *
+ * trueを返した関数では、ランタイムが呼出し後に全引数を解放する。
+ * 引数やその子要素を保持してはならず、戻り値にも借用ポインタを含めない。
+ * 保持するコールバックや、借用したまま返す値がある関数はfalseにする。
+ * 未実装のプラグインと旧ランタイムの挙動は変わらず、ABI構造体も変更しない。
+ */
+typedef bool (*HajimuPluginBorrowedArgsFn)(Value (*fn)(int, Value *));
+
 typedef struct {
     const char *name;           // プラグイン名
     const char *version;        // バージョン

@@ -195,9 +195,7 @@ jobs:
         run: |
           cp -R registry win/dist/
           (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe openssl.exe *.dll licenses registry)
-          sha256sum win/dist/hajimu.exe > win/dist/hajimu.exe.sha256
-          sha256sum win/dist/hajimu_setup.exe > win/dist/hajimu_setup.exe.sha256
-          sha256sum win/dist/hajimu-windows-x64.zip > win/dist/hajimu-windows-x64.zip.sha256
+          (cd win/dist && for file in hajimu.exe hajimu_setup.exe hajimu-windows-x64.zip; do sha256sum "$file" > "$file.sha256"; done)
 
       - name: CI アーティファクト保存
         uses: actions/upload-artifact@v4

@@ -6,7 +6,7 @@
 #include "evaluator.h"
 #include "parser.h"
 
-#define HAJIMU_WASM_VERSION "1.5.1"
+#define HAJIMU_WASM_VERSION "1.5.2"
 
 EMSCRIPTEN_KEEPALIVE
 int hajimu_run_source(const char *source) {

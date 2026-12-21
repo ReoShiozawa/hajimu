@@ -257,6 +257,25 @@ static Value process(int argc, Value *argv) {
 }
 ```
 
+### Argument Ownership
+
+Plugins can opt individual functions into automatic argument cleanup without changing the ABI structs:
+
+```c
+static Value item_count(int argc, Value *argv) {
+    (void)argc;
+    return hajimu_number(argv[0].type == VALUE_ARRAY ? argv[0].array.length : 0);
+}
+
+HAJIMU_PLUGIN_EXPORT bool hajimu_plugin_borrows_arguments(Value (*fn)(int, Value *)) {
+    return fn == item_count;
+}
+```
+
+For functions returning `true`, arguments and nested elements are borrowed only until the native call returns. The runtime then frees them. Do not retain an argument, a callback, a buffer pointer, or a nested element. Return an independent value, such as `hajimu_string(text)`, rather than `argv[0]` or an element borrowed from it. This rule also applies to early returns and validation failures.
+
+Return `false` for APIs that retain callbacks or models. Omitting this optional export preserves existing behavior; older runtimes ignore it. Existing string-temporary cleanup is separate, so a retained string must still be copied. Do not opt an API into this policy until every return path has been audited. `node tests/plugin_ownership.test.cjs` checks both argument cleanup and preservation of an unlisted retaining API.
+
 ### ValueType Constants
 
 | Type | Constant |

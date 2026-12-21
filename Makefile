@@ -126,7 +126,7 @@ fibonacci: $(TARGET)
 tests/lib_math.hjp: tests/lib_math.jp $(TARGET)
 	./$(TARGET) build tests/lib_math.jp tests/lib_math.hjp
 
-test: $(TARGET) tests/lib_math.hjp
+test: $(TARGET) tests/lib_math.hjp test-gc-sweep test-ast-memory
 	@echo "テスト実行中..."
 	@status=0; \
 	for file in tests/*.jp; do \
@@ -138,6 +138,16 @@ test: $(TARGET) tests/lib_math.hjp
 		./$(TARGET) $$file || status=$$?; \
 	done; \
 	exit $$status
+
+.PHONY: test-gc-sweep
+test-gc-sweep: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I$(SRC_DIR) tests/test_gc_sweep.c $(SRC_DIR)/gc.c $(SRC_DIR)/environment.c $(SRC_DIR)/value.c -o $(BUILD_DIR)/test-gc-sweep -lm -lpthread
+	$(BUILD_DIR)/test-gc-sweep
+
+.PHONY: test-ast-memory
+test-ast-memory: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -I$(SRC_DIR) tests/test_ast_memory.c $(SRC_DIR)/parser.c $(SRC_DIR)/lexer.c $(SRC_DIR)/ast.c $(SRC_DIR)/diag.c -o $(BUILD_DIR)/test-ast-memory -lm
+	$(BUILD_DIR)/test-ast-memory
 
 # デュアルモード統合テスト（バイトコード含む）
 test-dual: $(TARGET)
@@ -175,6 +185,7 @@ test-json: $(TARGET)
 
 test-abi: $(TARGET) test-registry
 	node tests/plugin_abi.test.cjs
+	node tests/plugin_ownership.test.cjs
 
 .PHONY: test-utf8 fuzz-smoke test-registry test-distribution
 
