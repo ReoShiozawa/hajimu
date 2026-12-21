@@ -68,5 +68,5 @@ while read -r name repo commit version; do
   echo "::endgroup::"
   if ((status)); then echo "::error::$name build or import failed"; failed=1; fi
 done < <(jq -r '.packages|to_entries[]|[.key,.value.source,.value.commit,.value.version]|@tsv' registry/index.json | tr -d '\r')
-test "$(find "$out" -name '*.json' | wc -l)" -eq 12
+test "$(find "$out" -name '*.json' | wc -l)" -eq "$(jq '.packages | length' registry/index.json | tr -d '\r')"
 exit "$failed"

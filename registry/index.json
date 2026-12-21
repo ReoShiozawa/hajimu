@@ -133,6 +133,45 @@
       "macos-arm64": "66f9d61e8a52c4679f9cc6627091653a5fee307eb932665b16e4ae87c634c616",
       "linux-x64": "0b53fc34f16b1053b0f0bafd4b146d22825d0daaed3ecf93ee94734c796fdc68",
       "windows-x64": "97f18be147d1bbf69f32868500402416ba787a142fa5635abf68511c18551d51"
+    },
+    "hajimu_sqlite": {
+      "version": "0.3.0",
+      "commit": "a4a4d24100ac1b73265987b6777d799efba425a5",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_sqlite",
+      "description": "SQLiteの接続・SQL実行",
+      "macos_runtime": "system sqlite3",
+      "linux_runtime": "libsqlite3-0",
+      "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-sqlite3",
+      "macos-arm64": "55f251f54d8944f65a77b70b7f3dd5796e2d04f7debf93178cbab633a63380be",
+      "linux-x64": "a07a22ea281b65207372d50a61449d9d0dded4c0291637955e3e53e1b35671a5",
+      "windows-x64": "2c4bf3985ad21efc4d4d0d57d7b883469cc9e262321b1ecf2e7d2056133ac451"
+    },
+    "hajimu_postgres": {
+      "version": "0.3.0",
+      "commit": "6ead7ef9f4c8b0a928f3cb180619bfb6f23207c1",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_postgres",
+      "description": "PostgreSQLの接続・SQL実行",
+      "macos_runtime": "Homebrew libpq",
+      "linux_runtime": "libpq5",
+      "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-postgresql",
+      "macos-arm64": "891efbe91219ca10ebeb5c005f60a76b1b765e68d115f3d99dc1db1904d61094",
+      "linux-x64": "97324d9b28f5fe7a84f96375c591481a33a92083bf88ec0e0e1dedb702b73fe0",
+      "windows-x64": "4d10c74646af8ec1fae43393b959002802cef4f28c5bb34d99195c0f32b71061"
+    },
+    "hajimu_image": {
+      "version": "0.3.0",
+      "commit": "6b83ac93a1b2a62280f53e75859a4e5a72c52407",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_image",
+      "description": "PNG/JPEGの作成・変換・拡縮",
+      "macos_runtime": "Homebrew imagemagick 7",
+      "linux_runtime": "ImageMagick 6 Q16 (Ubuntu 24.04), WebP",
+      "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-imagemagick",
+      "macos-arm64": "53dd757f55fd1399ed80c663b3028d8c7d229ab3854c8e31926e06eb5ed4abcb",
+      "linux-x64": "cdbbc56e9fd148e6422d80257a41358998cf91bf7d7d231a4f9dae34d1049beb",
+      "windows-x64": "322cfaa3625ed1754bfc146f49dead8bb919abb0ebd5a34acdb5d79ad8b5fc55"
     }
   }
 }

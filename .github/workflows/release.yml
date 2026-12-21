@@ -55,7 +55,7 @@ jobs:
       - name: バイナリをリネーム
         run: |
           if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            brew install sdl2-compat
+            brew install sdl2-compat imagemagick libpq
             bash scripts/test-installed-packages.sh macos-arm64
           fi
           cp nihongo nihongo-${{ matrix.suffix }}
@@ -231,6 +231,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: hajimu-windows
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick
+      - shell: msys2 {0}
+        run: echo "HJP_RUNTIME=$(cygpath -w /ucrt64/bin)" >> "$GITHUB_ENV"
       - shell: pwsh
         run: ./win/test-installed.ps1
 

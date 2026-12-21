@@ -34,5 +34,6 @@ while read -r name; do
   echo "::endgroup::"
   count=$((count+1))
 done < <(jq -r '.packages | keys[]' "$root/registry/index.json" | tr -d '\r')
-test "$count" -eq 12
+test "$count" -eq "$(jq '.packages | length' "$root/registry/index.json" | tr -d '\r')"
+test "$count" -ge 15
 echo "$target: $count packages passed"

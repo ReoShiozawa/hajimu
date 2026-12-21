@@ -24,7 +24,7 @@ hajimu pkg audit
 ```
 
 「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
-macOS（Apple Silicon）、Linux x64、Windows x64 向けには各12件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+macOS（Apple Silicon）、Linux x64、Windows x64 向けには各15件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
 Windows の公式インストーラーとポータブルZIPには openssl とプラグインが使用する UCRT64 の DLL を同梱しています。Git for Windows は別途必要です。ポータブル版では展開先を PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
 「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。
 取得元と固定コミットのビルド内容を確認してから、信頼できる場合だけ
@@ -95,3 +95,18 @@ OS・CPU別のハッシュがある場合は `registry/binaries/<SHA-256>.hjp` �
 外部HTTPSレジストリには `HAJIMU_REGISTRY_PUBLIC_KEY` が必要です。ローカルファイル指定では公開鍵を省略すると署名検証を行いません。
 
 [各パッケージの状態とリリース判定](PACKAGE_RELEASE_1_5_1.md)
+
+## 追加のネイティブ依存（v0.3.0）
+
+本体v1.5.1のリリース時点の同梱レジストリには下記3件は含まれません。更新済みの署名付きレジストリを使ってください。
+ビルド済みプラグインの利用時にコンパイラは不要ですが、次のランタイムは別途必要です。
+
+| パッケージ | macOS arm64 | Ubuntu 24.04 x64 | Windows x64 (MSYS2 UCRT64) |
+|---|---|---|---|
+| hajimu_sqlite | OS標準 | libsqlite3-0 | mingw-w64-ucrt-x86_64-sqlite3 |
+| hajimu_postgres | brew install libpq | libpq5 | mingw-w64-ucrt-x86_64-postgresql |
+| hajimu_image | brew install imagemagick | libmagickwand-6.q16-7t64、WebP対応のコーダー | mingw-w64-ucrt-x86_64-imagemagick |
+
+Windowsでは対象のDLLを含むUCRT64のbinを実行プロセスのPATHに追加します。macOSは /opt/homebrew のライブラリを参照します。
+サーバーを別途利用する場合、PostgreSQLはクライアントライブラリだけで接続できます。
+各パッケージの README にAPIと制約を記載しています。

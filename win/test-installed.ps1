@@ -22,7 +22,7 @@ function Run-Hajimu {
 Run-Hajimu --version
 $index = Get-Content "$dir\registry\index.json" -Raw -Encoding utf8 | ConvertFrom-Json
 $names = @($index.packages.psobject.Properties.Name)
-if ($names.Count -ne 12) { throw "Incomplete registry" }
+if ($names.Count -lt 15) { throw "Incomplete registry" }
 foreach ($name in $names) {
   $hash = $index.packages.$name.'windows-x64'
   if ((Get-FileHash "$dir\registry\binaries\$hash.hjp").Hash -ne $hash) { throw "Bad package: $name" }
@@ -35,11 +35,21 @@ foreach ($name in $names) {
   Run-Hajimu pkg add $name
   Run-Hajimu pkg audit
   Set-Content main.jp "取り込む `"$name`" として 試験`n表示(`"load-ok`")" -Encoding utf8NoBOM
-  if ((Run-Hajimu main.jp) -notcontains "load-ok") { throw "Import failed: $name" }
+  # Extend PATH only for the three optional external runtimes.
+  $cleanPath = $env:Path
+  try {
+    if ($name -in @("hajimu_sqlite", "hajimu_postgres", "hajimu_image")) {
+      if (-not $env:HJP_RUNTIME) { throw "Set HJP_RUNTIME to the UCRT64 bin directory" }
+      $env:Path = "$cleanPath;$env:HJP_RUNTIME"
+    }
+    if ((Run-Hajimu main.jp) -notcontains "load-ok") { throw "Import failed: $name" }
+  } finally {
+    $env:Path = $cleanPath
+  }
   Run-Hajimu pkg remove $name
   Pop-Location
 }
 $result = Start-Process "$dir\Uninstall Hajimu.exe" -ArgumentList "/S" -PassThru -Wait
 if ($result.ExitCode -or (Test-Path "$dir\hajimu.exe")) { throw "Uninstall failed" }
 if ([Environment]::GetEnvironmentVariable("Path","Machine") -ne $before) { throw "PATH not restored" }
-Write-Host "Installer, reinstall, 12 imports, removal and PATH restoration passed."
+Write-Host "Installer, reinstall, $($names.Count) imports, removal and PATH restoration passed."
