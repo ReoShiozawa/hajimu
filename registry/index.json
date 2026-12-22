@@ -172,6 +172,71 @@
       "macos-arm64": "53dd757f55fd1399ed80c663b3028d8c7d229ab3854c8e31926e06eb5ed4abcb",
       "linux-x64": "cdbbc56e9fd148e6422d80257a41358998cf91bf7d7d231a4f9dae34d1049beb",
       "windows-x64": "322cfaa3625ed1754bfc146f49dead8bb919abb0ebd5a34acdb5d79ad8b5fc55"
+    },
+    "hajimu_plot": {
+      "version": "0.3.0",
+      "commit": "b818837ab91879d92e885384e264c5c9d4733e3b",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_plot",
+      "description": "棒・折れ線・散布図・ヒストグラム・複数系列のSVG生成",
+      "macos_runtime": "system libc++",
+      "linux_runtime": "libstdc++6",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll",
+      "macos-arm64": "ed0e2fd652087ee2b939f75473234c8701e2985fae14f1f1a17f5dd9921299d8",
+      "linux-x64": "77945be3b45269b824f92fbea7c4ba60c4d5cab130ad6db9327ad88e4671942e",
+      "windows-x64": "87aa4ff25d9b6c363e45d4de7231faed0c323b379f72a0678550448987d51fc7"
+    },
+    "hajimu_dataframe": {
+      "version": "0.3.0",
+      "commit": "d56bd193125ed8f7b2b884aa760324a607b7cadb",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_dataframe",
+      "description": "CSV・表データの抽出、並べ替え、分類集計と統計",
+      "macos_runtime": "system libc++",
+      "linux_runtime": "libstdc++6",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll",
+      "macos-arm64": "e73adb10d0efaf116d38441522ecc8941b275cd95d54bede521d4a7c8e5ec5bb",
+      "linux-x64": "e829274665025737feff1cfad6dbf062f1b86bbd1516f3c330d07b55a568b492",
+      "windows-x64": "d84c9f2e82662178d1893a4aca30351a75ce3d0da249271df7adcaeabba424c8"
+    },
+    "hajimu_test": {
+      "version": "0.3.0",
+      "commit": "ab3957acf99ace0a4de4547e7699d4aac2cdc011",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_test",
+      "description": "テストの判定、集計、JUnit XML出力",
+      "macos_runtime": "system libc++",
+      "linux_runtime": "libstdc++6",
+      "windows_runtime": "UCRT64: libwinpthread-1.dll",
+      "macos-arm64": "3ba3fe780705307057a141ccb640688bb3abc0431c27d9d7eeca36f5ac8241b0",
+      "linux-x64": "340e66ecf7cbca30fd5ec1c6f664059d9f572faede1859ddf9cd139777fc3780",
+      "windows-x64": "30b969a07d9ad28f3de43be502398590d62dd6901a230d01eda4001dfe4a0a15"
+    },
+    "hajimu_zip": {
+      "version": "0.3.0",
+      "commit": "1d13c6c0b56bbd854b8b2211446c87632fd67b34",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_zip",
+      "description": "ZIP作成と指定ファイルの展開",
+      "macos_runtime": "Homebrew libarchive",
+      "linux_runtime": "libarchive13t64",
+      "windows_runtime": "MSYS2 UCRT64: libarchive-13.dll, libwinpthread-1.dll",
+      "macos-arm64": "e16aca839926ab55063f730dcdd90f6d9b1bc95a82b19859bf2419593510a3ce",
+      "linux-x64": "467b48864dd71f46120704904672fc9ac06f2538f61ec6269b67a7675557149f",
+      "windows-x64": "0495af5040a2e893a7067c49d0792a741fb81b5b25bc82efe557f02305ee4aa6"
+    },
+    "hajimu_python": {
+      "version": "0.3.0",
+      "commit": "92c15ebbb57ea865aced57c439b677c0aeda3b7a",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_python",
+      "description": "CPythonの関数呼び出しと配列・辞書の変換",
+      "macos_runtime": "Homebrew python@3.13",
+      "linux_runtime": "libpython3.12 + python3.12",
+      "windows_runtime": "MSYS2 UCRT64: Python 3.14 (libpython3.14.dll), libwinpthread-1.dll",
+      "macos-arm64": "879e097783517ee2149705a76a7eb5a91baf41559a7e1803331d81aca26828a2",
+      "linux-x64": "53d8394aa67076a0000b8de39c22b48527267c766b5e27c21fdc03179bd0a697",
+      "windows-x64": "6be3611c1128faf3f5702465ea76e602cde9dbad341e95e953870ca98e8632d3"
     }
   }
 }

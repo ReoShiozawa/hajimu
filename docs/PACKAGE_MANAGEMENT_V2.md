@@ -24,7 +24,7 @@ hajimu pkg audit
 ```
 
 「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
-macOS（Apple Silicon）、Linux x64、Windows x64 向けには各15件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+macOS（Apple Silicon）、Linux x64、Windows x64 向けには各20件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
 Windows の公式インストーラーとポータブルZIPには openssl とプラグインが使用する UCRT64 の DLL を同梱しています。Git for Windows は別途必要です。ポータブル版では展開先を PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
 「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。
 取得元と固定コミットのビルド内容を確認してから、信頼できる場合だけ
@@ -110,3 +110,26 @@ OS・CPU別のハッシュがある場合は `registry/binaries/<SHA-256>.hjp` �
 Windowsでは対象のDLLを含むUCRT64のbinを実行プロセスのPATHに追加します。macOSは /opt/homebrew のライブラリを参照します。
 サーバーを別途利用する場合、PostgreSQLはクライアントライブラリだけで接続できます。
 各パッケージの README にAPIと制約を記載しています。
+
+## 分析・テスト・ファイル連携の追加パッケージ
+
+v1.5.2 の同梱レジストリは15件です。次の5件は更新後の公式レジストリで利用できます。
+
+| 名前 | 主な機能 | macOS arm64 | Ubuntu 24.04 x64 | Windows x64 |
+|---|---|---|---|---|
+| [hajimu_plot](https://github.com/ReoShiozawa/hajimu_plot) | 棒・折れ線・散布図・度数分布・複数系列SVG | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_dataframe](https://github.com/ReoShiozawa/hajimu_dataframe) | CSV・列操作・抽出・統計・分類合計 | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_test](https://github.com/ReoShiozawa/hajimu_test) | 一致・近似判定とJUnit XML | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_zip](https://github.com/ReoShiozawa/hajimu_zip) | ZIP圧縮、指定項目の展開 | brew install libarchive | libarchive13t64 | mingw-w64-ucrt-x86_64-libarchive |
+| [hajimu_python](https://github.com/ReoShiozawa/hajimu_python) | CPython呼び出し、位置・名前付き引数 | brew install python@3.13 | libpython3.12 と対応する標準ライブラリ | mingw-w64-ucrt-x86_64-python |
+
+Windows版の追加5本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。WindowsのPython連携はMSYS2 UCRT64の `libpython3.14.dll` と対応する標準ライブラリを使用します。
+
+Pythonは信頼するモジュールのみ使用してください。配布バイナリと異なるPythonのバージョンを使用する場合は、その開発環境で再ビルドしてください。
+既存の同梱版を優先する環境では、公式の公開鍵を指定して最新の署名付き一覧を参照できます（以下はシェルの例）。
+
+```sh
+export HAJIMU_REGISTRY=https://raw.githubusercontent.com/ReoShiozawa/hajimu/main/registry/index.json
+export HAJIMU_REGISTRY_PUBLIC_KEY=/path/to/installed/registry/public-key.pem
+hajimu pkg add hajimu_dataframe
+```

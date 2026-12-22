@@ -24,13 +24,14 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y libcurl4-openssl-dev libsdl2-dev libgl-dev libfreetype-dev libopus-dev libsodium-dev libssl-dev zlib1g-dev ninja-build libpq-dev libsqlite3-dev libmagickwand-dev
+          sudo apt-get install -y libcurl4-openssl-dev libsdl2-dev libgl-dev libfreetype-dev libopus-dev libsodium-dev libssl-dev zlib1g-dev ninja-build libpq-dev libsqlite3-dev libmagickwand-dev libarchive-dev libpython3.12
       - uses: msys2/setup-msys2@v2
         if: runner.os == 'Windows'
         with:
           msystem: UCRT64
           install: >-
             mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick
+            mingw-w64-ucrt-x86_64-libarchive mingw-w64-ucrt-x86_64-python
             make git openssl mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2
             mingw-w64-ucrt-x86_64-libsodium mingw-w64-ucrt-x86_64-opus mingw-w64-ucrt-x86_64-jq

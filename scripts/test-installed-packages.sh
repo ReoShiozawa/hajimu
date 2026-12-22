@@ -35,5 +35,5 @@ while read -r name; do
   count=$((count+1))
 done < <(jq -r '.packages | keys[]' "$root/registry/index.json" | tr -d '\r')
 test "$count" -eq "$(jq '.packages | length' "$root/registry/index.json" | tr -d '\r')"
-test "$count" -ge 15
+test "$count" -ge 20
 echo "$target: $count packages passed"
