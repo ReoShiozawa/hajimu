@@ -195,6 +195,14 @@ jq --arg commit "$new_commit" '.packages.sample_pkg |= (.version="1.3.0" | .comm
 "$HAJIMU_BIN" pkg outdated | grep -q '更新可'
 jq '.packages.sample_pkg.security_minimum="1.3.0"' "$HAJIMU_REGISTRY" > "$WORK/minimum.json"
 mv "$WORK/minimum.json" "$HAJIMU_REGISTRY"
+"$HAJIMU_BIN" pkg info sample_pkg | grep -q 'セキュリティ最低版: 1.3.0'
+"$HAJIMU_BIN" pkg outdated | grep -q 'セキュリティ更新が必要'
+for invalid in 1.3 1.3.0-rc1 1.4.0; do
+  jq --arg v "$invalid" '.packages.sample_pkg.security_minimum=$v' "$HAJIMU_REGISTRY" > "$WORK/invalid.json"
+  status=0
+  HAJIMU_REGISTRY="$WORK/invalid.json" "$HAJIMU_BIN" audit || status=$?
+  test "$status" = 2
+done
 status=0
 "$HAJIMU_BIN" audit 2>"$WORK/warning" || status=$?
 test "$status" = 1

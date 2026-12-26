@@ -994,6 +994,29 @@ static bool valid_distribution(const char *value) {
     return !*value || !strcmp(value, "dist") || !strcmp(value, "source");
 }
 
+/* 通常の依存制約と異なり、最低版の照合では省略形やプレリリースを受理しない。 */
+static bool security_version(const char *text, PackageSemVer *version) {
+    int *parts[] = {&version->major, &version->minor, &version->patch};
+    for (int i = 0; i < 3; ++i) {
+        if (!isdigit((unsigned char)*text)) return false;
+        char *end;
+        long n = strtol(text, &end, 10);
+        if (end - text > 9 || (end - text > 1 && *text == '0')) return false;
+        *parts[i] = (int)n;
+        if (i == 2) return !*end;
+        if (*end != '.') return false;
+        text = end + 1;
+    }
+    return false;
+}
+
+static bool needs_security_update(const PackageRegistryEntry *entry, const char *installed) {
+    PackageSemVer version, minimum;
+    return entry->security_minimum[0] &&
+           (!security_version(installed, &version) || !security_version(entry->security_minimum, &minimum) ||
+            semver_compare(version, minimum) < 0);
+}
+
 static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entry) {
     const char *p = json_skip_ws(*cursor);
     p = json_parse_string(p, entry->name, sizeof(entry->name));
@@ -1016,7 +1039,12 @@ static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entr
         if (strcmp(key, "version") == 0) p = json_parse_string(p, entry->version, sizeof(entry->version));
         else if (strcmp(key, "source") == 0) p = json_parse_string(p, entry->source, sizeof(entry->source));
         else if (strcmp(key, "description") == 0) p = json_parse_string(p, entry->description, sizeof(entry->description));
-        else if (!strcmp(key, "security_minimum")) p = json_parse_string(p, entry->security_minimum, sizeof(entry->security_minimum));
+        else if (!strcmp(key, "security_minimum")) {
+            PackageSemVer minimum;
+            if (*entry->security_minimum) return false;
+            p = json_parse_string(p, entry->security_minimum, sizeof(entry->security_minimum));
+            if (!p || !security_version(entry->security_minimum, &minimum)) return false;
+        }
 #if defined(__APPLE__)
         else if (!strcmp(key, "macos_runtime")) p = json_parse_string(p, entry->runtime, sizeof(entry->runtime));
 #elif defined(_WIN32)
@@ -1052,14 +1080,12 @@ static bool registry_parse_file(const char *path, PackageRegistry *registry) {
         PackageRegistryEntry *entry = &registry->entries[registry->count];
         PackageSemVer version;
         int source_type = classify_source(entry->source);
-        PackageSemVer minimum;
         if (!package_name_is_valid(entry->name) ||
             !valid_distribution(entry->distribution) ||
             (entry->commit[0] && !is_hex_digest(entry->commit, 40)) ||
             (entry->distribution[0] && !entry->commit[0]) ||
             !semver_parse(entry->version, &version) ||
-            (entry->security_minimum[0] &&
-             (!semver_parse(entry->security_minimum, &minimum) || semver_compare(minimum, version) > 0)) ||
+            needs_security_update(entry, entry->version) ||
             source_type == 0 ||
             strncmp(entry->source, "http://", 7) == 0 ||
             (entry->checksum[0] && !is_hex_digest(entry->checksum, 64))) {
@@ -2916,6 +2942,7 @@ int package_info(const char *name) {
            entry->commit[0] ? entry->commit : "未指定", distribution_label(entry));
     if (!file_exists(PACKAGE_MANIFEST_FILE)) puts("初回のみ: hajimu pkg init");
     if (entry->runtime[0]) printf("実行時に必要: %s\n", entry->runtime);
+    if (*entry->security_minimum) printf("セキュリティ最低版: %s\n", entry->security_minimum);
     printf("追加: hajimu pkg add %s\n", name);
     if (*binary_hash(&entry->binaries))
         printf("配布物 SHA-256: %s\n", binary_hash(&entry->binaries));
@@ -2961,6 +2988,8 @@ int package_outdated(void) {
         }
         printf("%s  固定:%s  要求:%s  登録:%s  %s\n", dep->name, pin ? pin->version : "-",
                dep->requirement, entry && !dep->source[0] ? entry->version : "-", status);
+        if (entry && pin && !dep->source[0] && needs_security_update(entry, pin->version))
+            printf("  セキュリティ更新が必要: %s %s 以上\n", dep->name, entry->security_minimum);
     }
     return 0;
 }
@@ -3074,10 +3103,7 @@ int package_audit(bool security) {
                 fprintf(stderr, "照合対象外: %s (未登録または取得元が異なります)\n", item->name);
             } else {
                 checked++;
-                PackageSemVer version, minimum;
-                if (entry->security_minimum[0] &&
-                    (!semver_parse(item->version, &version) || !semver_parse(entry->security_minimum, &minimum) ||
-                     semver_compare(version, minimum) < 0)) {
+                if (needs_security_update(entry, item->version)) {
                     fprintf(stderr, "要更新: %s v%s (セキュリティ対象の最低版: %s)\n",
                             item->name, item->version, entry->security_minimum);
                     problems++;
