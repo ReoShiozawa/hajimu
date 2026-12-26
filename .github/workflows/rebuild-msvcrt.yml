@@ -1,23 +1,41 @@
 name: Rebuild MSVCRT plugins
 on:
-  workflow_dispatch:
+  push:
+    branches: [codex/audit-rebuild]
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, env: MINGW64, prefix: mingw-w64-x86_64}
+          - {os: windows-2022, env: UCRT64, prefix: mingw-w64-ucrt-x86_64}
+          - {os: ubuntu-24.04, env: Linux}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libsdl2-dev libgl-dev libfreetype-dev ninja-build zlib1g-dev
+          curl -fsSL https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/nihongo-linux-x64 -o nihongo
+          echo 'ee15e1241940a28ab4dc84fb95015e1bb927b2450f43d6719fe491301a86d55d  nihongo' | sha256sum -c
+          chmod +x nihongo
+          bash scripts/native-packages.sh linux-x64
       - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
         with:
-          msystem: MINGW64
+          msystem: ${{ matrix.env }}
           install: >-
-            unzip make git openssl mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja mingw-w64-x86_64-curl mingw-w64-x86_64-SDL2
-            jq mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
+            unzip make git openssl ${{ matrix.prefix }}-gcc ${{ matrix.prefix }}-cmake
+            ${{ matrix.prefix }}-ninja ${{ matrix.prefix }}-curl ${{ matrix.prefix }}-SDL2
+            jq ${{ matrix.prefix }}-pkgconf ${{ matrix.prefix }}-zlib ${{ matrix.prefix }}-openssl
       - shell: msys2 {0}
+        if: runner.os == 'Windows'
         run: |
           set -euo pipefail
           curl -fsSL https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/hajimu-windows-x64.zip -o host.zip
@@ -28,5 +46,5 @@ jobs:
           REBUILD_MSVCRT=1 bash scripts/native-packages.sh windows-x64
       - uses: actions/upload-artifact@v4
         with:
-          name: msvcrt
-          path: build/packages/windows-x64/
+          name: artifacts-${{ matrix.env }}
+          path: build/packages/

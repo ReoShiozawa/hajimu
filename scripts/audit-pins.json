@@ -1,0 +1,54 @@
+{
+  "packages": {
+    "jp_cel": {
+      "source": "ReoShiozawa/hajimu_cel",
+      "version": "0.2.1",
+      "commit": "6327b462e54d7eb7e504945cb4f025278dd87141"
+    },
+    "engine_2d": {
+      "source": "ReoShiozawa/hajimu_engine_2d",
+      "version": "1.2.1",
+      "commit": "202b21b5d2103a6d64a4c9368523603407ac392e"
+    },
+    "engine_3d": {
+      "source": "ReoShiozawa/hajimu_engine_3d",
+      "version": "2.0.1",
+      "commit": "3df789d30156b5af985e895e5ec1a642838288a7"
+    },
+    "engine_audio": {
+      "source": "ReoShiozawa/hajimu_engine_audio",
+      "version": "1.3.1",
+      "commit": "120523e7f358df572d57778eb6012a861469547a"
+    },
+    "engine_core": {
+      "source": "ReoShiozawa/hajimu_engine_core",
+      "version": "1.1.1",
+      "commit": "5043be193695e914b92c07b6732c3f5ebd7ffeef"
+    },
+    "engine_physics": {
+      "source": "ReoShiozawa/hajimu_engine_physics",
+      "version": "1.0.1",
+      "commit": "74eae59a5be60a8fdb624c598064a08b609317e2"
+    },
+    "engine_render": {
+      "source": "ReoShiozawa/hajimu_engine_render",
+      "version": "1.4.2",
+      "commit": "0c5881f8476714c25216d0db2439a7b7095a67f3"
+    },
+    "engine_rpg": {
+      "source": "ReoShiozawa/hajimu_engine_rpg",
+      "version": "1.3.1",
+      "commit": "3b37bb20e3a62b22762f3237f46f038c9aeaec9f"
+    },
+    "engine_ui": {
+      "source": "ReoShiozawa/hajimu_engine_ui",
+      "version": "1.2.1",
+      "commit": "7cc2f1d428aede9903b07bdc696e514442c3d1d0"
+    },
+    "hajimu_gui": {
+      "source": "ReoShiozawa/hajimu_gui",
+      "version": "14.50.1",
+      "commit": "6328c29659130bbc75c6c191e49e9fc9ca57f2d1"
+    }
+  }
+}
