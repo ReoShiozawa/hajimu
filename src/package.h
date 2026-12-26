@@ -94,6 +94,8 @@ int package_init(void);
  * @return 成功なら0、失敗なら1
  */
 int package_install(const char *name_or_url);
+bool package_runtime_known(const char *name);
+int package_runtime(const char *name, bool install);
 
 /**
  * hajimu.json の全依存パッケージをインストール

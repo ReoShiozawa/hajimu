@@ -56,6 +56,7 @@
 #  include <unistd.h>
 #  include <dirent.h>
 #endif
+#include "package_runtime.h"
 
 // =============================================================================
 // ヘルパー関数

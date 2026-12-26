@@ -150,7 +150,20 @@ hajimu pkg add hajimu_dataframe
 
 ### 依存ライブラリの導入
 
-本体リポジトリ直下で Node.js 22 以降を使います。既定ではコマンドを表示するだけです。
+開発版の本体ではNode.jsなしで、追加前にコマンドを確認できます。通常の `pkg add` はOSのパッケージを変更しません。
+
+```sh
+hajimu pkg runtime hajimu_pdf
+hajimu pkg add hajimu_pdf --with-runtime
+# 実行環境だけを再試行
+hajimu pkg runtime hajimu_pdf --install
+```
+
+`--with-runtime` は本体の対応表にある名前だけが対象です。はじむ側の導入が済んでからOSの導入コマンドを実行します。後者が失敗した場合もパッケージとlockは残ります。自動昇格は行いません。登録情報やプロジェクトからOSコマンドを取り込むことはありません。
+
+対応表を変更した場合は `node scripts/package-runtimes.cjs --generate` で本体用の表を再生成し、`--check` で差分を検査してください。
+
+v1.5.2などの既存リリースでは、本体リポジトリ直下で Node.js 22 以降を使います。既定ではコマンドを表示するだけです。
 
 ```sh
 node scripts/package-runtimes.cjs hajimu_pdf hajimu_plot

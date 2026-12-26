@@ -23,6 +23,21 @@ const targets = {
   linux:[1,'apt-get','install'],
   win32:[2,'pacman','-S','--needed']
 };
+// 単体配布する本体にも同じ依存表を埋め込む。
+if (process.argv.length===3 && ['--generate','--check'].includes(process.argv[2])) {
+  const fs=require('node:fs');
+  const file=require('node:path').join(__dirname,'../src/package_runtime.inc');
+  const content=Object.keys(registry).sort().map(name=>{
+    const [mac,linux,win]=deps[name]||['','',''];
+    const windows=win.split(' ').filter(Boolean).map(p=>'mingw-w64-ucrt-x86_64-'+p).join(' ');
+    const row=[name,mac,linux,windows];
+    if(row.some(v=>!/^[a-zA-Z0-9_@+. -]*$/.test(v))) throw Error(name);
+    return '    {'+row.map(v=>JSON.stringify(v)).join(', ')+'},';
+  }).join('\n')+'\n';
+  if(process.argv[2]==='--generate') fs.writeFileSync(file,content);
+  else if(fs.readFileSync(file,'utf8')!==content) throw Error('node scripts/package-runtimes.cjs --generate');
+  process.exit(0);
+}
 const args=process.argv.slice(2);
 const install=args.includes('--install');
 const target=args.find(a=>a.startsWith('--platform='))?.slice(11) || process.platform;

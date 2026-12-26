@@ -729,6 +729,8 @@ int main(int argc, char *argv[]) {
             printf("\nコマンド:\n");
             printf("  初期化 (init)              プロジェクトを初期化\n");
             printf("  追加 (add) <名前または取得元> 依存に追加して導入\n");
+            printf("  追加 (add) <名前> --with-runtime  OSの実行時依存も導入\n");
+            printf("  実行環境 (runtime) <名前> [--install]  依存コマンドを表示または実行\n");
             printf("  詳細 (info) <名前>         登録版・取得元・導入方法を表示\n");
             printf("  更新確認 (outdated)        直接依存の固定版と登録版を比較\n");
             printf("  削除 (remove) <名前>       パッケージを削除\n");
@@ -744,8 +746,13 @@ int main(int argc, char *argv[]) {
 
         const char *arg = NULL;
         const char *subcmd = argv[2];
+        bool runtime_cmd = !strcmp(subcmd,"runtime") || !strcmp(subcmd,"実行環境");
+        bool install_runtime = false;
         for (int i = 3; i < argc; i++) {
-            if (strcmp(argv[i], "--allow-scripts") == 0 &&
+            if (!install_runtime && ((runtime_cmd && !strcmp(argv[i],"--install")) ||
+                ((!strcmp(subcmd,"add") || !strcmp(subcmd,"追加")) && !strcmp(argv[i],"--with-runtime")))) {
+                install_runtime = true;
+            } else if (strcmp(argv[i], "--allow-scripts") == 0 &&
                 (!strcmp(subcmd,"add") || !strcmp(subcmd,"追加") ||
                  !strcmp(subcmd,"install") || !strcmp(subcmd,"インストール") ||
                  !strcmp(subcmd,"update") || !strcmp(subcmd,"更新"))) {
@@ -757,6 +764,7 @@ int main(int argc, char *argv[]) {
                 arg = argv[i];
             }
         }
+        if (runtime_cmd) return package_runtime(arg, install_runtime);
         if (arg && (!strcmp(subcmd,"init") || !strcmp(subcmd,"初期化") ||
                     !strcmp(subcmd,"list") || !strcmp(subcmd,"一覧") ||
                     !strcmp(subcmd,"audit") || !strcmp(subcmd,"監査") ||
@@ -773,7 +781,16 @@ int main(int argc, char *argv[]) {
                 fprintf(stderr, "  例: %s パッケージ 追加 ユーザー名/リポジトリ名\n", argv[0]);
                 return 1;
             }
-            return package_install(arg);
+            if (install_runtime && !package_runtime_known(arg)) {
+                fprintf(stderr, "--with-runtime は対応する公式パッケージ名で指定してください。\n");
+                return 1;
+            }
+            int result = package_install(arg);
+            if (!result && install_runtime && package_runtime(arg, true)) {
+                fprintf(stderr, "パッケージは導入済みです。再試行: hajimu pkg runtime %s --install\n", arg);
+                return 1;
+            }
+            return result;
         } else if (strcmp(subcmd, "削除") == 0 || strcmp(subcmd, "remove") == 0) {
             if (!arg) {
                 fprintf(stderr, "エラー: パッケージ名を指定してください\n");

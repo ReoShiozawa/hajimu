@@ -98,7 +98,7 @@ $(BUILD_DIR)/http.o: $(SRC_DIR)/http.c $(SRC_DIR)/http.h $(SRC_DIR)/value.h
 $(BUILD_DIR)/json.o: $(SRC_DIR)/json.c $(SRC_DIR)/http.h $(SRC_DIR)/value.h $(SRC_DIR)/array_grow.h
 $(BUILD_DIR)/async.o: $(SRC_DIR)/async.c $(SRC_DIR)/async.h $(SRC_DIR)/evaluator.h $(SRC_DIR)/value.h
 $(BUILD_DIR)/sha256.o: $(SRC_DIR)/sha256.c $(SRC_DIR)/sha256.h
-$(BUILD_DIR)/package.o: $(SRC_DIR)/package.c $(SRC_DIR)/package.h $(SRC_DIR)/sha256.h
+$(BUILD_DIR)/package.o: $(SRC_DIR)/package.c $(SRC_DIR)/package.h $(SRC_DIR)/package_runtime.h $(SRC_DIR)/package_runtime.inc $(SRC_DIR)/sha256.h
 $(BUILD_DIR)/plugin.o: $(SRC_DIR)/plugin.c $(SRC_DIR)/plugin.h $(SRC_DIR)/value.h
 $(BUILD_DIR)/bytecode.o: $(SRC_DIR)/bytecode.c $(SRC_DIR)/bytecode.h
 $(BUILD_DIR)/main.o: $(SRC_DIR)/package.h

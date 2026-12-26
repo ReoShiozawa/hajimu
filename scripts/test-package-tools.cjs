@@ -10,6 +10,7 @@ function run(script,args,ok=true){
   return r.stdout.trim();
 }
 const runtime='package-runtimes';
+run(runtime,['--check']);
 for(const target of ['darwin','linux','win32']){
   const flag='--platform='+target;
   const cmd=run(runtime,[flag,'--all']);
