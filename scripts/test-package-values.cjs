@@ -11,6 +11,26 @@ const exe = path.resolve(process.argv[2] || 'nihongo');
 const inventoryPath=path.join(__dirname,'package-api.json');
 const record=process.argv[3]==='--record';
 const expected=record?{}:JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
+// 新規13本では両言語の全エントリーを呼ぶ。外部機器への接続には進まない。
+function probes(name){
+  const pairs=require('./package-arguments.json')[name];
+  if(!pairs) return [];
+  const names=['エラー','last_error'];
+  const lines=['var failed_checks = 0'];
+  for(const [jp,en,arity] of pairs){
+    for(const key of [jp,en]){
+      names.push(key);
+      const call='P["'+key+'"]('+Array(arity).fill('null').join(',')+')';
+      if(!arity) lines.push(call);
+      else lines.push('if is_null('+call+') == false:','    failed_checks += 1','end',
+        'if P["last_error"]() == "":','    failed_checks += 1','end');
+    }
+  }
+  lines.push('P["エラー"]()', 'P["last_error"]()', 'print("failures:" + 文字列化(failed_checks))');
+  if(!record && JSON.stringify(names.sort())!==JSON.stringify(expected[name]))
+    throw Error(name+': missing argument tests');
+  return lines;
+}
 const calls = {
   jp_cel:'最後のエラー', engine_2d:'物理終了', engine_3d:'FPS取得',
   engine_audio:'主音量取得', engine_core:'エンジンバージョン',
@@ -54,7 +74,7 @@ try {
       'var api_keys = keys(P)', 'var offset_idx = 0',
       'while offset_idx < len(api_keys):',
       '    print("api:" + api_keys[offset_idx])', '    offset_idx += 1','end',
-      setup[name] || '',
+      ...probes(name), setup[name] || '',
       'var idx = 0','while idx < 50:', '    var data_result = '+expr,
       '    var retained = data_result', '    idx += 1', 'end',
       end[name] || '', 'print("values-ok")'
@@ -70,7 +90,7 @@ try {
       console.error(name,{missing,added});
       process.exitCode=1;
     }
-    if(result.status!==0 || !lines.includes(p.version) || !lines.includes('values-ok')){
+    if((probes(name).length && !lines.includes('failures:0')) || result.status!==0 || !lines.includes(p.version) || !lines.includes('values-ok')){
       console.error(name,result.status,result.error || result.signal,result.stderr,lines.slice(-3));
       process.exitCode=1;
     } else console.log(name,p.version,names.length,'API OK');

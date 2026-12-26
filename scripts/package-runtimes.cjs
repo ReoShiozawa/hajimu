@@ -7,7 +7,7 @@ const deps = {
   engine_render:['sdl2-compat','libsdl2-2.0-0 libgl1','SDL2'],
   engine_3d:['sdl2-compat','libsdl2-2.0-0 libgl1','SDL2'],
   hajimu_web:['','zlib1g','zlib'],
-  hajimu_discord:['openssl@3 opus libsodium','libopus0 libsodium23 libssl3t64 libcurl4t64','openssl opus libsodium curl'],
+  hajimu_discord:['','libopus0 libsodium23 libssl3t64 libcurl4t64','openssl opus libsodium curl'],
   hajimu_sqlite:['','libsqlite3-0','sqlite3'],
   hajimu_postgres:['libpq','libpq5','postgresql'],
   hajimu_image:['imagemagick','libmagickwand-6.q16-7t64 libmagickcore-6.q16-7-extra','imagemagick'],
@@ -40,8 +40,11 @@ if(!packages.size){console.log('追加の導入コマンドなし');process.exit
 const params=[...options,...packages];
 console.log(command,...params);
 if(install){
-  if(index===1 && !/^VERSION_ID="24\.04"$/m.test(require('node:fs').readFileSync('/etc/os-release','utf8')))
-    throw Error('Ubuntu 24.04用です。表示されたパッケージをOSに合わせて確認してください');
+  if(index===1){
+    const info=require('node:fs').readFileSync('/etc/os-release','utf8');
+    if(!/^ID=ubuntu$/m.test(info) || !/^VERSION_ID="24\.04"$/m.test(info))
+      throw Error('Ubuntu 24.04用です。表示されたパッケージをOSに合わせて確認してください');
+  }
   if(index===2 && process.env.MSYSTEM!=='UCRT64') throw Error('MSYS2 UCRT64から実行してください');
   execFileSync(command,params,{stdio:'inherit'});
 }

@@ -43,6 +43,7 @@ jobs:
           curl -fsSL https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/nihongo-linux-x64 -o host
           echo 'ee15e1241940a28ab4dc84fb95015e1bb927b2450f43d6719fe491301a86d55d  host' | sha256sum -c
           chmod +x host
+          node scripts/test-package-tools.cjs
           node scripts/test-package-values.cjs ./host
       - name: Locate Windows runtime libraries
         if: runner.os == 'Windows'

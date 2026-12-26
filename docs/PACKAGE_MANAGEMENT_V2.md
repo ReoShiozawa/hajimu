@@ -24,7 +24,7 @@ hajimu pkg audit
 ```
 
 「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
-macOS（Apple Silicon）、Linux x64、Windows x64 向けには各20件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+macOS（Apple Silicon）、Linux x64、Windows x64 向けには各25件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
 Windows の公式インストーラーとポータブルZIPには openssl とプラグインが使用する UCRT64 の DLL を同梱しています。Git for Windows は別途必要です。ポータブル版では展開先を PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
 「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。
 取得元と固定コミットのビルド内容を確認してから、信頼できる場合だけ
@@ -113,7 +113,7 @@ Windowsでは対象のDLLを含むUCRT64のbinを実行プロセスのPATHに追
 
 ## 分析・テスト・ファイル連携の追加パッケージ
 
-v1.5.2 の同梱レジストリは15件です。次の5件は更新後の公式レジストリで利用できます。
+v1.5.2 の同梱レジストリは15件です。次の10件は更新後の公式レジストリで利用できます。
 
 | 名前 | 主な機能 | macOS arm64 | Ubuntu 24.04 x64 | Windows x64 |
 |---|---|---|---|---|
@@ -122,10 +122,15 @@ v1.5.2 の同梱レジストリは15件です。次の5件は更新後の公式�
 | [hajimu_test](https://github.com/ReoShiozawa/hajimu_test) | 一致・近似判定とJUnit XML | 標準 | libstdc++6 | UCRT64 |
 | [hajimu_zip](https://github.com/ReoShiozawa/hajimu_zip) | ZIP圧縮、指定項目の展開 | brew install libarchive | libarchive13t64 | mingw-w64-ucrt-x86_64-libarchive |
 | [hajimu_python](https://github.com/ReoShiozawa/hajimu_python) | CPython呼び出し、位置・名前付き引数 | brew install python@3.13 | libpython3.12 と対応する標準ライブラリ | mingw-w64-ucrt-x86_64-python |
+| [hajimu_ml](https://github.com/ReoShiozawa/hajimu_ml) | 単回帰・予測・RMSE・k近傍分類 | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_pdf](https://github.com/ReoShiozawa/hajimu_pdf) | A4帳票・自動改ページ | cairo | libcairo2、fonts-noto-cjk | cairo |
+| [hajimu_browser](https://github.com/ReoShiozawa/hajimu_browser) | ローカルWebDriverで移動・入力・クリック・本文取得 | json-c | libjson-c5、libcurl4t64 | json-c、curl |
+| [hajimu_serial](https://github.com/ReoShiozawa/hajimu_serial) | 9600/115200 bps、8N1、テキスト送受信 | /dev | /dev | COM番号 |
+| [hajimu_camera](https://github.com/ReoShiozawa/hajimu_camera) | PNG静止画。255はテスト映像 | ffmpeg、AVFoundation | ffmpeg、V4L2 | ffmpeg、DirectShow |
 
-Windows版のDB・画像処理3本と追加5本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。WindowsのPython連携はMSYS2 UCRT64の `libpython3.14.dll` と対応する標準ライブラリを使用します。
+Windows版のDB・画像処理3本と追加10本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。
 
-Pythonは信頼するモジュールのみ使用してください。配布バイナリと異なるPythonのバージョンを使用する場合は、その開発環境で再ビルドしてください。
+Pythonは信頼するモジュールのみ使用してください。0.3.1は通常版のCPython 3.10～3.14から新しい順に探索します。手動指定には `HAJIMU_PYTHON_LIBRARY` に信頼できる共有ライブラリの絶対パスを設定してください。標準ライブラリは同じ版が必要です。実行途中の切り替えはできません。
 既存の同梱版を優先する環境では、公式の公開鍵を指定して最新の署名付き一覧を参照できます（以下はシェルの例）。
 
 ```sh
@@ -142,3 +147,22 @@ hajimu pkg add hajimu_dataframe
 - 公式一覧を更新する前に、Native packages を候補ブランチで実行します。Windows は配布 ZIP の SHA-256 を検査し、同梱 DLL と共に実行します。
 - macOS arm64 ではリポジトリ直下で `node scripts/test-package-values.cjs /path/to/nihongo` を実行します。各パッケージの代表関数を50回呼び、バージョン・完了出力・終了コードを確認します。全APIの網羅試験ではありません。
 - 既存のロックファイルは以前のバイナリを指定しています。更新時は一覧を更新し、対象パッケージを再解決してロック内のハッシュを確認してください。
+
+### 依存ライブラリの導入
+
+本体リポジトリ直下で Node.js 22 以降を使います。既定ではコマンドを表示するだけです。
+
+```sh
+node scripts/package-runtimes.cjs hajimu_pdf hajimu_plot
+node scripts/package-runtimes.cjs hajimu_pdf hajimu_plot --install
+node scripts/package-runtimes.cjs --all --platform=win32
+```
+
+Homebrew、Ubuntu 24.04のapt-get、MSYS2 UCRT64のpacmanに対応します。自動昇格はしません。必要な権限を持つ端末で実行してください。WindowsではUCRT64のbinをPATHに追加します。WebDriverの起動、日本語フォント、デバイスへのアクセス許可は別途確認してください。
+
+### 公開前検査とリリース
+
+1. 署名した一覧で `node scripts/package-binaries.cjs --strict` を実行します。
+2. `node scripts/test-package-values.cjs /path/to/nihongo` で全パッケージの公開名を比較します。意図したAPI変更のみ、macOS arm64で末尾に `--record` を付けて更新し、差分をレビューします。APIの存在検査と個別動作試験は別です。
+3. Native packages のLinux・Windows両方で成功し、公式一覧のmain反映を確認してから、`node scripts/package-release.cjs hajimu_pdf` で署名・3環境のハッシュ・対象コミットを確認します。
+4. 公開時だけ同じコマンドに `--publish` を付けます。gh CLIの認証が必要です。登録コミットとパッケージのmainが一致しない場合や既存タグがある場合は停止します。各OSのバイナリとSHA256SUMSを添付します。

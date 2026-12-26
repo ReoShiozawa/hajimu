@@ -227,7 +227,7 @@
     },
     "hajimu_python": {
       "version": "0.3.1",
-      "commit": "819d336e37e6f3686527f63b766b75eb8e8203f0",
+      "commit": "c49669a0fbf63197934481dedc31b220a3d009ff",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_python",
       "description": "CPython関数呼び出し",
@@ -236,7 +236,7 @@
       "windows_runtime": "CPython 3.10-3.14 + stdlib (HAJIMU_PYTHON_LIBRARY)",
       "macos-arm64": "58f9598c3f88b410839a6170d10c04ca687f5e3ff9d23c2bc6659fc3cc85e756",
       "linux-x64": "0c16e1e176a3ca734fbc4b7d8601bff61a65f4a0d5f25c3ebce78d897c5980ce",
-      "windows-x64": "8acf427b95de9ae970b10ed4480c23e5b9293ab671647b37d41246f7e9c89bf6"
+      "windows-x64": "7df4fda9797d5a5830ecdc6789a6018480c6b3483bfb3c33f4fa5a8b36e86dc8"
     },
     "hajimu_ml": {
       "version": "0.1.0",
