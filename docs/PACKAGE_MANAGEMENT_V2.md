@@ -122,11 +122,11 @@ v1.5.2 の同梱レジストリは15件です。次の10件は更新後の公式
 | [hajimu_test](https://github.com/ReoShiozawa/hajimu_test) | 一致・近似判定とJUnit XML | 標準 | libstdc++6 | UCRT64 |
 | [hajimu_zip](https://github.com/ReoShiozawa/hajimu_zip) | ZIP圧縮、指定項目の展開 | brew install libarchive | libarchive13t64 | mingw-w64-ucrt-x86_64-libarchive |
 | [hajimu_python](https://github.com/ReoShiozawa/hajimu_python) | CPython呼び出し、位置・名前付き引数 | brew install python@3.13 | libpython3.12 と対応する標準ライブラリ | mingw-w64-ucrt-x86_64-python |
-| [hajimu_ml](https://github.com/ReoShiozawa/hajimu_ml) | 単回帰・予測・RMSE・k近傍分類 | 標準 | libstdc++6 | UCRT64 |
-| [hajimu_pdf](https://github.com/ReoShiozawa/hajimu_pdf) | A4帳票・自動改ページ | cairo | libcairo2、fonts-noto-cjk | cairo |
-| [hajimu_browser](https://github.com/ReoShiozawa/hajimu_browser) | ローカルWebDriverで移動・入力・クリック・本文取得 | json-c | libjson-c5、libcurl4t64 | json-c、curl |
-| [hajimu_serial](https://github.com/ReoShiozawa/hajimu_serial) | 9600/115200 bps、8N1、テキスト送受信 | /dev | /dev | COM番号 |
-| [hajimu_camera](https://github.com/ReoShiozawa/hajimu_camera) | PNG静止画。255はテスト映像 | ffmpeg、AVFoundation | ffmpeg、V4L2 | ffmpeg、DirectShow |
+| [hajimu_ml](https://github.com/ReoShiozawa/hajimu_ml) | 標準化・単回帰・RMSE・MAE・決定係数・正解率・k近傍分類 | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_pdf](https://github.com/ReoShiozawa/hajimu_pdf) | A4帳票・自動改ページ・折り返し・ページ番号 | cairo | libcairo2、fonts-noto-cjk | cairo |
+| [hajimu_browser](https://github.com/ReoShiozawa/hajimu_browser) | ローカルWebDriverで移動・要素待機・入力・クリック・本文取得 | json-c | libjson-c5、libcurl4t64 | json-c、curl |
+| [hajimu_serial](https://github.com/ReoShiozawa/hajimu_serial) | 9600/115200 bps、8N1、テキスト・バイト列送受信 | /dev | /dev | COM番号 |
+| [hajimu_camera](https://github.com/ReoShiozawa/hajimu_camera) | サイズ指定対応のPNG静止画。255はテスト映像 | ffmpeg、AVFoundation | ffmpeg、V4L2 | ffmpeg、DirectShow |
 
 Windows版のDB・画像処理3本と追加10本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。
 

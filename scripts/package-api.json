@@ -2270,15 +2270,27 @@
     "版"
   ],
   "hajimu_ml": [
+    "accuracy",
+    "inverse_transform",
     "knn",
     "last_error",
     "linear_fit",
+    "mae",
     "predict",
+    "r2",
     "rmse",
+    "scale_fit",
+    "transform",
     "エラー",
     "予測",
     "二乗平均平方根誤差",
     "単回帰",
+    "平均絶対誤差",
+    "標準化",
+    "標準化学習",
+    "標準化解除",
+    "正解率",
+    "決定係数",
     "近傍分類"
   ],
   "hajimu_serial": [
@@ -2286,8 +2298,12 @@
     "last_error",
     "open",
     "receive",
+    "receive_bytes",
     "send",
+    "send_bytes",
     "エラー",
+    "バイト受信",
+    "バイト送信",
     "受信",
     "送信",
     "閉じる",
@@ -2295,18 +2311,24 @@
   ],
   "hajimu_camera": [
     "capture",
+    "capture_fit",
     "last_error",
     "エラー",
+    "指定撮影",
     "撮影"
   ],
   "hajimu_pdf": [
     "last_error",
+    "report",
     "write",
     "エラー",
-    "作成"
+    "作成",
+    "帳票"
   ],
   "hajimu_browser": [
+    "clear",
     "click",
+    "current_url",
     "last_error",
     "navigate",
     "quit",
@@ -2314,12 +2336,16 @@
     "text",
     "title",
     "type_text",
+    "wait_for",
     "エラー",
+    "クリア",
     "クリック",
     "入力",
     "本文",
+    "現在URL",
     "移動",
     "終了",
+    "要素待機",
     "開始",
     "題名"
   ]

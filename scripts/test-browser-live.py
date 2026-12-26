@@ -25,8 +25,8 @@ class Page(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(b"""<title>Bridge</title>
-        <form onsubmit="event.preventDefault(); document.querySelector('output').textContent=this.elements.q.value">
-        <input name="q"><button id="go">Send</button></form><output></output>""")
+        <form onsubmit="event.preventDefault(); setTimeout(()=>{const o=document.createElement('output');o.textContent=this.elements.q.value;document.body.append(o)},300)">
+        <input name="q" value="before"><button id="go">Send</button></form>""")
 
 
 with tempfile.TemporaryDirectory() as tmp, http.server.HTTPServer(("127.0.0.1", 0), Page) as server:
@@ -52,8 +52,11 @@ with tempfile.TemporaryDirectory() as tmp, http.server.HTTPServer(("127.0.0.1", 
 変数 session = P["開始"]({port})
 表示(P["navigate"](session,"http://127.0.0.1:{server.server_port}/"))
 表示(P["題名"](session))
+表示(P["現在URL"](session))
+表示(P["clear"](session,"input"))
 表示(P["入力"](session,"input","はじむ123"))
 表示(P["クリック"](session,"#go"))
+表示(P["要素待機"](session,"output",5000))
 表示(P["text"](session,"output"))
 表示(P["終了"](session))
 """
@@ -61,7 +64,7 @@ with tempfile.TemporaryDirectory() as tmp, http.server.HTTPServer(("127.0.0.1", 
         src.write_text(code, encoding="utf-8")
         result = subprocess.run([Path(sys.argv[1]).resolve(), src], cwd=tmp, timeout=90,
                                 check=True, stdout=subprocess.PIPE, encoding="utf-8")
-        if result.stdout.splitlines() != ["真","Bridge","真","真","はじむ123","真"]:
+        if result.stdout.splitlines() != ["真","Bridge",f"http://127.0.0.1:{server.server_port}/","真","真","真","真","はじむ123","真"]:
             raise RuntimeError(result.stdout)
         print("PASS: Chrome form submission")
     finally:

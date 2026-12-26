@@ -239,63 +239,63 @@
       "windows-x64": "7df4fda9797d5a5830ecdc6789a6018480c6b3483bfb3c33f4fa5a8b36e86dc8"
     },
     "hajimu_ml": {
-      "version": "0.1.0",
-      "commit": "b135e8ef9f7d029b9f728be75429f01a056643f3",
+      "version": "0.2.0",
+      "commit": "5a068c0aad3aa7c462b8a79cb22ece8b1fdfc685",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_ml",
-      "description": "単回帰と予測、RMSE、k近傍分類",
-      "macos-arm64": "3cc05c7df679f414a966c4dba52838ef41666044303f6266e6c924a1fafac40a",
-      "linux-x64": "d13979c2b39954c35b53969cbe0e69dc386e9d02f0d56c3783736d03d8b8006c",
-      "windows-x64": "f59fc38f83be71afe3f1646514c6cece5d8e295446a0654362fd5c6a344a0f99"
+      "description": "標準化、単回帰、k近傍分類、回帰・分類評価",
+      "macos-arm64": "6e74c0a37f11605de62653824fbbdea09507bbf2591da36324c1e7f42e30c29b",
+      "linux-x64": "68d38ecd99616db106c86d4644bb457461a27badf53863ae3c8621cdb21a0838",
+      "windows-x64": "c464a01137c236c8d98907679db000b5876a834c24c2609d15335106108dd1ad"
     },
     "hajimu_serial": {
-      "version": "0.1.0",
-      "commit": "d1cb4716788b34f83f1dadbd54822f995d4bd05d",
+      "version": "0.2.0",
+      "commit": "807c1d51e426c308bf994f2731b7523718610701",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_serial",
       "description": "シリアルポートの送受信",
-      "macos-arm64": "30eb1429c8ec3c811f53de136f8075810904e5ec2655349e27845694186b21bf",
-      "linux-x64": "8632831a73f7ce78abba8837be822ba39999963f4c7788b253cd019e4f433151",
-      "windows-x64": "7f3fe3bdd7ea02bffa9ba0b5634358dfb9bc952223582f64d706a77d38e55b34"
+      "macos-arm64": "f8a3ef77939032ce125fec9fcfa14d44a1ba148bc5cf15f057798405833ab706",
+      "linux-x64": "375e46e6ec538910be6c628fd9ea20140ee0329addcc84bdc3fd6c08ac813d09",
+      "windows-x64": "a614aca3e4b8065f022575a21eee7c03b49c9748d4672b3e6a15d5074bb1f182"
     },
     "hajimu_camera": {
-      "version": "0.1.0",
-      "commit": "5291ba606ffda06af4dd62033da11382778fcb9c",
+      "version": "0.2.0",
+      "commit": "f3f52bcaa40c857892ddbfe83e30c216dd110b92",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_camera",
       "description": "FFmpegによるカメラの静止画保存",
       "macos_runtime": "ffmpeg",
       "linux_runtime": "ffmpeg",
       "windows_runtime": "ffmpeg",
-      "macos-arm64": "2f66459746268e620fd40bee94b254923fbc92840f0355815680234502ef1495",
-      "linux-x64": "f7d9b4d88fc1ee12d879f03ecd42e1586665593c9e2f26f0e32f44a005d598d2",
-      "windows-x64": "f76cd8a2ad9ff1022361ae64636d05c38e5d518899c1165d4a70b8e98d258d6c"
+      "macos-arm64": "b8bd34247939cd772a1f74ea7379f5bc01d8ec36aab08091180ac45560b385dd",
+      "linux-x64": "2c888f79d4c7a8b8d833aab4425581ee95dab8a1fde72b70a983641afedafc5a",
+      "windows-x64": "5318503d10f63494cb4a8bcabc5f68151f4b2f40cba722f0db3a8a85fe0949d4"
     },
     "hajimu_pdf": {
-      "version": "0.1.0",
-      "commit": "b7707e4805d06a5fdc45a36292f31bdc2b8fd9b7",
+      "version": "0.2.0",
+      "commit": "931efb5368842555648258a6ec861df1beec6d0b",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_pdf",
       "description": "A4 PDF帳票の生成",
       "macos_runtime": "cairo",
       "linux_runtime": "libcairo2, fonts-noto-cjk",
       "windows_runtime": "MSYS2 UCRT64: cairo",
-      "macos-arm64": "04795f2b15887372afae5a8c7a4fc227ef839569a6b8d3da18dce879a60a4ed6",
-      "linux-x64": "8a9ad3070c249f1c15ae72777072d336e37b26e61cf49ea45ad552b4b7abb17b",
-      "windows-x64": "513db8c2f2446be4ef2e24ea89d423b9b46ab1c38d4ad2dfd2165bfb2f58f55e"
+      "macos-arm64": "951522e4c530122e386b70f9d0a70abfe807076c8aa0f244ec89474d20f64bf4",
+      "linux-x64": "71f778501428cc34e7527d43f4be1864dac58a84ab08355bee8a3c71a981ad6c",
+      "windows-x64": "51e943c07233e9c0a5ea49f98f405921d50069fe55c856753eb04a29a851561a"
     },
     "hajimu_browser": {
-      "version": "0.1.0",
-      "commit": "698d89ae2ec78e8b825c3ef985880d5b68d720f5",
+      "version": "0.2.0",
+      "commit": "6f259d5211c28abb34c06034694a0d7e29d8c344",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_browser",
       "description": "ローカルWebDriverによるブラウザ操作",
       "macos_runtime": "json-c",
       "linux_runtime": "libjson-c5, libcurl4t64",
       "windows_runtime": "MSYS2 UCRT64: json-c, curl",
-      "macos-arm64": "fb4dc306733fed8f288374c155d246e4b69d5db357c78452fa67bbba5e18e507",
-      "linux-x64": "9c4b9a4735345ab77f9f180407367d5f1ee0149e78753e4c0a57a280009de029",
-      "windows-x64": "cfa3103a76e368353c346dbeeb62a92ab54e2c80d692082a0f2450ac664eac55"
+      "macos-arm64": "febc4137b6356e18aae415628ad6438967288417947e93e4c2f5a7d26a641bb8",
+      "linux-x64": "0dbc8b138b2a9b9d6841f6249c6f0d882f92d181dd6f22c27854859e9519ccd1",
+      "windows-x64": "ef0de8857f53c2764993ae125ca0238689ea4a1512c87442bd880a5c4ec10aed"
     }
   }
 }

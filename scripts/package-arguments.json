@@ -19,6 +19,36 @@
       "予測",
       "predict",
       2
+    ],
+    [
+      "標準化学習",
+      "scale_fit",
+      1
+    ],
+    [
+      "標準化",
+      "transform",
+      2
+    ],
+    [
+      "標準化解除",
+      "inverse_transform",
+      2
+    ],
+    [
+      "正解率",
+      "accuracy",
+      2
+    ],
+    [
+      "平均絶対誤差",
+      "mae",
+      2
+    ],
+    [
+      "決定係数",
+      "r2",
+      2
     ]
   ],
   "hajimu_serial": [
@@ -41,6 +71,16 @@
       "閉じる",
       "close",
       1
+    ],
+    [
+      "バイト送信",
+      "send_bytes",
+      2
+    ],
+    [
+      "バイト受信",
+      "receive_bytes",
+      2
     ]
   ],
   "hajimu_pdf": [
@@ -48,6 +88,11 @@
       "作成",
       "write",
       2
+    ],
+    [
+      "帳票",
+      "report",
+      3
     ]
   ],
   "hajimu_browser": [
@@ -85,6 +130,21 @@
       "終了",
       "quit",
       1
+    ],
+    [
+      "要素待機",
+      "wait_for",
+      3
+    ],
+    [
+      "クリア",
+      "clear",
+      2
+    ],
+    [
+      "現在URL",
+      "current_url",
+      1
     ]
   ],
   "hajimu_camera": [
@@ -92,6 +152,11 @@
       "撮影",
       "capture",
       2
+    ],
+    [
+      "指定撮影",
+      "capture_fit",
+      4
     ]
   ],
   "hajimu_sqlite": [
