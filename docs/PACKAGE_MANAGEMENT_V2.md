@@ -117,13 +117,13 @@ v1.5.2 の同梱レジストリは15件です。次の5件は更新後の公式�
 
 | 名前 | 主な機能 | macOS arm64 | Ubuntu 24.04 x64 | Windows x64 |
 |---|---|---|---|---|
-| [hajimu_plot](https://github.com/ReoShiozawa/hajimu_plot) | 棒・折れ線・散布図・度数分布・複数系列SVG | 標準 | libstdc++6 | UCRT64 |
-| [hajimu_dataframe](https://github.com/ReoShiozawa/hajimu_dataframe) | CSV・列操作・抽出・統計・分類合計 | 標準 | libstdc++6 | UCRT64 |
+| [hajimu_plot](https://github.com/ReoShiozawa/hajimu_plot) | 棒・折れ線・軸名付き散布図・度数分布・複数系列、SVG/PNG | brew install imagemagick | libmagickwand-6.q16-7t64、fonts-dejavu-core | mingw-w64-ucrt-x86_64-imagemagick、mingw-w64-ucrt-x86_64-librsvg |
+| [hajimu_dataframe](https://github.com/ReoShiozawa/hajimu_dataframe) | CSV・抽出・統計・内部/左結合・欠損処理・ピボット合計 | 標準 | libstdc++6 | UCRT64 |
 | [hajimu_test](https://github.com/ReoShiozawa/hajimu_test) | 一致・近似判定とJUnit XML | 標準 | libstdc++6 | UCRT64 |
 | [hajimu_zip](https://github.com/ReoShiozawa/hajimu_zip) | ZIP圧縮、指定項目の展開 | brew install libarchive | libarchive13t64 | mingw-w64-ucrt-x86_64-libarchive |
 | [hajimu_python](https://github.com/ReoShiozawa/hajimu_python) | CPython呼び出し、位置・名前付き引数 | brew install python@3.13 | libpython3.12 と対応する標準ライブラリ | mingw-w64-ucrt-x86_64-python |
 
-Windows版の追加5本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。WindowsのPython連携はMSYS2 UCRT64の `libpython3.14.dll` と対応する標準ライブラリを使用します。
+Windows版のDB・画像処理3本と追加5本は公式本体 v1.5.2（MSVCRT）向けです。UCRT版の本体を独自ビルドした場合は、プラグインも `-DHAJIMU_HOST_UCRT` で再ビルドしてください。WindowsのPython連携はMSYS2 UCRT64の `libpython3.14.dll` と対応する標準ライブラリを使用します。
 
 Pythonは信頼するモジュールのみ使用してください。配布バイナリと異なるPythonのバージョンを使用する場合は、その開発環境で再ビルドしてください。
 既存の同梱版を優先する環境では、公式の公開鍵を指定して最新の署名付き一覧を参照できます（以下はシェルの例）。
@@ -133,3 +133,12 @@ export HAJIMU_REGISTRY=https://raw.githubusercontent.com/ReoShiozawa/hajimu/main
 export HAJIMU_REGISTRY_PUBLIC_KEY=/path/to/installed/registry/public-key.pem
 hajimu pkg add hajimu_dataframe
 ```
+
+### Windows配布物の互換性確認
+
+公式 v1.5.2 の本体は MSVCRT を使います。別のランタイムで確保した文字列や配列を本体側で解放すると、取り込みに成功しても関数呼び出し後に異常終了することがあります。
+
+- `jp_cel`、`engine_core`、`engine_rpg`、`hajimu_gui`、`hajimu_web` は、Rebuild MSVCRT plugins で署名済み一覧のコミットから再ビルドします。
+- 公式一覧を更新する前に、Native packages を候補ブランチで実行します。Windows は配布 ZIP の SHA-256 を検査し、同梱 DLL と共に実行します。
+- macOS arm64 ではリポジトリ直下で `node scripts/test-package-values.cjs /path/to/nihongo` を実行します。各パッケージの代表関数を50回呼び、バージョン・完了出力・終了コードを確認します。全APIの網羅試験ではありません。
+- 既存のロックファイルは以前のバイナリを指定しています。更新時は一覧を更新し、対象パッケージを再解決してロック内のハッシュを確認してください。

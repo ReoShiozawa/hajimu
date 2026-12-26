@@ -38,7 +38,7 @@ foreach ($name in $names) {
   # Extend PATH only for the optional external runtimes.
   $cleanPath = $env:Path
   try {
-    if ($name -in @("hajimu_sqlite", "hajimu_postgres", "hajimu_image", "hajimu_zip", "hajimu_python")) {
+    if ($name -in @("hajimu_sqlite", "hajimu_postgres", "hajimu_image", "hajimu_plot", "hajimu_zip", "hajimu_python")) {
       if (-not $env:HJP_RUNTIME) { throw "Set HJP_RUNTIME to the UCRT64 bin directory" }
       $env:Path = "$cleanPath;$env:HJP_RUNTIME"
     }

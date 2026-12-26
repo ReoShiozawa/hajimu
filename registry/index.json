@@ -11,7 +11,7 @@
       "description": "xlsx、CSV、セル、範囲を扱う表計算パッケージ",
       "macos-arm64": "744f9e54dbf1d43b924febeaed289e09af5d58f6e0f5449a5dfca904acc6f147",
       "linux-x64": "5368e8cdf1f02f3338d57d4dd0bb3ebc55c51b712fe322736e14328e722bbc32",
-      "windows-x64": "315b79d44c099191f5ec951b10f89d94de76c0e1a406caea1e4807f5c5e8a34e"
+      "windows-x64": "81171e35d46933d5398855e1f9f1f2ba24f0de3aff30409fa867d82157abe0a9"
     },
     "engine_2d": {
       "version": "1.2.0",
@@ -55,7 +55,7 @@
       "description": "ECS、RenderGraph、VFS、入力、タスク実行基盤",
       "macos-arm64": "c15509087f480681bae3cc14523b7bc791c650bf141484aac5151c2b18fca446",
       "linux-x64": "c3eed1de76ccec30797dff7d30fb903252bf5847a080cca2c7c4b18f312607a8",
-      "windows-x64": "8f0f154d925a5bb7271c3facd2a798bd6e5df56a91fd052305a7bdadee77004e"
+      "windows-x64": "920133115fe75187d4ed6b34c2bf36892e0aa579392b93d8173098c6a5103768"
     },
     "engine_physics": {
       "version": "1.0.0",
@@ -88,7 +88,7 @@
       "description": "バトル、データベース、会話、セーブ機能",
       "macos-arm64": "61a0814fd23a870e3adeaf81008fe272868b2ead6b9e5f9eedb2c79f9670b5ed",
       "linux-x64": "95e5159c9df92b87d0ce1728a40913f4769ab30641bc7bba92a573208d906bf0",
-      "windows-x64": "30b07bc32981a30e8ba3e6dbc819c3c6224b10e3e8cf3bf782a3b4d7ee97470b"
+      "windows-x64": "3234022b4edf35787b295acb89fa24dc1526aaca1abd23010dbea1ce795dd757"
     },
     "engine_ui": {
       "version": "1.2.0",
@@ -109,7 +109,7 @@
       "description": "はじむ向けデスクトップGUIパッケージ",
       "macos-arm64": "b5c5c1d8978717b977c0a9658cf9071c85c7640da993e3bab49d5c494287298d",
       "linux-x64": "94ae3d3c66bcd37ed8ca6a4317449522c4a178885f9eec1a4b8a8214583409c5",
-      "windows-x64": "745cc54d7645503f007ce17ff2677b776925786c49ae47f9a558c1766a129b4d"
+      "windows-x64": "36acfd7f4c92ecdbc98c50dabb86058b5f710f4045c387d0f2ce32732604e7b3"
     },
     "hajimu_web": {
       "version": "5.4.1",
@@ -120,7 +120,7 @@
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
       "macos-arm64": "f2011c3c696e7fe2bfeb0cf2c692e27bdb9466ea04e78c34e298565e3a790f64",
       "linux-x64": "073755b328271bb61e8dfb4b448d342e61bdfac12601b85e26d88a6939f117f4",
-      "windows-x64": "f559c042f4d57a3a721d25ace9f161a33d89df188ddcc4d70b49d929e5d06920"
+      "windows-x64": "e64ee175ebcd78dc7e6854d33adad47d9633ccb345a21e36425b1740fe221d7d"
     },
     "hajimu_discord": {
       "version": "2.3.1",
@@ -174,30 +174,30 @@
       "windows-x64": "c5a5e926e8827d56deca678f7f274162099d099f4e04c5dcd73a160591badc23"
     },
     "hajimu_plot": {
-      "version": "0.3.0",
-      "commit": "b818837ab91879d92e885384e264c5c9d4733e3b",
+      "version": "0.3.1",
+      "commit": "784065e9643abd745db81050e1046ab21837912a",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_plot",
-      "description": "棒・折れ線・散布図・ヒストグラム・複数系列のSVG生成",
-      "macos_runtime": "system libc++",
-      "linux_runtime": "libstdc++6",
-      "windows_runtime": "UCRT64: libwinpthread-1.dll",
-      "macos-arm64": "ed0e2fd652087ee2b939f75473234c8701e2985fae14f1f1a17f5dd9921299d8",
-      "linux-x64": "77945be3b45269b824f92fbea7c4ba60c4d5cab130ad6db9327ad88e4671942e",
-      "windows-x64": "87aa4ff25d9b6c363e45d4de7231faed0c323b379f72a0678550448987d51fc7"
+      "description": "SVG/PNGグラフ、軸名付き散布図",
+      "macos_runtime": "Homebrew imagemagick 7",
+      "linux_runtime": "ImageMagick 6 Q16 (Ubuntu 24.04), fonts-dejavu-core",
+      "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-imagemagick mingw-w64-ucrt-x86_64-librsvg",
+      "macos-arm64": "20720efa270c2a4f696529d9a09e5aba72b97e978cf963a63ab07c9c47396f15",
+      "linux-x64": "9aeef444a27df7781c3a7cc45203e6e94f6c9b3777737aa10dc02b0533415024",
+      "windows-x64": "c32ce7be774515055d7add070aff56fe81c31603533e02507cf7dc5f0b6a6cc7"
     },
     "hajimu_dataframe": {
-      "version": "0.3.0",
-      "commit": "d56bd193125ed8f7b2b884aa760324a607b7cadb",
+      "version": "0.3.1",
+      "commit": "f0259d2fb40059fc505c1df947fdcc8561451025",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_dataframe",
-      "description": "CSV・表データの抽出、並べ替え、分類集計と統計",
+      "description": "表の結合・欠損処理・ピボット集計",
       "macos_runtime": "system libc++",
       "linux_runtime": "libstdc++6",
       "windows_runtime": "UCRT64: libwinpthread-1.dll",
-      "macos-arm64": "e73adb10d0efaf116d38441522ecc8941b275cd95d54bede521d4a7c8e5ec5bb",
-      "linux-x64": "e829274665025737feff1cfad6dbf062f1b86bbd1516f3c330d07b55a568b492",
-      "windows-x64": "d84c9f2e82662178d1893a4aca30351a75ce3d0da249271df7adcaeabba424c8"
+      "macos-arm64": "b55e03e97037d7e8de3f1e36e2ed46873439e904a1f0854aa30a27df6b80d064",
+      "linux-x64": "105fe070d0eaf45cc1631682051c2ff05ab4ed2fdb9f2fcc245e5a875db7b8a5",
+      "windows-x64": "29cd6d8a5f3d56469bef7b33f27d9466e35b849fec9482811b42f9f4e1c160ce"
     },
     "hajimu_test": {
       "version": "0.3.0",

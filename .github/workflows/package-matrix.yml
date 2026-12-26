@@ -30,7 +30,7 @@ jobs:
         with:
           msystem: UCRT64
           install: >-
-            mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick
+            mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick mingw-w64-ucrt-x86_64-librsvg
             mingw-w64-ucrt-x86_64-libarchive mingw-w64-ucrt-x86_64-python
             make git openssl mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2

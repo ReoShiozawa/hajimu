@@ -1,7 +1,6 @@
 name: Rebuild MSVCRT plugins
 on:
-  push:
-    branches: [codex/registry-host-031]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
