@@ -54,8 +54,8 @@ jobs:
 
       - name: バイナリをリネーム
         run: |
-          if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            brew install cairo json-c sdl2-compat imagemagick libpq libarchive python@3.13
+          if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            brew install cairo json-c sdl2-compat imagemagick libpq libarchive python@3.13 opus libsodium openssl@3
             node scripts/test-package-values.cjs ./nihongo
             bash scripts/test-installed-packages.sh macos-arm64
           fi
