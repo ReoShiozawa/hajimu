@@ -226,17 +226,76 @@
       "windows-x64": "0495af5040a2e893a7067c49d0792a741fb81b5b25bc82efe557f02305ee4aa6"
     },
     "hajimu_python": {
-      "version": "0.3.0",
-      "commit": "92c15ebbb57ea865aced57c439b677c0aeda3b7a",
+      "version": "0.3.1",
+      "commit": "819d336e37e6f3686527f63b766b75eb8e8203f0",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_python",
-      "description": "CPythonの関数呼び出しと配列・辞書の変換",
-      "macos_runtime": "Homebrew python@3.13",
-      "linux_runtime": "libpython3.12 + python3.12",
-      "windows_runtime": "MSYS2 UCRT64: Python 3.14 (libpython3.14.dll), libwinpthread-1.dll",
-      "macos-arm64": "879e097783517ee2149705a76a7eb5a91baf41559a7e1803331d81aca26828a2",
-      "linux-x64": "53d8394aa67076a0000b8de39c22b48527267c766b5e27c21fdc03179bd0a697",
-      "windows-x64": "6be3611c1128faf3f5702465ea76e602cde9dbad341e95e953870ca98e8632d3"
+      "description": "CPython関数呼び出し",
+      "macos_runtime": "CPython 3.10-3.14 + stdlib (HAJIMU_PYTHON_LIBRARY)",
+      "linux_runtime": "CPython 3.10-3.14 + stdlib (HAJIMU_PYTHON_LIBRARY)",
+      "windows_runtime": "CPython 3.10-3.14 + stdlib (HAJIMU_PYTHON_LIBRARY)",
+      "macos-arm64": "58f9598c3f88b410839a6170d10c04ca687f5e3ff9d23c2bc6659fc3cc85e756",
+      "linux-x64": "0c16e1e176a3ca734fbc4b7d8601bff61a65f4a0d5f25c3ebce78d897c5980ce",
+      "windows-x64": "8acf427b95de9ae970b10ed4480c23e5b9293ab671647b37d41246f7e9c89bf6"
+    },
+    "hajimu_ml": {
+      "version": "0.1.0",
+      "commit": "b135e8ef9f7d029b9f728be75429f01a056643f3",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_ml",
+      "description": "単回帰と予測、RMSE、k近傍分類",
+      "macos-arm64": "3cc05c7df679f414a966c4dba52838ef41666044303f6266e6c924a1fafac40a",
+      "linux-x64": "d13979c2b39954c35b53969cbe0e69dc386e9d02f0d56c3783736d03d8b8006c",
+      "windows-x64": "f59fc38f83be71afe3f1646514c6cece5d8e295446a0654362fd5c6a344a0f99"
+    },
+    "hajimu_serial": {
+      "version": "0.1.0",
+      "commit": "d1cb4716788b34f83f1dadbd54822f995d4bd05d",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_serial",
+      "description": "シリアルポートの送受信",
+      "macos-arm64": "30eb1429c8ec3c811f53de136f8075810904e5ec2655349e27845694186b21bf",
+      "linux-x64": "8632831a73f7ce78abba8837be822ba39999963f4c7788b253cd019e4f433151",
+      "windows-x64": "7f3fe3bdd7ea02bffa9ba0b5634358dfb9bc952223582f64d706a77d38e55b34"
+    },
+    "hajimu_camera": {
+      "version": "0.1.0",
+      "commit": "5291ba606ffda06af4dd62033da11382778fcb9c",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_camera",
+      "description": "FFmpegによるカメラの静止画保存",
+      "macos_runtime": "ffmpeg",
+      "linux_runtime": "ffmpeg",
+      "windows_runtime": "ffmpeg",
+      "macos-arm64": "2f66459746268e620fd40bee94b254923fbc92840f0355815680234502ef1495",
+      "linux-x64": "f7d9b4d88fc1ee12d879f03ecd42e1586665593c9e2f26f0e32f44a005d598d2",
+      "windows-x64": "f76cd8a2ad9ff1022361ae64636d05c38e5d518899c1165d4a70b8e98d258d6c"
+    },
+    "hajimu_pdf": {
+      "version": "0.1.0",
+      "commit": "b7707e4805d06a5fdc45a36292f31bdc2b8fd9b7",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_pdf",
+      "description": "A4 PDF帳票の生成",
+      "macos_runtime": "cairo",
+      "linux_runtime": "libcairo2, fonts-noto-cjk",
+      "windows_runtime": "MSYS2 UCRT64: cairo",
+      "macos-arm64": "04795f2b15887372afae5a8c7a4fc227ef839569a6b8d3da18dce879a60a4ed6",
+      "linux-x64": "8a9ad3070c249f1c15ae72777072d336e37b26e61cf49ea45ad552b4b7abb17b",
+      "windows-x64": "513db8c2f2446be4ef2e24ea89d423b9b46ab1c38d4ad2dfd2165bfb2f58f55e"
+    },
+    "hajimu_browser": {
+      "version": "0.1.0",
+      "commit": "698d89ae2ec78e8b825c3ef985880d5b68d720f5",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_browser",
+      "description": "ローカルWebDriverによるブラウザ操作",
+      "macos_runtime": "json-c",
+      "linux_runtime": "libjson-c5, libcurl4t64",
+      "windows_runtime": "MSYS2 UCRT64: json-c, curl",
+      "macos-arm64": "fb4dc306733fed8f288374c155d246e4b69d5db357c78452fa67bbba5e18e507",
+      "linux-x64": "9c4b9a4735345ab77f9f180407367d5f1ee0149e78753e4c0a57a280009de029",
+      "windows-x64": "cfa3103a76e368353c346dbeeb62a92ab54e2c80d692082a0f2450ac664eac55"
     }
   }
 }

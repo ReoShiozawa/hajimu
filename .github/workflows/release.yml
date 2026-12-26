@@ -55,7 +55,7 @@ jobs:
       - name: バイナリをリネーム
         run: |
           if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            brew install sdl2-compat imagemagick libpq libarchive python@3.13
+            brew install cairo json-c sdl2-compat imagemagick libpq libarchive python@3.13
             node scripts/test-package-values.cjs ./nihongo
             bash scripts/test-installed-packages.sh macos-arm64
           fi
@@ -233,7 +233,7 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
-          install: mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick mingw-w64-ucrt-x86_64-librsvg mingw-w64-ucrt-x86_64-libarchive mingw-w64-ucrt-x86_64-python
+          install: mingw-w64-ucrt-x86_64-cairo mingw-w64-ucrt-x86_64-json-c mingw-w64-ucrt-x86_64-sqlite3 mingw-w64-ucrt-x86_64-postgresql mingw-w64-ucrt-x86_64-imagemagick mingw-w64-ucrt-x86_64-librsvg mingw-w64-ucrt-x86_64-libarchive mingw-w64-ucrt-x86_64-python
       - shell: msys2 {0}
         run: echo "HJP_RUNTIME=$(cygpath -w /ucrt64/bin)" >> "$GITHUB_ENV"
       - shell: pwsh

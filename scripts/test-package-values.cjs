@@ -19,6 +19,11 @@ const calls = {
   hajimu_postgres:'last_error', hajimu_zip:'last_error',
 };
 const expressions = {
+  hajimu_ml:'P["linear_fit"]([1,2,3],[3,5,7])',
+  hajimu_pdf:'P["write"]("out.pdf",["Test"])',
+  hajimu_serial:'P["open"]("invalid",9600)',
+  hajimu_browser:'P["title"](-1)',
+  hajimu_camera:'P["capture"](255,"invalid.txt")',
   hajimu_sqlite:'P["query"](db, "SELECT 1, 2, 3, 4, 5, 6", [])',
   hajimu_dataframe:'P["column"]([["A"],["B"],["C"],["D"],["E"]],0)',
   hajimu_image:'P["pixel"](pic, 0, 0)',
