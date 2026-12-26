@@ -14,8 +14,8 @@ Instead, report the issue privately by contacting the maintainer:
 
 - GitHub: [@ReoShiozawa](https://github.com/ReoShiozawa)
 
-If GitHub private vulnerability reporting is enabled for this repository, please
-use that channel first. Otherwise, send a concise report with:
+Use [private reporting](https://github.com/ReoShiozawa/hajimu/security/advisories/new).
+For official packages, use the same form in the affected repository. Include:
 
 - affected version or commit
 - operating system
@@ -26,6 +26,9 @@ use that channel first. Otherwise, send a concise report with:
 - proof of concept, if safe to share privately
 
 ## Scope
+
+See the [coordinated release procedure](docs/SECURITY_RELEASE.md) for package
+support, verification, registry signing and disclosure.
 
 Security-sensitive areas include:
 

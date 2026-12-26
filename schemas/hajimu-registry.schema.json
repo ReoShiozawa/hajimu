@@ -15,6 +15,7 @@
         "required": ["version", "source", "description"],
         "properties": {
           "version": { "type": "string" },
+          "security_minimum": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
           "source": { "type": "string", "not": { "pattern": "^http://" } },
           "description": { "type": "string" },
           "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },

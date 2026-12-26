@@ -193,7 +193,21 @@ new_commit=$(git -C "$WORK/source" rev-parse HEAD)
 jq --arg commit "$new_commit" '.packages.sample_pkg |= (.version="1.3.0" | .commit=$commit)' \
   "$WORK/old.json" > "$HAJIMU_REGISTRY"
 "$HAJIMU_BIN" pkg outdated | grep -q '更新可'
+jq '.packages.sample_pkg.security_minimum="1.3.0"' "$HAJIMU_REGISTRY" > "$WORK/minimum.json"
+mv "$WORK/minimum.json" "$HAJIMU_REGISTRY"
+status=0
+"$HAJIMU_BIN" audit 2>"$WORK/warning" || status=$?
+test "$status" = 1
+grep -q '要更新: sample_pkg' "$WORK/warning"
+status=0
+HAJIMU_REGISTRY="$WORK/missing" "$HAJIMU_BIN" audit || status=$?
+test "$status" = 2
 "$HAJIMU_BIN" pkg update sample_pkg
+"$HAJIMU_BIN" 監査
+status=0
+jq '.packages.sample_pkg.source="another/project"' "$HAJIMU_REGISTRY" > "$WORK/other.json"
+HAJIMU_REGISTRY="$WORK/other.json" "$HAJIMU_BIN" audit || status=$?
+test "$status" = 2
 test "$(jq -r '.packages.sample_pkg.commit' hajimu.lock)" = "$new_commit"
 "$HAJIMU_BIN" パッケージ 更新確認 | grep -q '一致'
 jq '.packages.sample_pkg.version="1.4.0"' "$WORK/old.json" > "$HAJIMU_REGISTRY"

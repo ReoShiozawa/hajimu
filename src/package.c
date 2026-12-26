@@ -928,6 +928,7 @@ typedef struct {
     char source[PACKAGE_MAX_PATH];
     char description[512];
     char runtime[192];
+    char security_minimum[PACKAGE_MAX_VERSION];
     PackageBinaries binaries;
     char commit[65];
     char distribution[16];
@@ -1015,6 +1016,7 @@ static bool parse_registry_entry(const char **cursor, PackageRegistryEntry *entr
         if (strcmp(key, "version") == 0) p = json_parse_string(p, entry->version, sizeof(entry->version));
         else if (strcmp(key, "source") == 0) p = json_parse_string(p, entry->source, sizeof(entry->source));
         else if (strcmp(key, "description") == 0) p = json_parse_string(p, entry->description, sizeof(entry->description));
+        else if (!strcmp(key, "security_minimum")) p = json_parse_string(p, entry->security_minimum, sizeof(entry->security_minimum));
 #if defined(__APPLE__)
         else if (!strcmp(key, "macos_runtime")) p = json_parse_string(p, entry->runtime, sizeof(entry->runtime));
 #elif defined(_WIN32)
@@ -1050,11 +1052,14 @@ static bool registry_parse_file(const char *path, PackageRegistry *registry) {
         PackageRegistryEntry *entry = &registry->entries[registry->count];
         PackageSemVer version;
         int source_type = classify_source(entry->source);
+        PackageSemVer minimum;
         if (!package_name_is_valid(entry->name) ||
             !valid_distribution(entry->distribution) ||
             (entry->commit[0] && !is_hex_digest(entry->commit, 40)) ||
             (entry->distribution[0] && !entry->commit[0]) ||
             !semver_parse(entry->version, &version) ||
+            (entry->security_minimum[0] &&
+             (!semver_parse(entry->security_minimum, &minimum) || semver_compare(minimum, version) > 0)) ||
             source_type == 0 ||
             strncmp(entry->source, "http://", 7) == 0 ||
             (entry->checksum[0] && !is_hex_digest(entry->checksum, 64))) {
@@ -1132,6 +1137,8 @@ static void bundled_registry_dir(char dir[PACKAGE_MAX_PATH]) {
     dir[0] = 0;
 }
 
+static bool registry_load_online(PackageRegistry *registry, bool fresh);
+
 static bool registry_load(PackageRegistry *registry) {
     const char *configured = getenv("HAJIMU_REGISTRY");
     if (configured != NULL && configured[0] != '\0') {
@@ -1176,11 +1183,15 @@ static bool registry_load(PackageRegistry *registry) {
             registry_parse_file(installed_registry_paths[i], registry)) return true;
     }
 
+    return registry_load_online(registry, false);
+}
+
+static bool registry_load_online(PackageRegistry *registry, bool fresh) {
     char cache_dir[PACKAGE_MAX_PATH];
     char cache_path[PACKAGE_MAX_PATH + 32];
     snprintf(cache_dir, sizeof(cache_dir), "%s/.hajimu", get_home_dir());
     mkdirs(cache_dir);
-    snprintf(cache_path, sizeof(cache_path), "%s/registry.json", cache_dir);
+    snprintf(cache_path, sizeof(cache_path), "%s/%s", cache_dir, fresh ? "audit.json" : "registry.json");
     const char *default_url =
         "https://raw.githubusercontent.com/ReoShiozawa/hajimu/main/registry/index.json";
     char signature_path[PACKAGE_MAX_PATH + 64];
@@ -1189,7 +1200,7 @@ static bool registry_load(PackageRegistry *registry) {
     snprintf(signature_url,sizeof(signature_url),"%s.sig",default_url);
     if(download_to_file(default_url,cache_path) && download_to_file(signature_url,signature_path) &&
        registry_verify(cache_path,NULL) && registry_parse_file(cache_path,registry)) return true;
-    return file_exists(cache_path) && registry_verify(cache_path,NULL) && registry_parse_file(cache_path,registry);
+    return !fresh && file_exists(cache_path) && registry_verify(cache_path,NULL) && registry_parse_file(cache_path,registry);
 }
 
 static const PackageRegistryEntry *registry_find(const PackageRegistry *registry,
@@ -2973,7 +2984,7 @@ int package_search(const char *query) {
     return 0;
 }
 
-int package_audit(void) {
+int package_audit(bool security) {
     PackageManifest project;
     if (!package_read_manifest(PACKAGE_MANIFEST_FILE, &project)) {
         fprintf(stderr, "エラー: %sを読み込めません\n", PACKAGE_MANIFEST_FILE);
@@ -3022,6 +3033,18 @@ int package_audit(void) {
     }
 
     /* 直接依存から到達する推移依存も監査する。循環は訪問済み配列で打ち切る。 */
+    PackageRegistry *registry = NULL;
+    int checked = 0;
+    if (security) {
+        registry = calloc(1, sizeof(*registry));
+        const char *custom = getenv("HAJIMU_REGISTRY");
+        if (!registry || !(custom && *custom ? registry_load(registry) : registry_load_online(registry, true))) {
+            free(registry);
+            fprintf(stderr, "監査未完了: レジストリの取得または検証に失敗しました\n");
+            return 2;
+        }
+        if (custom && *custom) puts("照合先: HAJIMU_REGISTRY で指定したレジストリ");
+    }
     bool reachable[PACKAGE_MAX_DEPS]={false};
     for(int i=0;i<lock.count;i++) for(int j=0;j<project.dep_count;j++)
         if(strcmp(lock.entries[i].name,project.deps[j].name)==0) reachable[i]=true;
@@ -3041,6 +3064,26 @@ int package_audit(void) {
     }
     for(int i=0;i<lock.count;i++) {
         if(!reachable[i]) { fprintf(stderr,"未宣言: %sは依存グラフから到達できません\n",lock.entries[i].name);problems++;continue; }
+        if (registry) {
+            const PackageLockEntry *item = &lock.entries[i];
+            const PackageRegistryEntry *entry = registry_find(registry, item->name);
+            char source[PACKAGE_MAX_PATH], locked_source[PACKAGE_MAX_PATH];
+            if (entry) normalize_github_url(entry->source, source, sizeof(source));
+            normalize_github_url(item->source, locked_source, sizeof(locked_source));
+            if (!entry || strcmp(source, locked_source)) {
+                fprintf(stderr, "照合対象外: %s (未登録または取得元が異なります)\n", item->name);
+            } else {
+                checked++;
+                PackageSemVer version, minimum;
+                if (entry->security_minimum[0] &&
+                    (!semver_parse(item->version, &version) || !semver_parse(entry->security_minimum, &minimum) ||
+                     semver_compare(version, minimum) < 0)) {
+                    fprintf(stderr, "要更新: %s v%s (セキュリティ対象の最低版: %s)\n",
+                            item->name, item->version, entry->security_minimum);
+                    problems++;
+                }
+            }
+        }
         char manifest_path[PACKAGE_MAX_PATH+PACKAGE_MAX_NAME+32];
         snprintf(manifest_path,sizeof(manifest_path),"%s/%s/%s",PACKAGE_LOCAL_DIR,lock.entries[i].name,PACKAGE_MANIFEST_FILE);
         PackageManifest installed;
@@ -3071,10 +3114,13 @@ int package_audit(void) {
         }
     }
 
+    free(registry);
+    if (security) printf("セキュリティ照合: %d/%d件\n", checked, lock.count);
     if (problems > 0) {
         fprintf(stderr, "監査失敗: %d件の問題があります\n", problems);
         return 1;
     }
+    if (security && checked != lock.count) return 2;
     printf("監査成功: %d個の依存は固定され、インストール状態と一致しています\n",
            project.dep_count);
     return 0;

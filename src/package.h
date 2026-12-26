@@ -128,7 +128,7 @@ int package_info(const char *name);
 int package_outdated(void);
 
 /** インストール状態とlockfileの整合性を検査する。 */
-int package_audit(void);
+int package_audit(bool security);
 
 /** 外部パッケージのビルドスクリプト実行を明示的に許可する。 */
 void package_set_allow_scripts(bool allow);

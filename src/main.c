@@ -480,6 +480,7 @@ static void print_usage(const char *program_name) {
     printf("  %s 情報 <ファイル.hjp>            .hjp の内容、メタデータを表示\n", program_name);
     printf("\n");
     printf("パッケージ管理:\n");
+    printf("  hajimu audit              依存とレジストリのセキュリティ最低版を照合\n");
     printf("  %s パッケージ 初期化                  プロジェクトを初期化 (hajimu.json作成)\n", program_name);
     printf("  %s パッケージ 追加 <ユーザー/リポ>    パッケージをインストール\n", program_name);
     printf("  %s パッケージ 削除 <パッケージ名>     パッケージを削除\n", program_name);
@@ -722,6 +723,8 @@ int main(int argc, char *argv[]) {
     }
 
     // パッケージ管理サブコマンド
+    if (argc == 2 && (!strcmp(argv[1], "audit") || !strcmp(argv[1], "監査")))
+        return package_audit(true);
     if (argc >= 2 && (strcmp(argv[1], "パッケージ") == 0 || strcmp(argv[1], "pkg") == 0)) {
         if (argc < 3 || !strcmp(argv[2], "--help") || !strcmp(argv[2], "help") || !strcmp(argv[2], "-h")) {
             printf("使用方法: %s パッケージ <コマンド> [引数]\n", argv[0]);
@@ -812,7 +815,7 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(subcmd, "検証") == 0 || strcmp(subcmd, "validate") == 0) {
             return package_validate(arg);
         } else if (strcmp(subcmd, "監査") == 0 || strcmp(subcmd, "audit") == 0) {
-            return package_audit();
+            return package_audit(false);
         } else {
             fprintf(stderr, "未知のパッケージコマンド: %s\n", subcmd);
             return 1;
