@@ -20,10 +20,12 @@ jobs:
             jq mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
       - shell: msys2 {0}
         run: |
+          set -euo pipefail
           curl -fsSL https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/hajimu-windows-x64.zip -o host.zip
           echo '6aa1e6e4e53716d421fef260262fcc25c04084a557b63aeda0f10dafcbf7f9e5  host.zip' | sha256sum -c
           unzip -o host.zip -d host
-          cp host/hajimu.exe nihongo.exe
+          export PATH="$PWD/host:$PATH"
+          host/hajimu.exe --version
           REBUILD_MSVCRT=1 bash scripts/native-packages.sh windows-x64
       - uses: actions/upload-artifact@v4
         with:

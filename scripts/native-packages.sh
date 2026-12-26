@@ -6,9 +6,11 @@ root=$PWD
 out="$root/build/packages/$target"
 mkdir -p "$out"
 openssl dgst -sha256 -verify registry/public-key.pem -signature registry/index.json.sig registry/index.json
+runner="$root/nihongo"
 filter='true'
 if [[ ${REBUILD_MSVCRT:-0} == 1 ]]; then
   test "$target" = windows-x64
+  runner="$root/host/hajimu.exe"
   test "$MSYSTEM" = MINGW64
   filter='.key | IN("jp_cel","engine_core","engine_rpg","hajimu_gui","hajimu_web")'
 else
@@ -61,7 +63,7 @@ build_one() (
     ldd "$name.hjp"
   fi
   printf '取り込む "./%s.hjp" として 試験\n表示("load-ok")\n' "$name" > check.jp
-  "$root/nihongo" check.jp | grep -F load-ok
+  "$runner" check.jp | tee /dev/stderr | grep -F load-ok
   rm check.jp
   jq -n --arg commit "$commit" --arg version "$version" --arg target "$target" '{commit:$commit,version:$version,target:$target}' > "$name.json"
 )
