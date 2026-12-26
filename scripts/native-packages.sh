@@ -42,7 +42,8 @@ build_one() (
   if [[ -f CMakeLists.txt && $name != hajimu_gui && $name != hajimu_web && $name != hajimu_discord ]]; then
     flags=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DHAJIMU_INCLUDE_DIR="$root/include" -DBUILD_TESTING=OFF)
     if [[ $target = windows-x64 ]]; then
-      flags+=("-DCMAKE_SHARED_LINKER_FLAGS=-static-libgcc -static-libstdc++")
+      # ZLIBのincludeを-isystemで先頭に置くとGCCのinclude_nextがstdlib.hを見失う。
+      flags+=(-DCMAKE_NO_SYSTEM_FROM_IMPORTED=ON "-DCMAKE_SHARED_LINKER_FLAGS=-static-libgcc -static-libstdc++")
     fi
     cmake -S . -B native "${flags[@]}"
     cmake --build native --target "$name" -j3
