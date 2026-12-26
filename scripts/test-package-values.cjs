@@ -1,0 +1,58 @@
+// 署名とハッシュを検査した後、GUIやネットワークを起動せずに戻り値を反復利用する。
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawnSync} = require('node:child_process');
+const crypto = require('node:crypto');
+const root = path.resolve(__dirname, '..');
+const registry = require('../registry/index.json').packages;
+const platform = {darwin:'macos-arm64',win32:'windows-x64',linux:'linux-x64'}[process.platform];
+const exe = path.resolve(process.argv[2] || 'nihongo');
+const calls = {
+  jp_cel:'最後のエラー', engine_2d:'物理終了', engine_3d:'FPS取得',
+  engine_audio:'主音量取得', engine_core:'エンジンバージョン',
+  engine_physics:'接触数取得', engine_render:'デルタ時間',
+  engine_rpg:'バトルメッセージ', engine_ui:'UIカーソルX',
+  hajimu_gui:'API対応一覧', hajimu_web:'ミドルウェア一覧',
+  hajimu_discord:'サーバー一覧', hajimu_test:'report',
+  hajimu_plot:'last_error', hajimu_python:'version',
+  hajimu_postgres:'last_error', hajimu_zip:'last_error',
+};
+const expressions = {
+  hajimu_sqlite:'P["query"](db, "SELECT 1, 2, 3, 4, 5, 6", [])',
+  hajimu_dataframe:'P["column"]([["A"],["B"],["C"],["D"],["E"]],0)',
+  hajimu_image:'P["pixel"](pic, 0, 0)',
+};
+const setup = {
+  hajimu_sqlite:'var db = P["open"](":memory:")',
+  hajimu_image:'var pic = P["create"](16,16,"red")',
+  hajimu_plot:'P["line"]([], "empty.svg")',
+  hajimu_postgres:'P["close"](0)',
+  hajimu_zip:'P["list"]("missing.zip")',
+};
+const end = {hajimu_sqlite:'P["close"](db)',hajimu_image:'P["close"](pic)'};
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-values-'));
+try {
+  for (const [name,p] of Object.entries(registry)) {
+    const hash=p[platform];
+    const file=path.join(root,'registry','binaries',hash+'.hjp');
+    if (crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==hash)
+      throw Error(name+': SHA-256 mismatch');
+    const expr=expressions[name] || (calls[name] && 'P["'+calls[name]+'"]()');
+    if (!expr) throw Error(name+': missing test');
+    const code=[
+      '取り込む "'+file.split(path.sep).join('/')+'" として P',
+      'print(P["__バージョン__"])', setup[name] || '',
+      'var idx = 0','while idx < 50:', '    var data_result = '+expr,
+      '    var retained = data_result', '    idx += 1', 'end',
+      end[name] || '', 'print("values-ok")'
+    ].join('\n')+'\n';
+    fs.writeFileSync(path.join(tmp,'values.jp'),code);
+    const result=spawnSync(exe,['values.jp'],{cwd:tmp,encoding:'utf8',timeout:30000});
+    const lines=(result.stdout||'').trim().split(/\r?\n/);
+    if(result.status!==0 || !lines.includes(p.version) || !lines.includes('values-ok')){
+      console.error(name,result.status,result.error || result.signal,result.stderr,lines.slice(-3));
+      process.exitCode=1;
+    } else console.log(name,p.version,'OK');
+  }
+} finally {fs.rmSync(tmp,{recursive:true,force:true});}

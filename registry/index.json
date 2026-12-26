@@ -135,43 +135,43 @@
       "windows-x64": "97f18be147d1bbf69f32868500402416ba787a142fa5635abf68511c18551d51"
     },
     "hajimu_sqlite": {
-      "version": "0.3.0",
-      "commit": "a4a4d24100ac1b73265987b6777d799efba425a5",
+      "version": "0.3.1",
+      "commit": "5c81869d5acca2b2b34c32c66005cf38336bfe4e",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_sqlite",
       "description": "SQLiteの接続・SQL実行",
       "macos_runtime": "system sqlite3",
       "linux_runtime": "libsqlite3-0",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-sqlite3",
-      "macos-arm64": "55f251f54d8944f65a77b70b7f3dd5796e2d04f7debf93178cbab633a63380be",
-      "linux-x64": "a07a22ea281b65207372d50a61449d9d0dded4c0291637955e3e53e1b35671a5",
-      "windows-x64": "2c4bf3985ad21efc4d4d0d57d7b883469cc9e262321b1ecf2e7d2056133ac451"
+      "macos-arm64": "b2a4c17c4852c8cb5831582beae5f39f411c0f2305d573f313e97aa9e485817d",
+      "linux-x64": "e664aa14f7418a6a0867349f624dcbe3ec594193fd6c1c2ba41191af9e415642",
+      "windows-x64": "efea66a12ef2dcb9d31d5846ebb4d4d22a6034a46007935eba327b17c84494ad"
     },
     "hajimu_postgres": {
-      "version": "0.3.0",
-      "commit": "6ead7ef9f4c8b0a928f3cb180619bfb6f23207c1",
+      "version": "0.3.1",
+      "commit": "fb078176afef62becf4d9f95b758e1c399ed9c8f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_postgres",
       "description": "PostgreSQLの接続・SQL実行",
       "macos_runtime": "Homebrew libpq",
       "linux_runtime": "libpq5",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-postgresql",
-      "macos-arm64": "891efbe91219ca10ebeb5c005f60a76b1b765e68d115f3d99dc1db1904d61094",
-      "linux-x64": "97324d9b28f5fe7a84f96375c591481a33a92083bf88ec0e0e1dedb702b73fe0",
-      "windows-x64": "4d10c74646af8ec1fae43393b959002802cef4f28c5bb34d99195c0f32b71061"
+      "macos-arm64": "f6d92f4913a74d2707591873ffeaf4c0c636b9e96994aceb1ff079b6fd9a9231",
+      "linux-x64": "09c46f2756f91d3b9fd33e112d6abb6a9f5b9bcfba0dea5dfda9704eaaa0e673",
+      "windows-x64": "0cfa098d3d9614b3a052efc476265fc872a494e520dbf048025556a31c5f011e"
     },
     "hajimu_image": {
-      "version": "0.3.0",
-      "commit": "6b83ac93a1b2a62280f53e75859a4e5a72c52407",
+      "version": "0.3.1",
+      "commit": "91fc672f94a9e9b41cf5d591d9e419a019456704",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_image",
       "description": "PNG/JPEGの作成・変換・拡縮",
       "macos_runtime": "Homebrew imagemagick 7",
       "linux_runtime": "ImageMagick 6 Q16 (Ubuntu 24.04), WebP",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-imagemagick",
-      "macos-arm64": "53dd757f55fd1399ed80c663b3028d8c7d229ab3854c8e31926e06eb5ed4abcb",
-      "linux-x64": "cdbbc56e9fd148e6422d80257a41358998cf91bf7d7d231a4f9dae34d1049beb",
-      "windows-x64": "322cfaa3625ed1754bfc146f49dead8bb919abb0ebd5a34acdb5d79ad8b5fc55"
+      "macos-arm64": "65079773c1dd2cd88483e7cfda479d5e3422465671e5401e1708e38915f66425",
+      "linux-x64": "bcea50f998d60226f92056695b0618e0d1ecf753a33ec67c2975ce6c9345a3c1",
+      "windows-x64": "c5a5e926e8827d56deca678f7f274162099d099f4e04c5dcd73a160591badc23"
     },
     "hajimu_plot": {
       "version": "0.3.0",
