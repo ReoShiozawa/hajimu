@@ -3,15 +3,16 @@
   "schema_version": 1,
   "packages": {
     "jp_cel": {
-      "version": "0.2.1",
-      "commit": "6327b462e54d7eb7e504945cb4f025278dd87141",
+      "version": "0.2.2",
+      "commit": "7ec56f226fda62f4b22956754ae2c7a6a929ab1f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_cel",
       "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "xlsx、CSV、セル、範囲を扱う表計算パッケージ",
-      "macos-arm64": "16466d19a9f2da2cc4e26383ca580da7db36d6283cef2570fb99c50eb31d090e",
-      "linux-x64": "03d41f1dfaa9b570ffb95872281bf8b3ca541c0fba7ca80f9279242f3f8d9940",
-      "windows-x64": "72f0fc44b44cfa548aaa697f7132fce3fc92c704e4ef3907028565e268f27cd6"
+      "macos-arm64": "b233c692045eddf0a3f250f2d4c0e77668ea6955033236bee3c49a7c9c661952",
+      "linux-x64": "363842d1677d51ce0fcff8a0f8f47566f1c570d5c26e67d7270ddb90b7fce69d",
+      "windows-x64": "d8848d849d9eaf352366309a8f8696c08681423353e93b0aa768229dd71072b4",
+      "security_minimum": "0.2.2"
     },
     "engine_2d": {
       "version": "1.2.1",
@@ -24,17 +25,18 @@
       "windows-x64": "676e2e6a6a353706d52725bcb74877facfe679e1c686e1ac45bab7f80f7ec64b"
     },
     "engine_3d": {
-      "version": "2.0.1",
-      "commit": "3df789d30156b5af985e895e5ec1a642838288a7",
+      "version": "2.0.2",
+      "commit": "7e2ab6b69ee8dbba6b30df06f2f2609ce42503cf",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_3d",
       "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
       "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "OpenGLベースの3Dエンジン",
-      "macos-arm64": "6ed4e1cce2406b20ee14302d90d31295d2f58ceef8ebbf813c9cb738c8d84541",
-      "linux-x64": "366f94efb98797fb3cd4764e9c42f7abb0f6802c8362dbc753ae4fb8a0b1e370",
-      "windows-x64": "9c747735e18fa8111dd5f01a31634848e1dc95ac12f84975b661be0289942e82"
+      "macos-arm64": "3bfbee368f08f0ed918e7340e2c7ad66ed7e5ed69b1b6883dc2788b954e12666",
+      "linux-x64": "9c06caef2ea1b80bab257d2eb96be78609dfc181c0ad5f21dafd35cd0786a7d4",
+      "windows-x64": "07c0a2d60e8ec987055a099811a36cc7652ac40acd55914a8b64967cd598df27",
+      "security_minimum": "2.0.2"
     },
     "engine_audio": {
       "version": "1.3.1",
@@ -47,15 +49,16 @@
       "windows-x64": "c053d206bd8ac17b380e34c856ae7dc2e6f0e1b05c586c3b4580e461dde14bb0"
     },
     "engine_core": {
-      "version": "1.1.1",
-      "commit": "5043be193695e914b92c07b6732c3f5ebd7ffeef",
+      "version": "1.1.2",
+      "commit": "76233f24b39628300eee93100cc03d94c5e977b4",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_core",
       "windows_runtime": "UCRT64: libwinpthread-1.dll",
       "description": "ECS、RenderGraph、VFS、入力、タスク実行基盤",
-      "macos-arm64": "6f4b0b2177121ec86c34b10833a319057b91f8e515e2ed25e746288ffb70146f",
-      "linux-x64": "426167c4cb6a191dbc27cc13fa2279d041e66dd5e3717f96e50ea3f117c9365f",
-      "windows-x64": "6a69440e390445294f12d8a7dc4fc1699a6cdd416f8a8f109fa62b4ae22926e6"
+      "macos-arm64": "403daa5b748cbdbf1d6869106d66d088d3084575c4a677b7361d582736b9a01e",
+      "linux-x64": "709690bb33bfb193911ac80c70e563ac60352d91a53279b56be78eef00cf41dc",
+      "windows-x64": "056015efeab38530e9b55c30ac883a6cfb3617938aac533aaf246e35feceabf0",
+      "security_minimum": "1.1.2"
     },
     "engine_physics": {
       "version": "1.0.1",
@@ -112,27 +115,29 @@
       "windows-x64": "f455b9526919548b0d85fadb469d63a0269a2c2b34941fdf751464ee88cfe623"
     },
     "hajimu_web": {
-      "version": "5.4.1",
-      "commit": "88ff81358e58df40b0fd95553379b8832fc9ee36",
+      "version": "5.4.2",
+      "commit": "64a68fbe24ab14035fb588c94c15e0952e2a316f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_web",
       "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
-      "macos-arm64": "f2011c3c696e7fe2bfeb0cf2c692e27bdb9466ea04e78c34e298565e3a790f64",
-      "linux-x64": "073755b328271bb61e8dfb4b448d342e61bdfac12601b85e26d88a6939f117f4",
-      "windows-x64": "e64ee175ebcd78dc7e6854d33adad47d9633ccb345a21e36425b1740fe221d7d"
+      "macos-arm64": "1c321c74712f0de3363f312b56536f6405078319bd54fbd0fbdd7d235f623f14",
+      "linux-x64": "0224f33e2a1291204f273b1488bc4077f72700e755af88f54372deafe31189c8",
+      "windows-x64": "aa0c1f26e18cb74ecfcd3eef2bfae99f9a83404c407dc0d8d73bb5703b4d7d0b",
+      "security_minimum": "5.4.2"
     },
     "hajimu_discord": {
-      "version": "2.3.1",
-      "commit": "cad2985c62905983c4153511d3afc6baeeb2e7c2",
+      "version": "2.3.2",
+      "commit": "2d0cff9c50edc0da98062801fa85d615576ef431",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_discord",
       "windows_runtime": "UCRT64: OpenSSL 4, curl, opus, libsodium, winpthreads, zlib",
       "linux_runtime": "OpenSSL 3, libcurl, zlib, libopus, libsodium (Ubuntu 24.04)",
       "description": "Discord Gateway・REST APIプラグイン",
-      "macos-arm64": "66f9d61e8a52c4679f9cc6627091653a5fee307eb932665b16e4ae87c634c616",
-      "linux-x64": "0b53fc34f16b1053b0f0bafd4b146d22825d0daaed3ecf93ee94734c796fdc68",
-      "windows-x64": "97f18be147d1bbf69f32868500402416ba787a142fa5635abf68511c18551d51"
+      "macos-arm64": "c45620949f470d9adca87b3ce97af7ccec870a2623b90cfbdd407818d47cc84a",
+      "linux-x64": "fda6295c410c1c55a2f3cfcc4d376fa7635e5ef26c298ba28f710dd80c090af5",
+      "windows-x64": "251ac326998d924921484b9695594dc9cf0011c00461350754dbcc8b8b236338",
+      "security_minimum": "2.3.2"
     },
     "hajimu_sqlite": {
       "version": "0.3.2",
