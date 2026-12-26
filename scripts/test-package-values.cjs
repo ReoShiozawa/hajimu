@@ -8,6 +8,9 @@ const root = path.resolve(__dirname, '..');
 const registry = require('../registry/index.json').packages;
 const platform = {darwin:'macos-arm64',win32:'windows-x64',linux:'linux-x64'}[process.platform];
 const exe = path.resolve(process.argv[2] || 'nihongo');
+const inventoryPath=path.join(__dirname,'package-api.json');
+const record=process.argv[3]==='--record';
+const expected=record?{}:JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
 const calls = {
   jp_cel:'最後のエラー', engine_2d:'物理終了', engine_3d:'FPS取得',
   engine_audio:'主音量取得', engine_core:'エンジンバージョン',
@@ -47,7 +50,11 @@ try {
     if (!expr) throw Error(name+': missing test');
     const code=[
       '取り込む "'+file.split(path.sep).join('/')+'" として P',
-      'print(P["__バージョン__"])', setup[name] || '',
+      'print(P["__バージョン__"])',
+      'var api_keys = keys(P)', 'var offset_idx = 0',
+      'while offset_idx < len(api_keys):',
+      '    print("api:" + api_keys[offset_idx])', '    offset_idx += 1','end',
+      setup[name] || '',
       'var idx = 0','while idx < 50:', '    var data_result = '+expr,
       '    var retained = data_result', '    idx += 1', 'end',
       end[name] || '', 'print("values-ok")'
@@ -55,9 +62,18 @@ try {
     fs.writeFileSync(path.join(tmp,'values.jp'),code);
     const result=spawnSync(exe,['values.jp'],{cwd:tmp,encoding:'utf8',timeout:30000});
     const lines=(result.stdout||'').trim().split(/\r?\n/);
+    const names=lines.filter(x=>x.startsWith('api:')&&!x.startsWith('api:__')).map(x=>x.slice(4)).sort();
+    if(record) expected[name]=names;
+    const missing=(expected[name]||[]).filter(x=>!names.includes(x));
+    const added=names.filter(x=>!expected[name]?.includes(x));
+    if(!names.length || missing.length || added.length){
+      console.error(name,{missing,added});
+      process.exitCode=1;
+    }
     if(result.status!==0 || !lines.includes(p.version) || !lines.includes('values-ok')){
       console.error(name,result.status,result.error || result.signal,result.stderr,lines.slice(-3));
       process.exitCode=1;
-    } else console.log(name,p.version,'OK');
+    } else console.log(name,p.version,names.length,'API OK');
   }
+  if(record && !process.exitCode) fs.writeFileSync(inventoryPath,JSON.stringify(expected,null,2)+'\n');
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}
