@@ -6,6 +6,12 @@ root=$PWD
 out="$root/build/packages/$target"
 mkdir -p "$out"
 openssl dgst -sha256 -verify registry/public-key.pem -signature registry/index.json.sig registry/index.json
+filter='true'
+if [[ ${REBUILD_MSVCRT:-0} == 1 ]]; then
+  test "$target" = windows-x64
+  test "$MSYSTEM" = MINGW64
+  filter='.key | IN("jp_cel","engine_core","engine_rpg","hajimu_gui","hajimu_web")'
+else
 case "$target" in
   windows-x64)
     test "${MSYSTEM:-}" = UCRT64
@@ -17,6 +23,7 @@ esac
 # 全件を登録した後はソースの再ビルドではなく、配布するバイト列そのものを検査する。
 if jq -e --arg os "$target" '.packages | all(.[]; .[$os] != null)' registry/index.json >/dev/null; then
   exec bash scripts/test-installed-packages.sh "$target"
+fi
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -67,6 +74,6 @@ while read -r name repo commit version; do
   set -e
   echo "::endgroup::"
   if ((status)); then echo "::error::$name build or import failed"; failed=1; fi
-done < <(jq -r '.packages|to_entries[]|[.key,.value.source,.value.commit,.value.version]|@tsv' registry/index.json | tr -d '\r')
-test "$(find "$out" -name '*.json' | wc -l)" -eq "$(jq '.packages | length' registry/index.json | tr -d '\r')"
+done < <(jq -r '.packages|to_entries[]|select('"$filter"')|[.key,.value.source,.value.commit,.value.version]|@tsv' registry/index.json | tr -d '\r')
+test "$(find "$out" -name '*.json' | wc -l)" -eq "$(jq '[.packages|to_entries[]|select('"$filter"')]|length' registry/index.json | tr -d '\r')"
 exit "$failed"
