@@ -1,0 +1,42 @@
+取り込む "hajimu_dataframe" として DF
+取り込む "hajimu_ml" として ML
+取り込む "hajimu_plot" として Plot
+取り込む "hajimu_pdf" として PDF
+
+function checked(value, message):
+    if is_null(value):
+        throw message
+    end
+    return value
+end
+
+// 左列は経過日数、右列は測定値。7日目以降は学習には使わない。
+変数 rows = checked(DF["CSV読込"]("measurements.csv"), DF["エラー"]())
+rows = checked(DF["numeric"](rows, 0), DF["エラー"]())
+rows = checked(DF["numeric"](rows, 1), DF["エラー"]())
+変数 train = DF["抽出"](rows, 0, "<=", 6)
+変数 test_rows = DF["抽出"](rows, 0, ">", 6)
+if len(train) < 2 or len(test_rows) < 2:
+    throw "学習用と評価用に最低2行ずつ必要です"
+end
+
+変数 x = DF["column"](train, 0)
+変数 scale_model = checked(ML["標準化学習"](x), ML["エラー"]())
+変数 model = checked(ML["単回帰"](ML["標準化"](x, scale_model), DF["column"](train, 1)), ML["エラー"]())
+変数 future = ML["標準化"](DF["column"](test_rows, 0), scale_model)
+変数 actual = DF["column"](test_rows, 1)
+変数 predicted = []
+変数 idx = 0
+while idx < len(future):
+    追加(predicted, checked(ML["予測"](model, future[idx]), ML["エラー"]()))
+    idx += 1
+end
+
+変数 error_mean = checked(ML["平均絶対誤差"](actual, predicted), ML["エラー"]())
+変数 score = checked(ML["決定係数"](actual, predicted), ML["エラー"]())
+変数 lines = ["測定値: " + 文字列化(actual), "予測値: " + 文字列化(predicted)]
+追加(lines, "MAE: " + 文字列化(error_mean))
+追加(lines, "R2: " + 文字列化(score))
+checked(Plot["複数系列"]([["測定値", actual], ["予測値", predicted]], "評価期間", "comparison.svg"), Plot["エラー"]())
+checked(PDF["帳票"]("summary.pdf", "単回帰の評価", lines), PDF["エラー"]())
+表示(lines)
