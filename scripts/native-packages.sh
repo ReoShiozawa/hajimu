@@ -14,18 +14,18 @@ if [[ ${REBUILD_MSVCRT:-0} == 1 ]]; then
   test "$MSYSTEM" = MINGW64
   filter='.key | IN("jp_cel","engine_core","engine_rpg","hajimu_gui","hajimu_web")'
 else
-case "$target" in
-  windows-x64)
-    test "${MSYSTEM:-}" = UCRT64
-    make -j3 TARGET=nihongo.exe CFLAGS="-O2 -std=gnu11 -D_WIN32_WINNT=0x0601" LDFLAGS="-lcurl -lws2_32 -lwsock32 -lpthread -lshell32 -lm -static-libgcc -Wl,--stack,16777216"
-    ;;
-  linux-x64) test "$(uname -sm)" = 'Linux x86_64'; make -j3 ;;
-  *) exit 2 ;;
-esac
-# 全件を登録した後はソースの再ビルドではなく、配布するバイト列そのものを検査する。
-if jq -e --arg os "$target" '.packages | all(.[]; .[$os] != null)' registry/index.json >/dev/null; then
-  exec bash scripts/test-installed-packages.sh "$target"
-fi
+  case "$target" in
+    windows-x64)
+      test "${MSYSTEM:-}" = UCRT64
+      make -j3 TARGET=nihongo.exe CFLAGS="-O2 -std=gnu11 -D_WIN32_WINNT=0x0601" LDFLAGS="-lcurl -lws2_32 -lwsock32 -lpthread -lshell32 -lm -static-libgcc -Wl,--stack,16777216"
+      ;;
+    linux-x64) test "$(uname -sm)" = 'Linux x86_64'; make -j3 ;;
+    *) exit 2 ;;
+  esac
+  # 全件を登録した後はソースの再ビルドではなく、配布するバイト列そのものを検査する。
+  if jq -e --arg os "$target" '.packages | all(.[]; .[$os] != null)' registry/index.json >/dev/null; then
+    exec bash scripts/test-installed-packages.sh "$target"
+  fi
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -63,7 +63,7 @@ build_one() (
     ldd "$name.hjp"
   fi
   printf '取り込む "./%s.hjp" として 試験\n表示("load-ok")\n' "$name" > check.jp
-  "$runner" check.jp | tee /dev/stderr | grep -F load-ok
+  "$runner" check.jp | grep -F load-ok
   rm check.jp
   jq -n --arg commit "$commit" --arg version "$version" --arg target "$target" '{commit:$commit,version:$version,target:$target}' > "$name.json"
 )
