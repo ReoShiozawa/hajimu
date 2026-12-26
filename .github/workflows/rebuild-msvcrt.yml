@@ -17,7 +17,7 @@ jobs:
           install: >-
             unzip make git openssl mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja mingw-w64-x86_64-curl mingw-w64-x86_64-SDL2
-            mingw-w64-x86_64-jq mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
+            jq mingw-w64-x86_64-pkgconf mingw-w64-x86_64-zlib mingw-w64-x86_64-openssl
       - shell: msys2 {0}
         run: |
           curl -fsSL https://github.com/ReoShiozawa/hajimu/releases/download/v1.5.2/hajimu-windows-x64.zip -o host.zip
