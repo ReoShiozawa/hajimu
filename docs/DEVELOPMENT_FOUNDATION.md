@@ -2,13 +2,35 @@
 
 更新日: 2026-10-24
 
+## CLIとCI
+
+`fmt`（整形）、`lint`（静的検査）、`test`（テスト）は複数のファイルまたはディレクトリを指定できます。ディレクトリは再帰的に調べ、隠し項目、シンボリックリンク、build、dist、node_modules、hajimu_packagesを除きます。終了値は成功0、要整形・検査指摘・テスト失敗1、引数や読み込みのエラー2です。
+
+- `hajimu fmt main.jp` はプレビュー、`fmt --check src` は差分のあるパスの列挙、`fmt --write src` はファイルごとの保存です。書き込みを伴わない場合は `-` で標準入力を使用できます。インデント幅は `--indent-size 1..8`（既定4）です。
+- `hajimu lint src` はプログラムを実行せず構文と到達不能な文（HJ101）、重複引数（HJ102）、辞書のキー重複（HJ103）を検査します。LSPは補足として、公式カタログのうち引数の個数が確定したモジュール関数も検査します（HJ104）。展開引数は対象外です。ローカルの別バージョンと差がある場合は登録版も確認してください。
+- `hajimu test` は tests 以下の `test_*`、`*_test`、`*.test`（拡張子 .jp / .haj / .hajimu の前）を探索します。直接ファイル名を指定すれば命名規則に関係なく実行します。個別のテストコードは通常のプログラムと同じ権限で動きます。
+- `--list` は一覧のみ、`--filter 文字列` はパスの部分一致、`--fail-fast` は最初のファイル失敗で終了、`--timeout 秒` はファイルごとの上限（既定60、1〜86400秒）です。各ファイルは別プロセスで実行し、登録済みで未実行のテストだけを末尾で実行します。
+
+例: `tests/test_sum.jp` を次の内容にして `hajimu test` を実行します。
+
+```hajimu
+関数 足し算を確認():
+    期待(19 + 23, 42)
+終わり
+テスト("整数の加算", 足し算を確認)
+```
+
 ## パーサー共有とエディタ
 
 `hajimu --analyze filename.haj < source.haj`はソースを実行せず、通常実行と同じ字句解析器・パーサーで診断、宣言、識別子位置、組み込み名をJSONで返します。位置は1始まりのUnicode文字単位です。LSP側でUTF-16位置へ変換します。
 
-`node tools/lsp.cjs /path/to/hajimu`でLSPを標準入出力上に起動します。対応要求はinitialize、shutdown、文書同期、診断、補完、hover、documentSymbol、definition、references、prepareRename、rename、formattingです。現在の名前解決は開いている文書内です。動的import、別ファイルへの参照、文字列補間を含む名前変更は自動変換の保証範囲外です。整形はインデントだけを対象とし、再解析と字句列一致を確認します。三重引用符を含む文書は変更しません。
+`node tools/lsp.cjs /path/to/hajimu`でLSPを標準入出力上に起動します。対応要求はinitialize、shutdown、文書同期、診断、補完、hover、documentSymbol、definition、references、prepareRename、rename、formattingです。現在の名前解決は開いている文書内です。動的import、別ファイルへの参照、文字列補間を含む名前変更は自動変換の保証範囲外です。整形はCLIの `fmt` に委譲し、文字列内部とコメントを保ったまま再解析と字句列一致を確認します。
 
 VS Code拡張は`hajimu.languageServer.enabled`を既定で有効にし、旧独自診断・定義移動・フォーマッターとの二重登録を避けます。`hajimu.executablePath`にはこの解析APIに対応した本体を設定してください。拡張に含まれる`tools/`は本体の同名ディレクトリから同期します。
+
+## 共通のAPI定義
+
+`make generate-api` は本体の `--builtin-api` と配布検査用の公開名・引数データ、公式索引から [API一覧](API_INDEX.md) と `tools/api.json` を生成します。`make test-tooling` は再生成との差分を検査します。公式サイト側では `node scripts/catalog.cjs /path/to/hajimu --check`、拡張では本体の tools 以下を同期後に `npm test` を実行します。モジュールをロードせずに補完でき、エディタで開いただけで外部のコードが走ることはありません。
 
 ## DAP
 

@@ -79,7 +79,6 @@ Release smoke tests:
 
 ```bash
 for file in tests/*.jp; do
-  [ "$file" = "tests/webhook_test.jp" ] && continue
   ./nihongo "$file"
 done
 

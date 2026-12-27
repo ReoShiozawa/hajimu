@@ -32,6 +32,8 @@
 #include "bytecode.h"
 #include "tooling.h"
 #include "debug_protocol.h"
+#include "dev_cli.h"
+static bool test_file_mode;
 
 static bool debug_protocol_mode;
 
@@ -51,16 +53,28 @@ static double profile_now_ms(void) {
 }
 
 static char *read_file(const char *path) {
+#ifdef _WIN32
+    int len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
+    wchar_t *w = len ? malloc((size_t)len * sizeof(*w)) : NULL;
+    FILE *file = w && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, w, len)
+        ? _wfopen(w, L"rb") : NULL;
+    free(w);
+#else
     FILE *file = fopen(path, "rb");
+#endif
     if (file == NULL) {
         fprintf(stderr, "エラー: ファイルを開けません: %s\n", path);
         return NULL;
     }
     
     // ファイルサイズを取得
-    fseek(file, 0L, SEEK_END);
-    size_t file_size = ftell(file);
-    rewind(file);
+    long length = fseek(file, 0L, SEEK_END) ? -1 : ftell(file);
+    if (length < 0 || fseek(file, 0L, SEEK_SET)) {
+        fprintf(stderr, "エラー: ファイルサイズを取得できません: %s\n", path);
+        fclose(file);
+        return NULL;
+    }
+    size_t file_size = (size_t)length;
     
     // バッファを確保
     char *buffer = malloc(file_size + 1);
@@ -175,6 +189,7 @@ static int run_file(const char *path, bool debug_mode, bool profile_mode, bool p
     (void)result;  // 結果は使用しない
     
     int exit_code = evaluator_had_error(eval) ? 1 : 0;
+    if (test_file_mode && !exit_code) exit_code = evaluator_finish_tests();
 
     if (profile_ast_mode) {
         evaluator_print_ast_profile(eval, 20);
@@ -479,6 +494,10 @@ static void print_usage(const char *program_name) {
     printf("  %s 構築 <ソース> [出力.hjp]       .jp/.haj/.hajimu をクロスプラットフォーム .hjp にコンパイル\n", program_name);
     printf("  %s 情報 <ファイル.hjp>            .hjp の内容、メタデータを表示\n", program_name);
     printf("\n");
+    printf("開発ツール:\n");
+    printf("  hajimu fmt [--check|--write] FILE   整形\n");
+    printf("  hajimu lint [PATH...]              静的検査\n");
+    printf("  hajimu test [--list] [PATH...]     テスト実行\n\n");
     printf("パッケージ管理:\n");
     printf("  hajimu audit              依存とレジストリのセキュリティ最低版を照合\n");
     printf("  %s パッケージ 初期化                  プロジェクトを初期化 (hajimu.json作成)\n", program_name);
@@ -714,6 +733,12 @@ int main(int argc, char *argv[]) {
     setlocale(LC_ALL, "");
 #endif
     
+    if (argc == 3 && !strcmp(argv[1], "--test-file")) {
+        test_file_mode = true;
+        return run_file(argv[2], false, false, false, 0, NULL);
+    }
+    int dev_status = dev_command(argc, argv);
+    if (dev_status >= 0) return dev_status;
     if (argc >= 2 && strcmp(argv[1], "--analyze") == 0) {
         return hajimu_analyze_stdin(argc >= 3 ? argv[2] : "<stdin>");
     }
@@ -736,6 +761,8 @@ int main(int argc, char *argv[]) {
             printf("  実行環境 (runtime) <名前> [--install]  依存コマンドを表示または実行\n");
             printf("  詳細 (info) <名前>         登録版・取得元・導入方法を表示\n");
             printf("  更新確認 (outdated)        直接依存の固定版と登録版を比較\n");
+            printf("  依存関係 (tree)            ローカルの依存経路と競合を表示\n");
+            printf("  更新 (update) [名前] --dry-run  導入せずに更新候補と制約を確認\n");
             printf("  削除 (remove) <名前>       パッケージを削除\n");
             printf("  一覧 (list)                インストール済み一覧\n");
             printf("  インストール (install)     全依存をインストール\n");
@@ -751,10 +778,14 @@ int main(int argc, char *argv[]) {
         const char *subcmd = argv[2];
         bool runtime_cmd = !strcmp(subcmd,"runtime") || !strcmp(subcmd,"実行環境");
         bool install_runtime = false;
+        bool dry_run = false;
         for (int i = 3; i < argc; i++) {
             if (!install_runtime && ((runtime_cmd && !strcmp(argv[i],"--install")) ||
                 ((!strcmp(subcmd,"add") || !strcmp(subcmd,"追加")) && !strcmp(argv[i],"--with-runtime")))) {
                 install_runtime = true;
+            } else if (!dry_run && !strcmp(argv[i],"--dry-run") &&
+                       (!strcmp(subcmd,"update") || !strcmp(subcmd,"更新"))) {
+                dry_run = true;
             } else if (strcmp(argv[i], "--allow-scripts") == 0 &&
                 (!strcmp(subcmd,"add") || !strcmp(subcmd,"追加") ||
                  !strcmp(subcmd,"install") || !strcmp(subcmd,"インストール") ||
@@ -771,6 +802,7 @@ int main(int argc, char *argv[]) {
         if (arg && (!strcmp(subcmd,"init") || !strcmp(subcmd,"初期化") ||
                     !strcmp(subcmd,"list") || !strcmp(subcmd,"一覧") ||
                     !strcmp(subcmd,"audit") || !strcmp(subcmd,"監査") ||
+                    !strcmp(subcmd,"tree") || !strcmp(subcmd,"依存関係") ||
                     !strcmp(subcmd,"outdated") || !strcmp(subcmd,"更新確認"))) {
             fprintf(stderr, "%s に引数は不要です (hajimu pkg --help)\n", subcmd);
             return 1;
@@ -811,7 +843,9 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(subcmd, "検索") == 0 || strcmp(subcmd, "search") == 0) {
             return package_search(arg ? arg : "");
         } else if (strcmp(subcmd, "更新") == 0 || strcmp(subcmd, "update") == 0) {
-            return package_update(arg);
+            return dry_run ? package_preview_update(arg) : package_update(arg);
+        } else if (!strcmp(subcmd,"tree") || !strcmp(subcmd,"依存関係")) {
+            return package_tree();
         } else if (strcmp(subcmd, "検証") == 0 || strcmp(subcmd, "validate") == 0) {
             return package_validate(arg);
         } else if (strcmp(subcmd, "監査") == 0 || strcmp(subcmd, "audit") == 0) {

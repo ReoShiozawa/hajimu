@@ -275,6 +275,30 @@ More details:
 
 ## Tooling
 
+### A local feedback loop
+
+Store this in `tests/test_sum.jp`:
+
+```hajimu
+fn check_sum():
+    expect(19 + 23, 42)
+end
+test("integer addition", check_sum)
+```
+
+Run `hajimu test` to discover the file and execute registered cases in a fresh
+process. A failed expectation, runtime error or timeout fails the command.
+Use `--list` to inspect discovery, `--filter sum` to match file paths, or
+`--timeout 30` to limit each file to 30 seconds.
+
+Use `hajimu fmt --check tests` and `hajimu lint tests` in CI. Neither runs
+your code. Preview one file with `hajimu fmt tests/test_sum.jp`; use
+`--write` to replace it after a successful parse and token comparison.
+
+For dependencies, run `hajimu pkg tree` locally, preview registry candidates
+with `hajimu pkg update --dry-run`, then run `hajimu audit` after updating.
+[Browse built-ins and package exports](docs/API_INDEX.md).
+
 ### VS Code
 
 The VS Code extension lives in a separate repository:
@@ -350,7 +374,6 @@ Release smoke tests usually include:
 
 ```bash
 for file in tests/*.jp; do
-  [ "$file" = "tests/webhook_test.jp" ] && continue
   ./nihongo "$file"
 done
 
@@ -361,7 +384,7 @@ done
 tests/english_error_and_bytecode.sh
 ```
 
-`tests/webhook_test.jp` starts a server and waits for an external/manual
+`tests/manual/webhook.jp` starts a server and waits for an external/manual
 request, so it is intentionally skipped in automated smoke tests.
 
 ## Documentation

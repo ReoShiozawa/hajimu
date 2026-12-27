@@ -66,7 +66,6 @@ For release-style local validation, use:
 
 ```bash
 for file in tests/*.jp; do
-  [ "$file" = "tests/webhook_test.jp" ] && continue
   ./nihongo "$file"
 done
 
@@ -77,7 +76,7 @@ done
 tests/english_error_and_bytecode.sh
 ```
 
-`tests/webhook_test.jp` starts a server and waits for an external/manual request,
+`tests/manual/webhook.jp` starts a server and waits for an external/manual request,
 so it is usually skipped in automated smoke tests.
 
 When working on async/concurrency behavior, also run a repetition test:

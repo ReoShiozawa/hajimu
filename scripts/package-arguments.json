@@ -3,601 +3,716 @@
     [
       "近傍分類",
       "knn",
-      4
+      4,
+      "rows, labels, sample, k"
     ],
     [
       "二乗平均平方根誤差",
       "rmse",
-      2
+      2,
+      "actual, predicted"
     ],
     [
       "単回帰",
       "linear_fit",
-      2
+      2,
+      "x, y"
     ],
     [
       "予測",
       "predict",
-      2
+      2,
+      "model, x"
     ],
     [
       "標準化学習",
       "scale_fit",
-      1
+      1,
+      "values"
     ],
     [
       "標準化",
       "transform",
-      2
+      2,
+      "values, model"
     ],
     [
       "標準化解除",
       "inverse_transform",
-      2
+      2,
+      "values, model"
     ],
     [
       "正解率",
       "accuracy",
-      2
+      2,
+      "actual, predicted"
     ],
     [
       "平均絶対誤差",
       "mae",
-      2
+      2,
+      "actual, predicted"
     ],
     [
       "決定係数",
       "r2",
-      2
+      2,
+      "actual, predicted"
     ]
   ],
   "hajimu_serial": [
     [
       "開く",
       "open",
-      2
+      2,
+      "path, baud"
     ],
     [
       "送信",
       "send",
-      2
+      2,
+      "port, text"
     ],
     [
       "受信",
       "receive",
-      2
+      2,
+      "port, timeoutMs"
     ],
     [
       "閉じる",
       "close",
-      1
+      1,
+      "port"
     ],
     [
       "バイト送信",
       "send_bytes",
-      2
+      2,
+      "port, bytes"
     ],
     [
       "バイト受信",
       "receive_bytes",
-      2
+      2,
+      "port, timeoutMs"
     ]
   ],
   "hajimu_pdf": [
     [
       "作成",
       "write",
-      2
+      2,
+      "path, lines"
     ],
     [
       "帳票",
       "report",
-      3
+      3,
+      "path, title, lines"
     ]
   ],
   "hajimu_browser": [
     [
       "クリック",
       "click",
-      2
+      2,
+      "session, css"
     ],
     [
       "入力",
       "type_text",
-      3
+      3,
+      "session, css, text"
     ],
     [
       "本文",
       "text",
-      2
+      2,
+      "session, css"
     ],
     [
       "開始",
       "start",
-      1
+      1,
+      "port"
     ],
     [
       "移動",
       "navigate",
-      2
+      2,
+      "session, url"
     ],
     [
       "題名",
       "title",
-      1
+      1,
+      "session"
     ],
     [
       "終了",
       "quit",
-      1
+      1,
+      "session"
     ],
     [
       "要素待機",
       "wait_for",
-      3
+      3,
+      "session, css, timeoutMs"
     ],
     [
       "クリア",
       "clear",
-      2
+      2,
+      "session, css"
     ],
     [
       "現在URL",
       "current_url",
-      1
+      1,
+      "session"
     ]
   ],
   "hajimu_camera": [
     [
       "撮影",
       "capture",
-      2
+      2,
+      "device, path"
     ],
     [
       "指定撮影",
       "capture_fit",
-      4
+      4,
+      "device, path, width, height"
     ]
   ],
   "hajimu_sqlite": [
     [
       "バックアップ",
       "backup",
-      2
+      2,
+      "db, path"
     ],
     [
       "開く",
       "open",
-      1
+      1,
+      "path"
     ],
     [
       "読取専用",
       "open_readonly",
-      1
+      1,
+      "path"
     ],
     [
       "最終ID",
       "last_id",
-      1
+      1,
+      "db"
     ],
     [
       "CSV出力",
       "export_csv",
-      4
+      4,
+      "db, sql, params, path"
     ],
     [
       "開始",
       "begin",
-      1
+      1,
+      "db"
     ],
     [
       "確定",
       "commit",
-      1
+      1,
+      "db"
     ],
     [
       "取消",
       "rollback",
-      1
+      1,
+      "db"
     ],
     [
       "ページ取得",
       "page",
-      5
+      5,
+      "db, sql, params, limit, offset"
     ],
     [
       "詳細ページ",
       "page_info",
-      5
+      5,
+      "db, sql, params, limit, offset"
     ],
     [
       "実行",
       "query",
-      3
+      3,
+      "db, sql, params"
     ],
     [
       "詳細実行",
       "query_info",
-      3
+      3,
+      "db, sql, params"
     ],
     [
       "一括実行",
       "execute_many",
-      3
+      3,
+      "db, sql, rows"
     ],
     [
       "待機時間",
       "timeout",
-      2
+      2,
+      "db, ms"
     ],
     [
       "閉じる",
       "close",
-      1
+      1,
+      "db"
     ]
   ],
   "hajimu_postgres": [
     [
       "接続",
       "connect",
-      1
+      1,
+      "conninfo"
     ],
     [
       "CSV出力",
       "export_csv",
-      4
+      4,
+      "db, sql, params, path"
     ],
     [
       "開始",
       "begin",
-      1
+      1,
+      "db"
     ],
     [
       "確定",
       "commit",
-      1
+      1,
+      "db"
     ],
     [
       "取消",
       "rollback",
-      1
+      1,
+      "db"
     ],
     [
       "ページ取得",
       "page",
-      5
+      5,
+      "db, sql, params, limit, offset"
     ],
     [
       "詳細ページ",
       "page_info",
-      5
+      5,
+      "db, sql, params, limit, offset"
     ],
     [
       "実行",
       "query",
-      3
+      3,
+      "db, sql, params"
     ],
     [
       "詳細実行",
       "query_info",
-      3
+      3,
+      "db, sql, params"
     ],
     [
       "一括実行",
       "execute_many",
-      3
+      3,
+      "db, sql, rows"
     ],
     [
       "待機時間",
       "timeout",
-      2
+      2,
+      "db, ms"
     ],
     [
       "閉じる",
       "close",
-      1
+      1,
+      "db"
     ]
   ],
   "hajimu_python": [
     [
       "呼出",
       "call",
-      3
+      3,
+      "module, function, args"
     ],
     [
       "名前付き呼出",
       "call_kw",
-      4
+      4,
+      "module, function, args, kwargs"
     ],
     [
       "版",
       "version",
-      0
+      0,
+      ""
     ]
   ],
   "hajimu_dataframe": [
     [
       "内部結合",
       "inner_join",
-      4
+      4,
+      "left, right, leftCol, rightCol"
     ],
     [
       "左結合",
       "left_join",
-      4
+      4,
+      "left, right, leftCol, rightCol"
     ],
     [
       "ピボット",
       "pivot_sum",
-      4
+      4,
+      "rows, rowCol, colCol, valueCol"
     ],
     [
       "欠損補完",
       "fill_missing",
-      3
+      3,
+      "rows, col, replacement"
     ],
     [
       "欠損除去",
       "drop_missing",
-      2
+      2,
+      "rows, col"
     ],
     [
       "列",
       "column",
-      2
+      2,
+      "rows, col"
     ],
     [
       "分類合計",
       "group_sum",
-      3
+      3,
+      "rows, keyCol, valueCol"
     ],
     [
       "列選択",
       "select",
-      2
+      2,
+      "rows, columns"
     ],
     [
       "抽出",
       "filter",
-      4
+      4,
+      "rows, col, op, value"
     ],
     [
       "並替",
       "sort",
-      3
+      3,
+      "rows, col, descending"
     ],
     [
       "数値化",
       "numeric",
-      2
+      2,
+      "rows, col"
     ],
     [
       "統計",
       "describe",
-      2
+      2,
+      "rows, col"
     ],
     [
       "CSV読込",
       "read_csv",
-      1
+      1,
+      "path"
     ],
     [
       "CSV保存",
       "write_csv",
-      2
+      2,
+      "rows, path"
     ]
   ],
   "hajimu_plot": [
     [
       "棒",
       "bar",
-      2
+      2,
+      "values, path"
     ],
     [
       "折れ線",
       "line",
-      2
+      2,
+      "values, path"
     ],
     [
       "散布図",
       "scatter",
-      3
+      3,
+      "x, y, path"
     ],
     [
       "度数分布",
       "histogram",
-      3
+      3,
+      "values, bins, path"
     ],
     [
       "軸付き散布図",
       "scatter_axes",
-      6
+      6,
+      "x, y, title, xlabel, ylabel, path"
     ],
     [
       "複数系列",
       "series",
-      3
+      3,
+      "series, title, path"
     ]
   ],
   "hajimu_image": [
     [
       "作成",
       "create",
-      3
+      3,
+      "width, height, color"
     ],
     [
       "読込",
       "load",
-      1
+      1,
+      "path"
     ],
     [
       "サイズ",
       "size",
-      1
+      1,
+      "image"
     ],
     [
       "拡縮",
       "resize",
-      3
+      3,
+      "image, width, height"
     ],
     [
       "保存",
       "save",
-      2
+      2,
+      "image, path"
     ],
     [
       "閉じる",
       "close",
-      1
+      1,
+      "image"
     ],
     [
       "品質保存",
       "save_quality",
-      3
+      3,
+      "image, path, quality"
     ],
     [
       "複製",
       "clone",
-      1
+      1,
+      "image"
     ],
     [
       "縮小",
       "fit",
-      3
+      3,
+      "image, maxWidth, maxHeight"
     ],
     [
       "切抜",
       "crop",
-      5
+      5,
+      "image, x, y, width, height"
     ],
     [
       "回転",
       "rotate",
-      2
+      2,
+      "image, degrees"
     ],
     [
       "合成",
       "composite",
-      4
+      4,
+      "image, overlay, x, y"
     ],
     [
       "左右反転",
       "flop",
-      1
+      1,
+      "image"
     ],
     [
       "上下反転",
       "flip",
-      1
+      1,
+      "image"
     ],
     [
       "向き補正",
       "auto_orient",
-      1
+      1,
+      "image"
     ],
     [
       "明度調整",
       "adjust",
-      3
+      3,
+      "image, brightness, contrast"
     ],
     [
       "付加情報削除",
       "strip",
-      1
+      1,
+      "image"
     ],
     [
       "グレー",
       "grayscale",
-      1
+      1,
+      "image"
     ],
     [
       "ぼかし",
       "blur",
-      2
+      2,
+      "image, sigma"
     ],
     [
       "画素",
       "pixel",
-      3
+      3,
+      "image, x, y"
     ],
     [
       "画素設定",
       "set_pixel",
-      4
+      4,
+      "image, x, y, color"
     ]
   ],
   "hajimu_zip": [
     [
       "作成",
       "write_text",
-      3
+      3,
+      "path, name, text"
     ],
     [
       "圧縮",
       "pack",
-      2
+      2,
+      "path, entries"
     ],
     [
       "一覧",
       "list",
-      1
+      1,
+      "path"
     ],
     [
       "読込",
       "read_text",
-      2
+      2,
+      "path, name"
     ],
     [
       "展開",
       "extract",
-      3
+      3,
+      "path, name, dest"
     ]
   ],
   "hajimu_test": [
     [
       "一致",
       "equal",
-      3
+      3,
+      "name, actual, expected"
     ],
     [
       "不一致",
       "not_equal",
-      3
+      3,
+      "name, actual, expected"
     ],
     [
       "近似",
       "near",
-      4
+      4,
+      "name, actual, expected, tolerance"
     ],
     [
       "真を確認",
       "is_true",
-      2
+      2,
+      "name, condition"
     ],
     [
       "偽を確認",
       "is_false",
-      2
+      2,
+      "name, condition"
     ],
     [
       "集計",
       "report",
-      0
+      0,
+      ""
     ],
     [
       "全合格",
       "passed",
-      0
+      0,
+      ""
     ],
     [
       "結果保存",
       "junit",
-      1
+      1,
+      "path"
     ],
     [
       "初期化",
       "reset",
-      0
+      0,
+      ""
     ]
   ]
 }

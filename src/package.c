@@ -2597,6 +2597,122 @@ int package_install_all(void) {
     return 0;
 }
 
+static bool installed_manifest(const PackageLockEntry *pin, PackageManifest *out) {
+    char path[PACKAGE_MAX_PATH + PACKAGE_MAX_NAME + 32];
+    snprintf(path,sizeof(path),"%s/%s/%s",PACKAGE_LOCAL_DIR,pin->name,PACKAGE_MANIFEST_FILE);
+    if (!package_read_manifest(path,out) || strcmp(out->name,pin->name) || strcmp(out->version,pin->version)) {
+        fprintf(stderr,"導入状態が不一致: %s@%s。hajimu pkg install と pkg audit で確認してください。\n",
+                pin->name,pin->version);
+        return false;
+    }
+    return true;
+}
+
+static bool compatible_edge(const char *parent, const PackageDep *dep, const char *version) {
+    if (semver_satisfies(version,dep->requirement)) return true;
+    fprintf(stderr,"依存競合: %s -> %s は %s を要求しますが、対象は %s です。%s の依存条件かバージョンを見直してください。\n",
+            parent,dep->name,dep->requirement,version,parent);
+    return false;
+}
+
+// マニフェストが大きいため再帰フレームに載せない。共有依存は最初の一度だけ展開する。
+static bool tree_edges(PackageLock *lock, const PackageManifest *parent, int depth, unsigned char *state) {
+    bool ok = true;
+    for (int i=0; i<parent->dep_count; i++) {
+        const PackageDep *dep = &parent->deps[i];
+        PackageLockEntry *pin = lock_find(lock,dep->name);
+        printf("%*s+- %s@%s [%s]",depth*2,"",dep->name,pin ? pin->version : "-",dep->requirement);
+        if (!pin) { puts(" 未固定: hajimu pkg install"); ok=false; continue; }
+        if (!compatible_edge(parent->name,dep,pin->version)) ok=false;
+        size_t index = (size_t)(pin-lock->entries);
+        if (state[index]) {
+            puts(state[index]==1 ? " 循環" : " 展開済み");
+            if (state[index]==1) ok=false;
+            continue;
+        }
+        puts("");
+        state[index]=1;
+        PackageManifest *child = malloc(sizeof(*child));
+        if (!child || !installed_manifest(pin,child) || !tree_edges(lock,child,depth+1,state)) ok=false;
+        free(child);
+        state[index]=2;
+    }
+    return ok;
+}
+
+int package_tree(void) {
+    PackageLock lock;
+    PackageManifest project;
+    unsigned char state[PACKAGE_MAX_DEPS]={0};
+    if (!package_read_manifest(PACKAGE_MANIFEST_FILE,&project) ||
+        validate_manifest_data(&project,PACKAGE_MANIFEST_FILE) || !lock_read(&lock)) {
+        fprintf(stderr,"hajimu.json と hajimu.lock を確認してください。\n");
+        return 1;
+    }
+    printf("%s@%s\n",project.name,project.version);
+    bool ok = tree_edges(&lock,&project,0,state);
+    for (int i=0;i<lock.count;i++)
+        if (!state[i]) printf("参照なし: %s@%s\n",lock.entries[i].name,lock.entries[i].version);
+    return !ok;
+}
+
+// 直接依存を更新しても、導入済みの他のパッケージが要求する版を外れてはいけない。
+static bool check_incoming(const PackageLock *lock, const char *name, const char *version) {
+    PackageManifest parent;
+    bool ok = true;
+    for (int i=0; i<lock->count; i++) {
+        const PackageLockEntry *pin=&lock->entries[i];
+        if (!strcmp(pin->name,name)) continue;
+        if (!installed_manifest(pin,&parent)) return false;
+        for (int j=0; j<parent.dep_count; j++) {
+            const PackageDep *dep=&parent.deps[j];
+            if (!strcmp(dep->name,name) && !compatible_edge(parent.name,dep,version)) ok=false;
+        }
+    }
+    return ok;
+}
+
+int package_preview_update(const char *name) {
+    PackageManifest project;
+    PackageLock lock;
+    if (!package_read_manifest(PACKAGE_MANIFEST_FILE,&project) ||
+        validate_manifest_data(&project,PACKAGE_MANIFEST_FILE) || !lock_read(&lock)) {
+        fprintf(stderr,"hajimu.json と hajimu.lock を確認してください。\n");
+        return 1;
+    }
+    PackageRegistry *registry = NULL;
+    bool matched=false, ok=true;
+    puts("更新前確認（変更なし）: 現在の依存条件を検査します。新しい依存は導入時に検査します。");
+    for (int i=0; i<project.dep_count; i++) {
+        const PackageDep *dep=&project.deps[i];
+        if (name && strcmp(name,dep->name)) continue;
+        matched=true;
+        const PackageLockEntry *pin=lock_find(&lock,dep->name);
+        if (dep->source[0]) {
+            printf("%s: %s -> 取得元を直接指定（候補版は取得時に確認） [%s]\n",
+                   dep->name,pin ? pin->version : "-",dep->requirement);
+            continue;
+        }
+        if (!registry) {
+            registry=malloc(sizeof(*registry));
+            if (!registry || !registry_load(registry)) {
+                fprintf(stderr,"レジストリを確認できません。\n");
+                free(registry);
+                return 1;
+            }
+        }
+        const PackageRegistryEntry *candidate=registry_find(registry,dep->name);
+        if (!candidate) { fprintf(stderr,"未登録: %s\n",dep->name); ok=false; continue; }
+        printf("%s: %s -> %s [%s] %s\n",dep->name,pin ? pin->version : "-",candidate->version,
+               dep->requirement,candidate->commit);
+        if (!compatible_edge(project.name,dep,candidate->version) ||
+            !check_incoming(&lock,dep->name,candidate->version)) ok=false;
+    }
+    free(registry);
+    if (!matched) fprintf(stderr,"更新対象の依存パッケージがありません。\n");
+    return !matched || !ok;
+}
+
 static int package_update_one(const PackageDep *dep) {
     if (!package_name_is_valid(dep->name)) {
         fprintf(stderr, "エラー: 不正なパッケージ名です: %s\n", dep->name);
@@ -2607,7 +2723,10 @@ static int package_update_one(const PackageDep *dep) {
     char backup_dir[PACKAGE_MAX_PATH];
     get_package_path(dep->name, true, package_dir, sizeof(package_dir));
     snprintf(backup_dir, sizeof(backup_dir), "%s/.update-backup-%s", PACKAGE_LOCAL_DIR, dep->name);
-    if (dir_exists(backup_dir)) remove_directory(backup_dir);
+    if (dir_exists(backup_dir)) {
+        fprintf(stderr,"更新を中止: 前回の退避先 %s を先に確認してください。\n",backup_dir);
+        return 1;
+    }
 
     PackageLock original_lock;
     if (!lock_read(&original_lock)) {
@@ -2640,14 +2759,21 @@ static int package_update_one(const PackageDep *dep) {
                                       dep->checksum,
                                       false);
     if (result == 0) {
+        PackageLockEntry *candidate = lock_read(&unlocked) ? lock_find(&unlocked,dep->name) : NULL;
+        if (!candidate || !check_incoming(&original_lock,dep->name,candidate->version)) result=1;
+    }
+    if (result == 0) {
         if (had_installed) remove_directory(backup_dir);
         printf("更新完了: %s\n", dep->name);
         return 0;
     }
 
     if (dir_exists(package_dir)) remove_directory(package_dir);
-    if (had_installed) rename(backup_dir, package_dir);
-    lock_write(&original_lock);
+    bool restored = !had_installed || rename(backup_dir, package_dir)==0;
+    if (!lock_write(&original_lock) || !restored) {
+        fprintf(stderr,"復旧が未完了です。%s と %s を確認してください。\n",backup_dir,PACKAGE_LOCK_FILE);
+        return 1;
+    }
     fprintf(stderr, "更新に失敗したため%sを元の状態へ戻しました\n", dep->name);
     return 1;
 }

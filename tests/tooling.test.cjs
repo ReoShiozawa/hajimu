@@ -44,6 +44,27 @@ function client(script, dap=false) {
     assert.equal(references.result.length,2);
     const rename=await lsp.request(4,'textDocument/rename',{textDocument:{uri},position:{line:1,character:6},newName:'合計'});
     assert.equal(rename.result.documentChanges[0].edits.length,2);
+    lsp.send({jsonrpc:'2.0',method:'textDocument/didChange',params:{textDocument:{uri,version:2},contentChanges:[{text:'fn f():\n    return 1+2\n    print(2)\nend\n'}]}});
+    const warnings=(await lsp.wait(m=>m.method==='textDocument/publishDiagnostics')).params.diagnostics;
+    assert.equal(warnings[0].code,'HJ101');
+    assert.equal(warnings[0].severity,2);
+    const edited=await lsp.request(6,'textDocument/formatting',{textDocument:{uri},options:{tabSize:2}});
+    assert.equal(edited.result[0].newText,'fn f():\n  return 1 + 2\n  print(2)\nend\n');
+    const update=async (version,text)=>{
+      lsp.send({jsonrpc:'2.0',method:'textDocument/didChange',params:{textDocument:{uri,version},contentChanges:[{text}]}});
+      return (await lsp.wait(m=>m.method==='textDocument/publishDiagnostics' && m.params.version===version)).params.diagnostics;
+    };
+    const get=async (id,method,line,character)=>(await lsp.request(id,'textDocument/'+method,{textDocument:{uri},position:{line,character}})).result;
+    const imports='import "hajimu_sqlite" as DB\n';
+    const diagnostics=await update(3,imports+'DB.open()\nDB["実行"](null,"select 1",[])\nlet 名前="abc"\n');
+    assert.deepEqual(diagnostics.map(d=>d.code),['HJ104']);
+    assert.match(diagnostics[0].message,/open\(path\)/);
+    assert.equal((await get(7,'completion',1,3)).length,32);
+    assert.match((await get(8,'hover',2,5)).contents.value,/実行\(db, sql, params\)/);
+    assert.match((await get(9,'hover',3,5)).contents.value,/string/);
+    assert.deepEqual(await update(4,imports+'fn local(DB):\n  DB.open()\nend\nDB.open(...args)\n'),[]);
+    await update(5,imports+'DB.');
+    assert.ok((await get(10,'completion',1,3)).some(x=>x.detail==='open(path)'));
     await lsp.request(5,'shutdown');
   } finally { lsp.child.kill(); }
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-dap-'));

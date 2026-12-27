@@ -118,6 +118,8 @@ int package_list(void);
 
 /** lockfileの固定を更新し、依存を安全に入れ替える。nameがNULLなら全依存を更新する。 */
 int package_update(const char *name);
+int package_preview_update(const char *name);
+int package_tree(void);
 
 /** マニフェストを検証し、問題があれば診断を表示する。 */
 int package_validate(const char *path);

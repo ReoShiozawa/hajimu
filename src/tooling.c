@@ -47,6 +47,20 @@ static int last_line(ASTNode *n) {
 #undef MAX_NODE
     return last;
 }
+static const char *literal_type(const ASTNode *n) {
+    if (!n) return NULL;
+    switch (n->type) {
+        case NODE_NUMBER: return "number";
+        case NODE_STRING: return "string";
+        case NODE_BOOL: return "bool";
+        case NODE_ARRAY: return "array";
+        case NODE_DICT: return "dict";
+        case NODE_NULL: return "null";
+        case NODE_LAMBDA: return "function";
+        default: return NULL;
+    }
+}
+
 static void symbol(Value *symbols, const char *name, const char *kind, ASTNode *node, int scope) {
     if (!name || !node) return;
     Value item = value_dict();
@@ -56,18 +70,86 @@ static void symbol(Value *symbols, const char *name, const char *kind, ASTNode *
     put(&item, "column", value_number(node->location.column));
     put(&item, "scope", value_number(scope));
     put(&item, "scopeEnd", value_number(scope_end));
+    if (node->type==NODE_IMPORT && node->import_stmt.module_path)
+        put(&item,"module",value_string(node->import_stmt.module_path));
+    if (node->type==NODE_VAR_DECL) {
+        const char *initial=literal_type(node->var_decl.initializer);
+        if (initial) put(&item,"initialType",value_string(initial));
+    }
     push(symbols, item);
 }
 
-static void walk(ASTNode *n, Value *symbols, int scope) {
+static void warning(Value *warnings, ASTNode *node, const char *code, const char *message) {
+    Value item = value_dict();
+    put(&item, "code", value_string(code));
+    put(&item, "message", value_string(message));
+    put(&item, "line", value_number(node->location.line));
+    put(&item, "column", value_number(node->location.column));
+    put(&item, "endColumn", value_number(node->location.column + 1));
+    push(warnings, item);
+}
+
+static void check_parameters(ASTNode *node, Parameter *params, int count, Value *warnings) {
+    for (int i = 1; i < count; i++) {
+        for (int j = 0; j < i; j++) {
+            if (params[i].name && params[j].name && !strcmp(params[i].name, params[j].name)) {
+                warning(warnings, node, "HJ102", "同じ名前の引数が複数あります。別の名前を付けてください。");
+                break;
+            }
+        }
+    }
+}
+
+// 解析だけで確定できる呼び出しだけを公開し、プラグインをロードしない。
+static void record_call(ASTNode *call, Value *calls) {
+    ASTNode *fn = call->call.callee;
+    if (!fn) return;
+    for (int i=0; i<call->call.arg_count; i++) {
+        ASTNode *arg=call->call.arguments[i];
+        if (!arg || (arg->type==NODE_UNARY && arg->unary.operator==TOKEN_SPREAD)) return;
+    }
+    ASTNode *receiver=NULL;
+    const char *name=NULL;
+    if (fn->type==NODE_IDENTIFIER) name=fn->string_value;
+    else if (fn->type==NODE_MEMBER) {
+        receiver=fn->member.object;
+        name=fn->member.member_name;
+    } else if (fn->type==NODE_INDEX && fn->index.index && fn->index.index->type==NODE_STRING) {
+        receiver=fn->index.array;
+        name=fn->index.index->string_value;
+    }
+    if (!name || (receiver && receiver->type!=NODE_IDENTIFIER)) return;
+    Value item=value_dict();
+    put(&item,"name",value_string(name));
+    if (receiver) put(&item,"receiver",value_string(receiver->string_value));
+    put(&item,"line",value_number(call->location.line));
+    put(&item,"column",value_number(call->location.column));
+    put(&item,"count",value_number(call->call.arg_count));
+    push(calls,item);
+}
+
+static void walk(ASTNode *n, Value *symbols, int scope, Value *warnings, Value *calls) {
     if (!n) return;
     int previous_end=scope_end;
-#define W(child) walk((child), symbols, scope)
+#define W(child) walk((child), symbols, scope, warnings, calls)
     switch (n->type) {
-        case NODE_PROGRAM: case NODE_BLOCK: case NODE_ARRAY:
-            for (int i = 0; i < n->block.count; i++) W(n->block.statements[i]);
+        case NODE_PROGRAM: case NODE_BLOCK: case NODE_ARRAY: {
+            bool stopped = false, reported = false;
+            for (int i = 0; i < n->block.count; i++) {
+                ASTNode *child = n->block.statements[i];
+                if (!child) continue;
+                if (stopped && !reported) {
+                    warning(warnings, child, "HJ101", "直前の文で処理が終了するため、この文は実行されません。");
+                    reported = true;
+                }
+                W(child);
+                if (n->type == NODE_BLOCK && (child->type == NODE_RETURN || child->type == NODE_THROW ||
+                    child->type == NODE_BREAK || child->type == NODE_CONTINUE)) stopped = true;
+            }
             break;
+        }
         case NODE_FUNCTION_DEF:
+            check_parameters(n, n->function.params, n->function.param_count, warnings);
             symbol(symbols, n->function.name, "function", n, scope);
             scope = n->location.line;
             scope_end=last_line(n->function.body);
@@ -77,6 +159,7 @@ static void walk(ASTNode *n, Value *symbols, int scope) {
             }
             W(n->function.body); break;
         case NODE_METHOD_DEF:
+            check_parameters(n, n->method.params, n->method.param_count, warnings);
             symbol(symbols, n->method.name, "method", n, scope);
             scope = n->location.line;
             scope_end=last_line(n->method.body);
@@ -88,6 +171,36 @@ static void walk(ASTNode *n, Value *symbols, int scope) {
             for (int i = 0; i < n->class_def.method_count; i++) W(n->class_def.methods[i]);
             for (int i = 0; i < n->class_def.static_method_count; i++) W(n->class_def.static_methods[i]);
             break;
+        case NODE_LAMBDA:
+            check_parameters(n, n->lambda.params, n->lambda.param_count, warnings);
+            scope = n->location.line;
+            scope_end = last_line(n->lambda.body);
+            for (int i=0; i<n->lambda.param_count; i++)
+                symbol(symbols, n->lambda.params[i].name, "parameter", n, scope);
+            W(n->lambda.body);
+            break;
+        case NODE_DICT:
+            for (int i=0; i<n->dict.count; i++) {
+                for (int j=0; j<i; j++) {
+                    if (n->dict.keys[i] && n->dict.keys[j] && !strcmp(n->dict.keys[i], n->dict.keys[j])) {
+                        warning(warnings, n, "HJ103", "辞書のキーが重複しています。後の値で上書きされます。");
+                        break;
+                    }
+                }
+                W(n->dict.values[i]);
+            }
+            break;
+        case NODE_CALL:
+            record_call(n,calls);
+            W(n->call.callee);
+            for (int i=0; i<n->call.arg_count; i++) W(n->call.arguments[i]);
+            break;
+        case NODE_EXPR_STMT: W(n->expr_stmt.expression); break;
+        case NODE_ASSIGN: W(n->assign.target); W(n->assign.value); break;
+        case NODE_BINARY: W(n->binary.left); W(n->binary.right); break;
+        case NODE_UNARY: W(n->unary.operand); break;
+        case NODE_INDEX: W(n->index.array); W(n->index.index); break;
+        case NODE_RETURN: W(n->return_stmt.value); break;
         case NODE_VAR_DECL: symbol(symbols, n->var_decl.name, "variable", n, scope); W(n->var_decl.initializer); break;
         case NODE_FOR: symbol(symbols, n->for_stmt.var_name, "variable", n, scope); W(n->for_stmt.start); W(n->for_stmt.end); W(n->for_stmt.body); break;
         case NODE_FOREACH: symbol(symbols, n->foreach_stmt.var_name, "variable", n, scope); symbol(symbols, n->foreach_stmt.value_name, "variable", n, scope); W(n->foreach_stmt.iterable); W(n->foreach_stmt.body); break;
@@ -109,8 +222,9 @@ Value hajimu_analyze_source(const char *source, const char *filename) {
     parser_init(&parser, source, filename);
     ASTNode *program = parse_program(&parser);
     scope_end=last_line(program);
-    walk(program, &symbols, 0);
     bool valid = !parser_had_error(&parser);
+    Value warnings = value_array(), calls=value_array();
+    walk(program, &symbols, 0, &warnings, &calls);
     node_free(program);
     parser_free(&parser);
     diag_set_sink(NULL, NULL);
@@ -137,6 +251,8 @@ Value hajimu_analyze_source(const char *source, const char *filename) {
     } while (token.type != TOKEN_EOF);
     put(&result, "valid", value_bool(valid));
     put(&result, "diagnostics", diagnostics);
+    put(&result, "warnings", warnings);
+    put(&result, "calls", calls);
     put(&result, "symbols", symbols);
     put(&result, "identifiers", tokens);
     put(&result, "lexemes", lexemes);

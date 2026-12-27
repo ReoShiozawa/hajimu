@@ -1,4 +1,4 @@
-// Webhook受信テスト
+// 手動実行: hajimu tests/manual/webhook.jp
 表示("=== Webhook サーバーテスト ===")
 表示("ポート8080でWebhook待機中...")
 表示("別ターミナルから以下を実行:")

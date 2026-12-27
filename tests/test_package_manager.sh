@@ -162,8 +162,18 @@ git -C "$WORK/sample_parent" add .
 git -C "$WORK/sample_parent" commit -q -m initial
 "$HAJIMU_BIN" pkg add "$WORK/sample_parent"
 "$HAJIMU_BIN" pkg audit
+"$HAJIMU_BIN" pkg tree | grep -q '展開済み'
+mkdir hajimu_packages/.update-backup-sample_pkg
+if "$HAJIMU_BIN" pkg update sample_pkg; then exit 1; fi
+rmdir hajimu_packages/.update-backup-sample_pkg
 cp hajimu_packages/sample_parent/hajimu.json "$WORK/parent.safe"
 jq '.dependencies.sample_pkg.version = "^9.0.0"' "$WORK/parent.safe" > hajimu_packages/sample_parent/hajimu.json
+if "$HAJIMU_BIN" パッケージ 依存関係 2>"$WORK/conflict"; then exit 1; fi
+grep -q 'sample_parent -> sample_pkg' "$WORK/conflict"
+cp hajimu.lock "$WORK/locked"
+if "$HAJIMU_BIN" pkg update sample_pkg; then exit 1; fi
+cmp "$WORK/locked" hajimu.lock
+test -f hajimu_packages/sample_pkg/main.jp
 if "$HAJIMU_BIN" pkg audit; then
   echo "推移依存の競合が検出されませんでした" >&2
   exit 1
@@ -193,6 +203,10 @@ new_commit=$(git -C "$WORK/source" rev-parse HEAD)
 jq --arg commit "$new_commit" '.packages.sample_pkg |= (.version="1.3.0" | .commit=$commit)' \
   "$WORK/old.json" > "$HAJIMU_REGISTRY"
 "$HAJIMU_BIN" pkg outdated | grep -q '更新可'
+cp hajimu.lock "$WORK/locked"
+"$HAJIMU_BIN" pkg update --dry-run sample_pkg | grep -q '1.2.3 -> 1.3.0'
+cmp "$WORK/locked" hajimu.lock
+"$HAJIMU_BIN" pkg tree | grep -q 'sample_pkg@1.2.3'
 jq '.packages.sample_pkg.security_minimum="1.3.0"' "$HAJIMU_REGISTRY" > "$WORK/minimum.json"
 mv "$WORK/minimum.json" "$HAJIMU_REGISTRY"
 "$HAJIMU_BIN" pkg info sample_pkg | grep -q 'セキュリティ最低版: 1.3.0'

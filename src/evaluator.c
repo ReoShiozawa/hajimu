@@ -448,6 +448,8 @@ typedef struct {
 #define MAX_TESTS 256
 static TestCase g_tests[MAX_TESTS];
 static int g_test_count = 0;
+static bool running_tests;
+static int failed_suites;
 static int g_expect_failures = 0;
 static char g_expect_messages[4096];
 static int g_expect_msg_len = 0;
@@ -534,6 +536,13 @@ void evaluator_free(Evaluator *eval) {
     
     if (eval->owns_runtime_context && eval == g_eval) {
         async_runtime_cleanup();
+        for (int i=0; i<g_test_count; i++) {
+            free(g_tests[i].name);
+            value_free(&g_tests[i].func);
+        }
+        g_test_count = g_expect_failures = g_expect_msg_len = failed_suites = 0;
+        g_expect_messages[0] = 0;
+        running_tests = false;
         g_eval = NULL;
     }
     if (eval == g_thread_eval) {
@@ -1326,6 +1335,28 @@ void register_builtins(Evaluator *eval) {
 #ifndef HAJIMU_WASM
     async_runtime_init();
 #endif
+}
+
+// 実行時の登録表から生成する。同じ実装でも引数条件が違うものは別グループとする。
+Value evaluator_builtin_api(void) {
+    Value rows=value_array();
+    for (size_t i=0;i<sizeof(builtin_entries)/sizeof(builtin_entries[0]);i++) {
+        const BuiltinEntry *entry=&builtin_entries[i];
+        size_t first=0;
+        while (first<i && (builtin_entries[first].fn!=entry->fn ||
+               builtin_entries[first].min_args!=entry->min_args ||
+               builtin_entries[first].max_args!=entry->max_args)) first++;
+        Value row=value_array(), name=value_string(entry->name), alias=value_string(builtin_entries[first].name);
+        array_push(&row,name);
+        array_push(&row,alias);
+        array_push(&row,value_number(entry->min_args));
+        array_push(&row,value_number(entry->max_args));
+        array_push(&rows,row);
+        value_free(&alias);
+        value_free(&name);
+        value_free(&row);
+    }
+    return rows;
 }
 
 Value evaluator_builtin_names(void) {
@@ -9127,15 +9158,26 @@ static Value builtin_set_difference(int argc, Value *argv) {
 // テストフレームワーク
 // =============================================================================
 
+static bool test_callable(Value fn) {
+    if (fn.type == VALUE_BUILTIN) return fn.builtin.min_args == 0;
+    if (fn.type != VALUE_FUNCTION) return false;
+    ASTNode *def = fn.function.definition;
+    return def && (def->type == NODE_LAMBDA ? def->lambda.param_count == 0 :
+                   def->type == NODE_FUNCTION_DEF && def->function.param_count == 0);
+}
+
 // テスト(名前, 関数) - テストケースを登録
 static Value builtin_test_register(int argc, Value *argv) {
     (void)argc;
-    if (argv[0].type != VALUE_STRING) return value_null();
-    if (argv[1].type != VALUE_FUNCTION && argv[1].type != VALUE_BUILTIN) return value_null();
-    
-    if (g_test_count >= MAX_TESTS) return value_null();
-    
+    if (running_tests || g_test_count >= MAX_TESTS || !test_callable(argv[1]) || argv[0].type != VALUE_STRING) {
+        runtime_error(g_eval, 0, 0, "テストの登録には名前と引数なしの関数が必要です（実行前に最大256件）");
+        return value_null();
+    }
     g_tests[g_test_count].name = strdup(argv[0].string.data);
+    if (!g_tests[g_test_count].name) {
+        runtime_error(g_eval, 0, 0, "テスト名を保存できませんでした");
+        return value_null();
+    }
     g_tests[g_test_count].func = value_copy(argv[1]);
     g_test_count++;
     
@@ -9168,7 +9210,10 @@ static Value builtin_expect(int argc, Value *argv) {
                           "    ✗ 期待=%s, 実際=%s\n",
                           expected_str, actual_str);
     }
-    if (written > 0) g_expect_msg_len += written;
+    if (written > 0) {
+        size_t remaining = sizeof(g_expect_messages) - g_expect_msg_len;
+        g_expect_msg_len += (size_t)written < remaining ? (size_t)written : remaining - 1;
+    }
     
     free(actual_str);
     free(expected_str);
@@ -9180,19 +9225,15 @@ static Value builtin_expect_error(int argc, Value *argv) {
     (void)argc;
     if (g_eval == NULL) return value_bool(false);
     
-    if (argv[0].type == VALUE_FUNCTION) {
-        // 関数を呼び出して例外を期待
-        Environment *call_env = env_new(g_eval->current);
-        Environment *saved = g_eval->current;
-        g_eval->current = call_env;
-        
-        evaluate(g_eval, argv[0].function.definition->function.body);
-        
-        g_eval->current = saved;
-        env_release(call_env);
+    if (test_callable(argv[0])) {
+        Value result = argv[0].type == VALUE_BUILTIN ? argv[0].builtin.fn(0, NULL) :
+                       call_function_value(&argv[0], NULL, 0);
+        value_free(&result);
         
         if (g_eval->throwing) {
             // 例外が発生した = 期待通り
+            value_free(&g_eval->exception_value);
+            g_eval->exception_value = value_null();
             g_eval->throwing = false;
             return value_bool(true);
         }
@@ -9202,11 +9243,34 @@ static Value builtin_expect_error(int argc, Value *argv) {
         int written = snprintf(g_expect_messages + g_expect_msg_len,
                               sizeof(g_expect_messages) - g_expect_msg_len,
                               "    ✗ 例外が発生しませんでした\n");
-        if (written > 0) g_expect_msg_len += written;
+        if (written > 0) {
+            size_t remaining = sizeof(g_expect_messages) - g_expect_msg_len;
+            g_expect_msg_len += (size_t)written < remaining ? (size_t)written : remaining - 1;
+        }
         return value_bool(false);
     }
     
+    runtime_error(g_eval, 0, 0, "期待エラーには引数なしの関数を渡してください");
     return value_bool(false);
+}
+
+// 明示的な実行とCLIによる自動実行で、先行する失敗を消さない。
+static void finish_expectations(void) {
+    if (g_expect_failures) {
+        if (g_expect_msg_len) fputs(g_expect_messages, stderr);
+        failed_suites++;
+    }
+    g_expect_failures = g_expect_msg_len = 0;
+    g_expect_messages[0] = 0;
+}
+
+int evaluator_finish_tests(void) {
+    if (g_test_count) {
+        Value summary = builtin_test_run(0, NULL);
+        value_free(&summary);
+    }
+    finish_expectations();
+    return failed_suites != 0;
 }
 
 // テスト実行() - 登録済みテストを全実行
@@ -9218,6 +9282,12 @@ static Value builtin_test_run(int argc, Value *argv) {
     int failed = 0;
     
     printf("\n=== テスト実行 ===\n");
+    if (running_tests) {
+        runtime_error(g_eval, 0, 0, "テスト実行中に再実行はできません");
+        return value_null();
+    }
+    finish_expectations();
+    running_tests = true;
     
     for (int i = 0; i < g_test_count; i++) {
         // テスト前にリセット
@@ -9227,28 +9297,17 @@ static Value builtin_test_run(int argc, Value *argv) {
         
         bool test_error = false;
         
-        if (g_tests[i].func.type == VALUE_FUNCTION) {
-            Environment *test_env = env_new(g_eval->current);
-            Environment *saved = g_eval->current;
-            g_eval->current = test_env;
-            
-            evaluate(g_eval, g_tests[i].func.function.definition->function.body);
-            
-            if (g_eval->returning) {
-                g_eval->returning = false;
-            }
-            if (g_eval->throwing) {
-                g_eval->throwing = false;
-                test_error = true;
-            }
-            if (g_eval->had_error) {
-                g_eval->had_error = false;
-                test_error = true;
-            }
-            
-            g_eval->current = saved;
-            env_release(test_env);
+        Value *fn = &g_tests[i].func;
+        Value returned = fn->type == VALUE_BUILTIN ? fn->builtin.fn(0, NULL) :
+                         call_function_value(fn, NULL, 0);
+        value_free(&returned);
+        test_error = g_eval->throwing || g_eval->had_error;
+        if (g_eval->throwing) {
+            value_free(&g_eval->exception_value);
+            g_eval->exception_value = value_null();
+            g_eval->throwing = false;
         }
+        g_eval->had_error = false;
         
         if (g_expect_failures == 0 && !test_error) {
             printf("  ✓ %s\n", g_tests[i].name);
@@ -9273,6 +9332,10 @@ static Value builtin_test_run(int argc, Value *argv) {
     printf("\n");
     
     g_test_count = 0;
+    running_tests = false;
+    failed_suites += failed;
+    g_expect_failures = g_expect_msg_len = 0;
+    g_expect_messages[0] = 0;
     
     // 結果辞書を返す
     Value result = value_dict();

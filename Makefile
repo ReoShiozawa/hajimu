@@ -25,6 +25,8 @@ EXAMPLES_DIR = examples
 
 # ソースファイル
 SOURCES = $(SRC_DIR)/main.c \
+          $(SRC_DIR)/format.c \
+          $(SRC_DIR)/dev_cli.c \
           $(SRC_DIR)/lexer.c \
           $(SRC_DIR)/ast.c \
           $(SRC_DIR)/parser.c \
@@ -102,6 +104,8 @@ $(BUILD_DIR)/package.o: $(SRC_DIR)/package.c $(SRC_DIR)/package.h $(SRC_DIR)/pac
 $(BUILD_DIR)/plugin.o: $(SRC_DIR)/plugin.c $(SRC_DIR)/plugin.h $(SRC_DIR)/value.h
 $(BUILD_DIR)/bytecode.o: $(SRC_DIR)/bytecode.c $(SRC_DIR)/bytecode.h
 $(BUILD_DIR)/main.o: $(SRC_DIR)/package.h
+$(BUILD_DIR)/main.o $(BUILD_DIR)/dev_cli.o: $(SRC_DIR)/dev_cli.h
+$(BUILD_DIR)/dev_cli.o $(BUILD_DIR)/format.o: $(SRC_DIR)/tooling.h $(SRC_DIR)/lexer.h
 $(BUILD_DIR)/tooling.o: $(SRC_DIR)/tooling.h $(SRC_DIR)/diag.h $(SRC_DIR)/ast.h $(SRC_DIR)/evaluator.h
 $(BUILD_DIR)/debug_protocol.o: $(SRC_DIR)/debug_protocol.h $(SRC_DIR)/evaluator.h $(SRC_DIR)/environment.h
 $(BUILD_DIR)/package.o: $(SRC_DIR)/registry_key.h
@@ -136,10 +140,6 @@ test: $(TARGET) tests/lib_math.hjp test-gc-sweep test-ast-memory test-runtime
 	@echo "テスト実行中..."
 	@status=0; \
 	for file in tests/*.jp; do \
-		if [ "$$file" = "tests/webhook_test.jp" ]; then \
-			echo "スキップ: $$file (手動HTTPサーバーテスト)"; \
-			continue; \
-		fi; \
 		echo "テスト: $$file"; \
 		./$(TARGET) $$file || status=$$?; \
 	done; \
@@ -179,8 +179,14 @@ test-sha256: $(BUILD_DIR)
 test-package: $(TARGET) test-sha256
 	HAJIMU_BIN="$(CURDIR)/$(TARGET)" sh tests/test_package_manager.sh
 
+.PHONY: generate-api
+generate-api: $(TARGET)
+	node scripts/generate-api.cjs
+
 test-tooling: $(TARGET)
+	node scripts/generate-api.cjs --check
 	node tests/tooling.test.cjs
+	node tests/developer_cli.test.cjs
 
 test-conformance: $(TARGET) test-json
 	node tests/conformance/equivalence.test.cjs
@@ -377,7 +383,7 @@ install: $(TARGET)
 	cp registry/licenses/*.txt $(SHARE_DIR)/registry/licenses/
 	cp schemas/*.json $(SHARE_DIR)/schemas/
 	@mkdir -p $(SHARE_DIR)/tools
-	cp tools/*.cjs $(SHARE_DIR)/tools/
+	cp tools/*.cjs tools/api.json $(SHARE_DIR)/tools/
 	@echo "インストール完了"
 
 # アンインストール (sudo make uninstall)

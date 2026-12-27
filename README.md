@@ -126,6 +126,21 @@ greet("Hajimu")
 hajimu hello.haj
 ```
 
+## 開発中の確認
+
+新しいプロジェクトでは、まず `main.jp` と `tests/test_main.jp` を用意します。
+
+```sh
+hajimu fmt main.jp
+hajimu fmt --check main.jp tests
+hajimu lint main.jp tests
+hajimu test --list
+hajimu test --timeout 30
+```
+
+整形結果は既定で標準出力に出ます。保存する場合だけ `--write` を付けてください。
+[テストと診断の使い方](docs/DEVELOPMENT_FOUNDATION.md) / [組み込み・パッケージAPI一覧](docs/API_INDEX.md)
+
 ## コード例
 
 ### クラス
@@ -247,7 +262,6 @@ make wasm               # jp-edu 連携用 WebAssembly を生成
 
 ```bash
 for file in tests/*.jp; do
-  [ "$file" = "tests/webhook_test.jp" ] && continue
   ./nihongo "$file"
 done
 
@@ -258,7 +272,7 @@ done
 tests/english_error_and_bytecode.sh
 ```
 
-`tests/webhook_test.jp` はサーバーを起動して外部/手動リクエストを待つため、自動 smoke test では除外します。
+`tests/manual/webhook.jp` はサーバーを起動して外部/手動リクエストを待つため、自動 smoke test では除外します。
 
 ## プロジェクト構成
 

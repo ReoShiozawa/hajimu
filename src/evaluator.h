@@ -173,6 +173,7 @@ Evaluator *evaluator_current(void);
  * @return 最後の評価結果
  */
 Value evaluator_run(Evaluator *eval, ASTNode *program);
+int evaluator_finish_tests(void);
 
 /**
  * 単一のノードを評価
@@ -192,6 +193,7 @@ Value evaluate(Evaluator *eval, ASTNode *node);
  */
 void register_builtins(Evaluator *eval);
 Value evaluator_builtin_names(void);
+Value evaluator_builtin_api(void);
 
 // =============================================================================
 // エラー処理

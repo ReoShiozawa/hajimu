@@ -61,6 +61,8 @@ LDFLAGS="-L${CURL_DIR}/lib -lcurl -lws2_32 -lwsock32 -lpthread -lshell32 -lm -st
 
 SOURCES=(
     src/main.c
+    src/format.c
+    src/dev_cli.c
     src/lexer.c
     src/ast.c
     src/parser.c
