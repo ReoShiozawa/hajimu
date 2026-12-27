@@ -373,7 +373,7 @@ SDL2とOpenGLによる2D描画エンジン (61)
 - `UIホバー`, `UIボタン`, `UIボタン色`, `UIラジオ`, `UIレイアウト開始`, `UI初期化`, `UI押下中`, `UI更新`
 - `UI次行`, `UI離した`
 
-### [hajimu_gui v14.51.0](https://github.com/ReoShiozawa/hajimu_gui/tree/e3df65ee92c62cf928d09babc78f2df2426998a6)
+### [hajimu_gui v14.51.0](https://github.com/ReoShiozawa/hajimu_gui/tree/96f767f62a470a45f27e967e6effb5f6cbafd3a4)
 
 はじむ向けデスクトップGUIパッケージ (1163)
 

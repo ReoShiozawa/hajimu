@@ -105,14 +105,14 @@
     },
     "hajimu_gui": {
       "version": "14.51.0",
-      "commit": "e3df65ee92c62cf928d09babc78f2df2426998a6",
+      "commit": "96f767f62a470a45f27e967e6effb5f6cbafd3a4",
       "distribution": "dist",
       "source": "ReoShiozawa/hajimu_gui",
       "linux_runtime": "X11, OpenGL, FreeType (Ubuntu: libx11-6 libgl1 libfreetype6)",
       "description": "はじむ向けデスクトップGUIパッケージ",
       "macos-arm64": "49f6a4d051eebad8d7fb592390b3fd80603fc73793fdc65be718498247546c3b",
-      "linux-x64": "f974a320235bcff3b25361200c7b05c39096477434b6b81fbb7b88ad50a2e79f",
-      "windows-x64": "35e8da74f4a6f75fd12f8bcc6d2a81879f94713828de11432f7917688b784df3"
+      "linux-x64": "ff960b6b52ad468188ce2ed8ec63019ae77796dcd776bbc98349424cb0b59a17",
+      "windows-x64": "91e6993f72b3b6420f2ee1d2c233565c2ae53b0c550062b04b252fc1cb75138d"
     },
     "hajimu_web": {
       "version": "5.4.3",

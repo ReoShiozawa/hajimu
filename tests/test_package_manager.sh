@@ -24,7 +24,7 @@ cat > "$WORK/source/hajimu.json" <<'JSON'
   "dependencies": {}
 }
 JSON
-printf '表示する("package ok")\n' > "$WORK/source/main.jp"
+printf '表示("package ok")\n' > "$WORK/source/main.jp"
 git -C "$WORK/source" init -q
 git -C "$WORK/source" config user.name "Hajimu Test"
 git -C "$WORK/source" config user.email "test@hajimu.invalid"
@@ -89,6 +89,10 @@ test ! -d hajimu_packages/sample_native
 "$HAJIMU_BIN" pkg add "$WORK/sample_native" --allow-scripts
 test -f hajimu_packages/sample_native/sample_native.hjp
 "$HAJIMU_BIN" pkg audit
+mv hajimu_packages/sample_native/sample_native.hjp "$WORK/hidden-plugin"
+if "$HAJIMU_BIN" pkg audit; then exit 1; fi
+if "$HAJIMU_BIN" pkg install; then exit 1; fi
+mv "$WORK/hidden-plugin" hajimu_packages/sample_native/sample_native.hjp
 
 cat > "$WORK/unsafe-entry.json" <<'JSON'
 {

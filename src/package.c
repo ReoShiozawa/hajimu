@@ -1645,6 +1645,17 @@ static bool installed_entry_exists(const char *dir, const PackageManifest *manif
     return file_exists(path);
 }
 
+// 旧プロジェクトの「作者/リポジトリ」指定も、同じ配布元なら署名済みの版に揃える。
+// 別のリポジトリ・ローカル開発用のパス・独自のダイジェストは置き換えない。
+static bool matches_distribution(const PackageRegistryEntry *entry,
+                                 const char *source, const char *checksum) {
+    if (!entry || !entry->commit[0] || !*binary_hash(&entry->binaries) || *checksum) return false;
+    char actual[PACKAGE_MAX_PATH], registered[PACKAGE_MAX_PATH];
+    normalize_github_url(source, actual, sizeof(actual));
+    normalize_github_url(entry->source, registered, sizeof(registered));
+    return !strncmp(actual, "https://github.com/", 19) && !strcmp(actual, registered);
+}
+
 static int package_install_spec(const char *name_or_url,
                                 const char *explicit_source,
                                 const char *explicit_requirement,
@@ -1748,6 +1759,23 @@ static int package_install_spec(const char *name_or_url,
     }
 
     PackageLockEntry *locked = lock_find(&lock, package_name);
+    if (!locked && explicit_source && !strncmp(url, "https://github.com/", 19) && !expected_checksum[0]) {
+        PackageRegistry *registry = malloc(sizeof(*registry));
+        if (!registry) return 1;
+        const PackageRegistryEntry *entry = registry_load(registry) ? registry_find(registry, package_name) : NULL;
+        if (matches_distribution(entry, url, expected_checksum)) {
+            if (!semver_satisfies(entry->version, requirement)) {
+                fprintf(stderr, "依存競合: %s v%s は要求 %s を満たしません\n", package_name, entry->version, requirement);
+                free(registry);
+                return 1;
+            }
+            safe_copy(resolved_registry_version, sizeof(resolved_registry_version), entry->version);
+            safe_copy(registry_commit, sizeof(registry_commit), entry->commit);
+            safe_copy(distribution, sizeof(distribution), entry->distribution);
+            binaries = entry->binaries;
+        }
+        free(registry);
+    }
     const char *locked_commit = registry_commit;
     if (locked != NULL) {
         if (!semver_satisfies(locked->version, requirement)) {
@@ -1795,7 +1823,7 @@ static int package_install_spec(const char *name_or_url,
                     package_name);
             return 1;
         }
-        if (locked->distribution[0] && !installed_entry_exists(pkg_dir, &installed)) {
+        if (!installed_entry_exists(pkg_dir, &installed)) {
             fprintf(stderr, "起動ファイルがありません: %s/%s。hajimu pkg update %s で再導入してください。\n",
                     pkg_dir, installed.main_file, package_name);
             return 1;
@@ -1972,7 +2000,7 @@ static int package_install_spec(const char *name_or_url,
                 goto post_install_done;
             }
         }
-        bool hjp_found = !managed && find_hjp_recursive(pkg_dir, found_hjp, sizeof(found_hjp), 0);
+        bool hjp_found = !managed && installed_entry_exists(pkg_dir, &pkg_manifest);
 
         /* ---- pre-built .hjp のダウンロードを試みる ---- */
         if (!managed && !hjp_found) {
@@ -2382,7 +2410,8 @@ static int package_install_spec(const char *name_or_url,
                         printf("   ビルド成功\n");
                         /* ビルド後に生成された .hjp を再帰検索し hajimu.json の main を更新 */
                         char built_hjp[PACKAGE_MAX_PATH] = {0};
-                        if (!managed && find_hjp_recursive(pkg_dir, built_hjp, sizeof(built_hjp), 0)) {
+                        if (!managed && !installed_entry_exists(pkg_dir, &pkg_manifest) &&
+                            find_hjp_recursive(pkg_dir, built_hjp, sizeof(built_hjp), 0)) {
                             /* pkg_dir 相対パスに変換 */
                             const char *rel = built_hjp;
                             size_t prefix_len = strlen(pkg_dir);
@@ -2450,6 +2479,14 @@ static int package_install_spec(const char *name_or_url,
     }
 
     post_install_done:; /* スクリプトパッケージは goto でここにジャンプ */
+
+    // ダウンロードやビルドでentryが書き換わるため、実際に参照される値で確かめる。
+    if (!package_read_manifest(manifest_path, &pkg_manifest) ||
+        !installed_entry_exists(pkg_dir, &pkg_manifest)) {
+        fprintf(stderr, "エラー: %s の起動ファイルを確認できません\n", package_name);
+        remove_directory(pkg_dir);
+        return 1;
+    }
 
     // lockfileへ、実際に取得したバージョン・ソース・コミットを固定する。
     PackageLock latest_lock;
@@ -2688,20 +2725,24 @@ int package_preview_update(const char *name) {
         if (name && strcmp(name,dep->name)) continue;
         matched=true;
         const PackageLockEntry *pin=lock_find(&lock,dep->name);
-        if (dep->source[0]) {
+        bool direct = dep->source[0] && (dep->checksum[0] || classify_source(dep->source) != 1);
+        if (!registry && !direct) {
+            registry=malloc(sizeof(*registry));
+            if (!registry || !registry_load(registry)) {
+                free(registry);
+                registry=NULL;
+                if (!dep->source[0]) {
+                    fprintf(stderr,"レジストリを確認できません。\n");
+                    return 1;
+                }
+            }
+        }
+        const PackageRegistryEntry *candidate=registry ? registry_find(registry,dep->name) : NULL;
+        if (dep->source[0] && !matches_distribution(candidate,dep->source,dep->checksum)) {
             printf("%s: %s -> 取得元を直接指定（候補版は取得時に確認） [%s]\n",
                    dep->name,pin ? pin->version : "-",dep->requirement);
             continue;
         }
-        if (!registry) {
-            registry=malloc(sizeof(*registry));
-            if (!registry || !registry_load(registry)) {
-                fprintf(stderr,"レジストリを確認できません。\n");
-                free(registry);
-                return 1;
-            }
-        }
-        const PackageRegistryEntry *candidate=registry_find(registry,dep->name);
         if (!candidate) { fprintf(stderr,"未登録: %s\n",dep->name); ok=false; continue; }
         printf("%s: %s -> %s [%s] %s\n",dep->name,pin ? pin->version : "-",candidate->version,
                dep->requirement,candidate->commit);
@@ -3100,7 +3141,8 @@ int package_outdated(void) {
         const PackageLockEntry *pin = lock_find(&lock, dep->name);
         const PackageRegistryEntry *entry = registry_find(&registry, dep->name);
         const char *status;
-        if (dep->source[0]) status = "取得元を直接指定（比較対象外）";
+        bool direct = dep->source[0] && !matches_distribution(entry,dep->source,dep->checksum);
+        if (direct) status = "取得元を直接指定（比較対象外）";
         else if (!entry) status = "未登録";
         else if (!pin) status = "未固定: hajimu pkg install";
         else if (!semver_satisfies(entry->version, dep->requirement)) status = "制約外";
@@ -3113,8 +3155,8 @@ int package_outdated(void) {
                      entry->commit[0] && strcmp(entry->commit, pin->commit) ? "同版・コミット差分" : "一致";
         }
         printf("%s  固定:%s  要求:%s  登録:%s  %s\n", dep->name, pin ? pin->version : "-",
-               dep->requirement, entry && !dep->source[0] ? entry->version : "-", status);
-        if (entry && pin && !dep->source[0] && needs_security_update(entry, pin->version))
+               dep->requirement, entry && !direct ? entry->version : "-", status);
+        if (entry && pin && !direct && needs_security_update(entry, pin->version))
             printf("  セキュリティ更新が必要: %s %s 以上\n", dep->name, entry->security_minimum);
     }
     return 0;
@@ -3250,7 +3292,7 @@ int package_audit(bool security) {
                 fprintf(stderr, "配布物の不整合: %s\n", lock.entries[i].name);
                 problems++;
             }
-        } else if (lock.entries[i].distribution[0] || has_source_script_extension(installed.main_file)) {
+        } else {
             char dir[PACKAGE_MAX_PATH];
             get_package_path(lock.entries[i].name, true, dir, sizeof(dir));
             if (!installed_entry_exists(dir, &installed)) {

@@ -15,7 +15,14 @@ while read -r name; do
   mkdir "$work/$name"
   cd "$work/$name"
   "$runner" pkg init
-  "$runner" pkg add "$name"
+  if [[ $name == hajimu_gui ]]; then
+    jq '.dependencies.hajimu_gui={"source":"ReoShiozawa/hajimu_gui","version":">=14.51.0"}' hajimu.json > project.json
+    mv project.json hajimu.json
+    "$runner" pkg install
+    "$runner" pkg update --dry-run hajimu_gui | grep '14.51.0'
+  else
+    "$runner" pkg add "$name"
+  fi
   jq -e --arg name "$name" --arg os "$target" '.packages[$name][$os] | length == 64' hajimu.lock
   test -f "hajimu_packages/$name/hajimu-prebuilt.hjp"
   printf '取り込む "%s" として 試験\n表示("load-ok")\n' "$name" > check.jp
