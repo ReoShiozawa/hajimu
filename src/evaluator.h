@@ -194,6 +194,7 @@ Value evaluate(Evaluator *eval, ASTNode *node);
 void register_builtins(Evaluator *eval);
 Value evaluator_builtin_names(void);
 Value evaluator_builtin_api(void);
+void builtin_runtime_error(const char *format, ...);
 
 // =============================================================================
 // エラー処理

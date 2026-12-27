@@ -144,6 +144,7 @@ typedef enum {
     VALUE_CLASS         = 10,
     VALUE_INSTANCE      = 11,
     VALUE_GENERATOR     = 12,
+    VALUE_TENSOR        = 13,  // 本体が所有する不透明な値。既存の型番号とValueのサイズは不変
 } ValueType;
 
 typedef enum {
@@ -517,6 +518,10 @@ static HajimuRuntime *__hajimu_runtime = NULL;
  * インタプリタからランタイムを受け取れる。
  */
 HAJIMU_PLUGIN_EXPORT void hajimu_plugin_set_runtime(HajimuRuntime *rt);
+
+/* 任意の追加フック。hajimu_call の戻り値を使い終えたら、同じ本体で一度だけ
+ * 解放する。引数やプラグイン自身が確保した値には使用しない。旧本体では未設定。 */
+typedef void (*HajimuValueFreeFn)(Value *);
 
 /** はじむ関数を呼び出す便利マクロ */
 static inline Value hajimu_call(Value *func, int argc, Value *argv) {

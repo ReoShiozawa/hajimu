@@ -68,6 +68,7 @@ SOURCES=(
     src/ast.c
     src/parser.c
     src/value.c
+    src/tensor.c
     src/environment.c
     src/gc.c
     src/evaluator.c

@@ -3,6 +3,7 @@
  */
 
 #include "evaluator.h"
+#include "tensor.h"
 #include "array_grow.h"
 #include "parser.h"
 #include "http.h"
@@ -912,6 +913,20 @@ static const BuiltinEntry builtin_entries[] = {
     {"vector_log", builtin_vector_log, 1, 1},
     {"内積", builtin_dot, 2, 2},
     {"dot", builtin_dot, 2, 2},
+    {"テンソル", builtin_tensor, 1, 2},
+    {"tensor", builtin_tensor, 1, 2},
+    {"形状変更", builtin_reshape, 2, 2},
+    {"reshape", builtin_reshape, 2, 2},
+    {"テンソル取得", builtin_tensor_get, 2, 2},
+    {"tensor_get", builtin_tensor_get, 2, 2},
+    {"テンソル加算", builtin_tensor_add, 2, 2},
+    {"tensor_add", builtin_tensor_add, 2, 2},
+    {"テンソル要素積", builtin_tensor_mul, 2, 2},
+    {"tensor_mul", builtin_tensor_mul, 2, 2},
+    {"テンソル合計", builtin_tensor_sum, 1, 2},
+    {"tensor_sum", builtin_tensor_sum, 1, 2},
+    {"テンソル転置", builtin_tensor_transpose, 1, 2},
+    {"tensor_transpose", builtin_tensor_transpose, 1, 2},
     {"行列", builtin_matrix, 1, 1},
     {"matrix", builtin_matrix, 1, 1},
     {"形状", builtin_shape, 1, 1},
@@ -1305,16 +1320,16 @@ void register_builtins(Evaluator *eval) {
         env_define(eval->global, "arch",
                    value_string(arch), true);
         env_define(eval->global, "はじむバージョン",
-                   value_string("1.5.4"), true);
+                   value_string("1.6.0"), true);
         env_define(eval->global, "hajimu_version",
-                   value_string("1.5.4"), true);
+                   value_string("1.6.0"), true);
 
         /* システム辞書: システム["OS"] / system["architecture"] など二言語で参照できる。 */
         Value sys = value_dict();
         const char *sys_fields[][2] = {
             {"OS", os_name}, {"os", os_name}, {"システム名", os_name}, {"system_name", os_name},
             {"アーキテクチャ", arch}, {"architecture", arch}, {"arch", arch},
-            {"バージョン", "1.5.4"}, {"version", "1.5.4"},
+            {"バージョン", "1.6.0"}, {"version", "1.6.0"},
 #if defined(_WIN32)
             {"区切り文字", "\\"}, {"path_separator", "\\"}, {"改行", "\r\n"}, {"newline", "\r\n"},
 #else
@@ -1447,7 +1462,7 @@ void runtime_error(Evaluator *eval, int line, int col, const char *format, ...) 
 
 // ビルトイン関数内では AST の位置を直接持たないため、現在の評価器へ
 // 説明的な実行時エラーを届けるための薄いラッパーを使う。
-static void builtin_runtime_error(const char *format, ...) {
+void builtin_runtime_error(const char *format, ...) {
     Evaluator *eval = evaluator_current();
     if (eval == NULL || eval->had_error) return;
 
@@ -2506,6 +2521,15 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
             (callee.type == VALUE_BUILTIN &&
              (callee.builtin.fn == builtin_print || callee.builtin.fn == builtin_length ||
               callee.builtin.fn == builtin_type ||
+              callee.builtin.fn == builtin_sort || callee.builtin.fn == builtin_reverse ||
+              callee.builtin.fn == builtin_tensor || callee.builtin.fn == builtin_reshape ||
+              callee.builtin.fn == builtin_tensor_add || callee.builtin.fn == builtin_tensor_mul ||
+              callee.builtin.fn == builtin_tensor_get || callee.builtin.fn == builtin_tensor_sum ||
+              callee.builtin.fn == builtin_tensor_transpose || callee.builtin.fn == builtin_shape ||
+              callee.builtin.fn == builtin_dtype || callee.builtin.fn == builtin_dtype_size ||
+              callee.builtin.fn == builtin_nbytes || callee.builtin.fn == builtin_to_array ||
+              callee.builtin.fn == builtin_storage_bytes || callee.builtin.fn == builtin_matrix ||
+              callee.builtin.fn == builtin_matmul || callee.builtin.fn == builtin_transpose ||
               callee.builtin.fn == builtin_to_string || callee.builtin.fn == builtin_dict_keys ||
               callee.builtin.fn == builtin_dict_values || callee.builtin.fn == builtin_dict_has ||
               callee.builtin.fn == builtin_json_encode ||
@@ -4299,6 +4323,7 @@ static Value builtin_input(int argc, Value *argv) {
 }
 
 static Value builtin_length(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return value_number(argv[0].tensor->shape[0]);
     (void)argc;
     
     if (argv[0].type == VALUE_ARRAY) {
@@ -4358,6 +4383,7 @@ static Value builtin_type(int argc, Value *argv) {
 }
 
 static Value builtin_dtype(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return value_string("f64");
     (void)argc;
     if (argv[0].type == VALUE_NUMERIC_ARRAY) {
         return value_string(numeric_dtype_name(argv[0].numeric_array.dtype));
@@ -4371,6 +4397,7 @@ static Value builtin_dtype(int argc, Value *argv) {
 }
 
 static Value builtin_dtype_size(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return value_number(sizeof(double));
     (void)argc;
     if (argv[0].type == VALUE_STRING) {
         NumericDType dtype;
@@ -4393,6 +4420,7 @@ static Value builtin_dtype_size(int argc, Value *argv) {
 }
 
 static Value builtin_nbytes(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return value_number(argv[0].tensor->count*sizeof(double));
     (void)argc;
     if (argv[0].type == VALUE_NUMERIC_ARRAY) {
         return value_number((double)argv[0].numeric_array.length *
@@ -4408,6 +4436,7 @@ static Value builtin_nbytes(int argc, Value *argv) {
 }
 
 static Value builtin_storage_bytes(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return value_number(argv[0].tensor->count*sizeof(double));
     (void)argc;
     if (argv[0].type == VALUE_NUMERIC_ARRAY) {
         return value_number((double)argv[0].numeric_array.capacity *
@@ -4459,6 +4488,7 @@ static Value builtin_astype(int argc, Value *argv) {
 }
 
 static Value builtin_to_array(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return tensor_as_array(argv[0].tensor);
     (void)argc;
 
     if (argv[0].type == VALUE_ARRAY) {
@@ -4869,6 +4899,12 @@ static uint32_t unique_hash_value(Value value) {
                 hash = unique_mix_hash(hash, (uint32_t)(bits & 0xffffffffu));
                 hash = unique_mix_hash(hash, (uint32_t)(bits >> 32));
             }
+            return hash;
+        case VALUE_TENSOR:
+            for (int i=0;i<value.tensor->rank;i++)
+                hash=unique_mix_hash(hash,(uint32_t)value.tensor->shape[i]);
+            for (int i=0;i<value.tensor->count;i++)
+                hash=unique_mix_hash(hash,unique_hash_value(value_number(value.tensor->data[i])));
             return hash;
         case VALUE_MATRIX:
             hash = unique_mix_hash(hash, (uint32_t)value.matrix.rows);
@@ -6465,6 +6501,12 @@ static Value builtin_dot(int argc, Value *argv) {
 }
 
 static Value builtin_matrix(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) {
+        Tensor *t=argv[0].tensor;
+        if (t->rank==2) return value_matrix_from_data(t->data,t->shape[0],t->shape[1]);
+        builtin_runtime_error("matrix への変換には2次元のテンソルが必要です");
+        return value_null();
+    }
     (void)argc;
 
     if (argv[0].type == VALUE_MATRIX) {
@@ -6545,6 +6587,11 @@ static Value builtin_matrix(int argc, Value *argv) {
 static Value builtin_shape(int argc, Value *argv) {
     (void)argc;
     Value result = value_array_with_capacity(2);
+    if (argv[0].type==VALUE_TENSOR) {
+        const Tensor *t=argv[0].tensor;
+        for (int i=0;i<t->rank;i++) array_push(&result,value_number(t->shape[i]));
+        return result;
+    }
     if (argv[0].type == VALUE_MATRIX) {
         array_push(&result, value_number(argv[0].matrix.rows));
         array_push(&result, value_number(argv[0].matrix.cols));
@@ -6654,6 +6701,7 @@ static Value builtin_matrix_column(int argc, Value *argv) {
 }
 
 static Value builtin_transpose(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR) return builtin_tensor_transpose(argc,argv);
     (void)argc;
     if (argv[0].type != VALUE_MATRIX) return value_null();
 
@@ -6686,6 +6734,7 @@ static Value builtin_transpose(int argc, Value *argv) {
 }
 
 static Value builtin_matmul(int argc, Value *argv) {
+    if (argv[0].type==VALUE_TENSOR || argv[1].type==VALUE_TENSOR) return builtin_tensor_matmul(argc,argv);
     (void)argc;
     if (argv[0].type != VALUE_MATRIX || argv[1].type != VALUE_MATRIX) {
         builtin_runtime_error("matmul の引数はどちらも行列でなければなりません（第1引数: %s, 第2引数: %s）",

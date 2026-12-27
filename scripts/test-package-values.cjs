@@ -52,6 +52,17 @@ const expressions = {
   hajimu_image:'P["pixel"](pic, 0, 0)',
 };
 const setup = {
+  hajimu_python:`
+if is_null(P["call"]("math","sqrt",[-1])) == false or P["last_error"]() == "":
+    throw "Python error was not propagated"
+end
+if P["呼出"]("math","sqrt",[81]) != 9:
+    throw "Python runtime did not recover"
+end
+let ordered = P["call_kw"]("builtins","sorted",[[1,3,2]],[["reverse",true]])
+if json_encode(ordered) != "[3,2,1]":
+    throw "Unexpected Python list"
+end`,
   hajimu_sqlite:'var db = P["open"](":memory:")',
   hajimu_image:'var pic = P["create"](16,16,"red")',
   hajimu_plot:'P["line"]([], "empty.svg")',

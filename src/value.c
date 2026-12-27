@@ -613,6 +613,14 @@ Value value_copy(Value v) {
             copy.ref_count = 1;
             break;
 
+        case VALUE_TENSOR: {
+            size_t bytes=sizeof(Tensor)+(size_t)v.tensor->count*sizeof(double);
+            copy.tensor=malloc(bytes);
+            if (!copy.tensor) return value_null();
+            memcpy(copy.tensor,v.tensor,bytes);
+            copy.ref_count=1;
+            break;
+        }
         case VALUE_MATRIX: {
             size_t count = (size_t)v.matrix.rows * (size_t)v.matrix.cols;
             copy.matrix.data = count > 0 ? malloc(count * (size_t)numeric_dtype_size(v.matrix.dtype)) : NULL;
@@ -771,6 +779,10 @@ void value_free(Value *v) {
             v->numeric_array.capacity = 0;
             break;
 
+        case VALUE_TENSOR:
+            free(v->tensor);
+            v->tensor=NULL;
+            break;
         case VALUE_MATRIX:
             if (v->matrix.ref_count != NULL) {
                 (*v->matrix.ref_count)--;
@@ -863,6 +875,7 @@ void value_retain(Value *v) {
         case VALUE_STRING:
         case VALUE_ARRAY:
         case VALUE_NUMERIC_ARRAY:
+        case VALUE_TENSOR:
         case VALUE_MATRIX:
         case VALUE_DICT:
         case VALUE_FUNCTION:
@@ -883,6 +896,7 @@ void value_release(Value *v) {
         case VALUE_STRING:
         case VALUE_ARRAY:
         case VALUE_NUMERIC_ARRAY:
+        case VALUE_TENSOR:
         case VALUE_MATRIX:
         case VALUE_DICT:
         case VALUE_FUNCTION:
@@ -1310,6 +1324,8 @@ bool value_is_truthy(Value v) {
             return v.numeric_array.length > 0;
         case VALUE_MATRIX:
             return v.matrix.rows > 0 && v.matrix.cols > 0;
+        case VALUE_TENSOR:
+            return v.tensor->count>0;
         case VALUE_DICT:
             return v.dict.length > 0;
         case VALUE_FUNCTION:
@@ -1331,6 +1347,7 @@ const char *value_type_name(ValueType type) {
         case VALUE_ARRAY:    return "配列";
         case VALUE_NUMERIC_ARRAY: return "数値ベクトル";
         case VALUE_MATRIX:   return "数値行列";
+        case VALUE_TENSOR:   return "テンソル";
         case VALUE_DICT:     return "辞書";
         case VALUE_FUNCTION: return "関数";
         case VALUE_BUILTIN:  return "組み込み関数";
@@ -1458,6 +1475,13 @@ char *value_to_string(Value v) {
             break;
         }
 
+        case VALUE_TENSOR: {
+            char description[160];
+            int len=snprintf(description,sizeof(description),"tensor(f64, [");
+            for (int i=0;i<v.tensor->rank;i++)
+                len+=snprintf(description+len,sizeof(description)-len,"%s%d",i?", ":"",v.tensor->shape[i]);
+            return strdup(strcat(description,"])"));
+        }
         case VALUE_MATRIX: {
             size_t capacity = 96;
             size_t length = 0;
@@ -1648,6 +1672,11 @@ bool value_equals(Value a, Value b) {
             for (int i = 0; i < a.numeric_array.length; i++) {
                 if (numeric_array_get(&a, i) != numeric_array_get(&b, i)) return false;
             }
+            return true;
+        case VALUE_TENSOR:
+            if (a.tensor->rank!=b.tensor->rank ||
+                memcmp(a.tensor->shape,b.tensor->shape,(size_t)a.tensor->rank*sizeof(int))) return false;
+            for (int i=0;i<a.tensor->count;i++) if (a.tensor->data[i]!=b.tensor->data[i]) return false;
             return true;
         case VALUE_MATRIX:
             if (a.matrix.rows != b.matrix.rows || a.matrix.cols != b.matrix.cols) return false;

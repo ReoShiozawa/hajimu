@@ -26,6 +26,12 @@ static void *exercise(void *argument) {
 
 int main(void) {
     assert(hajimu_embed_abi_version()==1);
+    char *typed=hajimu_embed_run_json("入力データ[0] + input_data[1]\n","test.jp","[19,23]");
+    assert(typed && strstr(typed,"\"ok\":true") && strstr(typed,"\"value\":42"));
+    hajimu_embed_free(typed);
+    typed=hajimu_embed_run_json("input_data","test.jp","[1,]");
+    assert(typed && strstr(typed,"\"ok\":false"));
+    hajimu_embed_free(typed);
     for (int i = 0; i < 100; i++) {
         char *analysis=hajimu_embed_analyze("var x = 1\nprint(x)\n","repeat.haj");
         assert(analysis && strstr(analysis,"\"valid\":true"));

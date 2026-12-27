@@ -104,26 +104,26 @@
       "windows-x64": "6e5a3d7ea28380d030758bfb9ea0af959d3ebd99819c8c30a425962a24decce5"
     },
     "hajimu_gui": {
-      "version": "14.50.1",
-      "commit": "6328c29659130bbc75c6c191e49e9fc9ca57f2d1",
+      "version": "14.51.0",
+      "commit": "e3df65ee92c62cf928d09babc78f2df2426998a6",
       "distribution": "dist",
       "source": "ReoShiozawa/hajimu_gui",
       "linux_runtime": "X11, OpenGL, FreeType (Ubuntu: libx11-6 libgl1 libfreetype6)",
       "description": "はじむ向けデスクトップGUIパッケージ",
-      "macos-arm64": "267cecf97f8dd2f106324ca1329752b1c579f9fdc7d4cb9d5519be19eb59644a",
-      "linux-x64": "5d13d563f5c03a3e6215f6ae7eda2dcba6cd0aafabc5e0577b533a1f200ee20c",
-      "windows-x64": "f455b9526919548b0d85fadb469d63a0269a2c2b34941fdf751464ee88cfe623"
+      "macos-arm64": "49f6a4d051eebad8d7fb592390b3fd80603fc73793fdc65be718498247546c3b",
+      "linux-x64": "f974a320235bcff3b25361200c7b05c39096477434b6b81fbb7b88ad50a2e79f",
+      "windows-x64": "35e8da74f4a6f75fd12f8bcc6d2a81879f94713828de11432f7917688b784df3"
     },
     "hajimu_web": {
-      "version": "5.4.2",
-      "commit": "64a68fbe24ab14035fb588c94c15e0952e2a316f",
+      "version": "5.4.3",
+      "commit": "6c3cf307f90ee91ba5599d05717cda8537b68311",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_web",
       "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
-      "macos-arm64": "1c321c74712f0de3363f312b56536f6405078319bd54fbd0fbdd7d235f623f14",
-      "linux-x64": "0224f33e2a1291204f273b1488bc4077f72700e755af88f54372deafe31189c8",
-      "windows-x64": "aa0c1f26e18cb74ecfcd3eef2bfae99f9a83404c407dc0d8d73bb5703b4d7d0b",
+      "macos-arm64": "1d90ae4b8c4ff7b6449f39c3839096ac619d388bd093b644e7c88d5dd6966100",
+      "linux-x64": "6bce0bd34509a92ff2ddb22e7b026d993de6817355c6041dc3ff3e502684f6ec",
+      "windows-x64": "48fa61c4c631b7e49ab82cc494a1868a6728050dddf1923bb6dee1ab73cd16a5",
       "security_minimum": "5.4.2"
     },
     "hajimu_discord": {

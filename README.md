@@ -141,6 +141,12 @@ hajimu test --timeout 30
 整形結果は既定で標準出力に出ます。保存する場合だけ `--write` を付けてください。
 [テストと診断の使い方](docs/DEVELOPMENT_FOUNDATION.md) / [組み込み・パッケージAPI一覧](docs/API_INDEX.md)
 
+### 1.6 の活用例
+
+- [WebとSQLiteで小さなメモ帳を作る](examples/local_notes/README.md)
+- [多次元配列の演算例](tests/tensor_test.jp) / [Python・Cとの相互運用](docs/INTEROP.md)
+- [自作パッケージを検査して公開する](docs/PACKAGE_PUBLISH.md)
+
 ## アプリの書き出し
 
 macOS・Linuxは実行環境を含む `.tar.gz` または `make install`、WindowsはインストーラーまたはポータブルZIPを使います。本体単体のダウンロードには専用の起動プログラムが含まれません。

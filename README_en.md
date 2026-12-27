@@ -299,6 +299,20 @@ For dependencies, run `hajimu pkg tree` locally, preview registry candidates
 with `hajimu pkg update --dry-run`, then run `hajimu audit` after updating.
 [Browse built-ins and package exports](docs/API_INDEX.md).
 
+### Try the 1.6 runtime
+
+```hajimu
+let batch = tensor([[1, 2], [3, 4]])
+print(to_array(tensor_sum(batch, 0))) // [4, 6]
+```
+
+Tensors store up to eight non-empty axes of doubles. See the [executable examples](tests/tensor_test.jp)
+for broadcasting, permutations and batched matrix products. To call Hajimu from Python, unpack the
+macOS or Linux archive and pass the shared library path to [Runtime](bindings/python/hajimu.py).
+The [C interface](include/hajimu_embed.h) accepts UTF-8 JSON and requires one free per non-null response.
+Only run trusted code. The [local notes example](examples/local_notes) pairs HTTP routes with SQLite;
+[the publishing guide](docs/PACKAGE_PUBLISH.md) covers dependency-free script packages.
+
 ### Ship a folder, not a toolchain
 
 Use the release tarball, Windows installer or portable ZIP, or run

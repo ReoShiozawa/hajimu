@@ -48,7 +48,7 @@
         "len",
         "length"
       ],
-      "args": "value: string | array | dict"
+      "args": "value: string | array | vector | tensor"
     },
     "len": {
       "min": 1,
@@ -57,7 +57,7 @@
         "長さ",
         "length"
       ],
-      "args": "value: string | array | dict"
+      "args": "value: string | array | vector | tensor"
     },
     "length": {
       "min": 1,
@@ -66,7 +66,7 @@
         "長さ",
         "len"
       ],
-      "args": "value: string | array | dict"
+      "args": "value: string | array | vector | tensor"
     },
     "追加": {
       "min": 2,
@@ -137,14 +137,16 @@
       "max": 1,
       "aliases": [
         "dtype"
-      ]
+      ],
+      "args": "data: vector | matrix | tensor"
     },
     "dtype": {
       "min": 1,
       "max": 1,
       "aliases": [
         "データ型"
-      ]
+      ],
+      "args": "data: vector | matrix | tensor"
     },
     "データ型サイズ": {
       "min": 1,
@@ -1642,6 +1644,118 @@
         "内積"
       ]
     },
+    "テンソル": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "tensor"
+      ],
+      "args": "data: array | vector | matrix | tensor, shape?: array"
+    },
+    "tensor": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "テンソル"
+      ],
+      "args": "data: array | vector | matrix | tensor, shape?: array"
+    },
+    "形状変更": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "reshape"
+      ],
+      "args": "data, shape: array"
+    },
+    "reshape": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "形状変更"
+      ],
+      "args": "data, shape: array"
+    },
+    "テンソル取得": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "tensor_get"
+      ],
+      "args": "data: tensor, indices: array"
+    },
+    "tensor_get": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "テンソル取得"
+      ],
+      "args": "data: tensor, indices: array"
+    },
+    "テンソル加算": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "tensor_add"
+      ],
+      "args": "left: tensor | number, right: tensor | number"
+    },
+    "tensor_add": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "テンソル加算"
+      ],
+      "args": "left: tensor | number, right: tensor | number"
+    },
+    "テンソル要素積": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "tensor_mul"
+      ],
+      "args": "left: tensor | number, right: tensor | number"
+    },
+    "tensor_mul": {
+      "min": 2,
+      "max": 2,
+      "aliases": [
+        "テンソル要素積"
+      ],
+      "args": "left: tensor | number, right: tensor | number"
+    },
+    "テンソル合計": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "tensor_sum"
+      ],
+      "args": "data: tensor, axis?: number"
+    },
+    "tensor_sum": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "テンソル合計"
+      ],
+      "args": "data: tensor, axis?: number"
+    },
+    "テンソル転置": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "tensor_transpose"
+      ],
+      "args": "data: tensor, axes?: array"
+    },
+    "tensor_transpose": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "テンソル転置"
+      ],
+      "args": "data: tensor, axes?: array"
+    },
     "行列": {
       "min": 1,
       "max": 1,
@@ -1661,14 +1775,16 @@
       "max": 1,
       "aliases": [
         "shape"
-      ]
+      ],
+      "args": "data: array | vector | matrix | tensor"
     },
     "shape": {
       "min": 1,
       "max": 1,
       "aliases": [
         "形状"
-      ]
+      ],
+      "args": "data: array | vector | matrix | tensor"
     },
     "行列取得": {
       "min": 3,
@@ -1731,28 +1847,32 @@
       "max": 1,
       "aliases": [
         "transpose"
-      ]
+      ],
+      "args": "data: matrix | tensor"
     },
     "transpose": {
       "min": 1,
       "max": 1,
       "aliases": [
         "転置"
-      ]
+      ],
+      "args": "data: matrix | tensor"
     },
     "行列積": {
       "min": 2,
       "max": 2,
       "aliases": [
         "matmul"
-      ]
+      ],
+      "args": "left: matrix | tensor, right: matrix | tensor"
     },
     "matmul": {
       "min": 2,
       "max": 2,
       "aliases": [
         "行列積"
-      ]
+      ],
+      "args": "left: matrix | tensor, right: matrix | tensor"
     },
     "行列加算": {
       "min": 2,
@@ -4262,7 +4382,7 @@
       "functions": {}
     },
     "hajimu_gui": {
-      "version": "14.50.1",
+      "version": "14.51.0",
       "description": "はじむ向けデスクトップGUIパッケージ",
       "names": [
         "2Dシーン",
@@ -5432,7 +5552,7 @@
       "functions": {}
     },
     "hajimu_web": {
-      "version": "5.4.2",
+      "version": "5.4.3",
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
       "names": [
         "ALL",

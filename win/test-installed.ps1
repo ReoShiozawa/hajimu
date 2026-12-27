@@ -20,6 +20,9 @@ function Run-Hajimu {
   if ($LASTEXITCODE) { throw "hajimu failed: $args" }
 }
 Run-Hajimu --version
+foreach ($file in @("lsp.cjs","dap.cjs","protocol.cjs","publish.cjs","api.json")) {
+  if (!(Test-Path "$dir\tools\$file" -PathType Leaf)) { throw "Missing developer tool: $file" }
+}
 $appPath = Join-Path $env:RUNNER_TEMP "portable app"
 $appSource = Join-Path $env:RUNNER_TEMP "portable.jp"
 Set-Content $appSource 'print(引数[0])' -Encoding utf8NoBOM

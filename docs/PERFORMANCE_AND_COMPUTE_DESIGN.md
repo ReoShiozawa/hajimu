@@ -154,7 +154,16 @@ typedef struct {
 
 ### 4.3 `VALUE_TENSOR`
 
-`tensor` は長期目標です。最初から実装しませんが、`MatrixValue` を tensor へ拡張できるよう shape / stride の考え方を揃えます。
+実装済みの初版は、既存の型番号を維持するため末尾に追加した型と1〜8次元の行優先 f64 連続バッファを使用します。添字は0始まり、軸の長さは正整数、上限は16,777,216要素です。形状変更・転置はコピーで、元の値を書き換えません。
+
+    let x = tensor([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, -1])
+    print(shape(x))
+    print(to_array(tensor_sum(x, -1)))
+    print(json_encode(matmul(x, tensor([[10], [20]]))))
+
+最後の2行は [[3,7],[11,15]] と [[[50],[110]],[[170],[230]]] です。要素数を変えずに1軸のみ -1 で推定できます。tensor_add / tensor_mul は末尾から各軸が等しいか片方が1の場合と数値スカラーに対応します。matmul は末尾の2軸で行列積を取り、バッチ軸を同様に拡張します。tensor_transpose の第2引数は全軸の順列、省略時は逆順です。tensor_sum は軸を省略すると全要素を補償和で集計します。通常配列化は入れ子を含め100万要素までです。matrix で2次元テンソルを行列へ変換できます。
+
+確認: tests/tensor_test.jp、tests/developer_cli.test.cjs、python3 tests/tensor_numpy.py ./nihongo。下記は今後のゼロコピービューの設計案で、現在のABIではありません。
 
 ```c
 typedef struct {

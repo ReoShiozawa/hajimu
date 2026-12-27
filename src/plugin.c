@@ -482,4 +482,8 @@ void plugin_set_runtime(LoadedPlugin *plugin, HajimuRuntime *rt) {
     if (set_fn) {
         set_fn(rt);
     }
+    // 旧プラグインのruntime_sizeを維持し、所有元のアロケータで戻り値を解放する。
+    typedef void (*SetRelease)(void (*)(Value *));
+    SetRelease set_release=(SetRelease)platform_dlsym(plugin->handle,"hajimu_plugin_set_value_free");
+    if (set_release) set_release(value_free);
 }

@@ -12,7 +12,13 @@ const rows = JSON.parse(execFileSync(process.env.HAJIMU_BIN || path.join(root,'n
 const builtins = Object.create(null);
 const packages = Object.create(null);
 const typed = {
-  len:'value: string | array | dict', typeof:'value: any', to_string:'value: any',
+  tensor:'data: array | vector | matrix | tensor, shape?: array', reshape:'data, shape: array',
+  tensor_get:'data: tensor, indices: array', tensor_sum:'data: tensor, axis?: number',
+  tensor_add:'left: tensor | number, right: tensor | number', tensor_mul:'left: tensor | number, right: tensor | number',
+  tensor_transpose:'data: tensor, axes?: array',
+  matmul:'left: matrix | tensor, right: matrix | tensor', transpose:'data: matrix | tensor',
+  shape:'data: array | vector | matrix | tensor', dtype:'data: vector | matrix | tensor',
+  len:'value: string | array | vector | tensor', typeof:'value: any', to_string:'value: any',
   sqrt:'value: number', abs:'value: number', floor:'value: number', ceil:'value: number',
   test:'name: string, callback: function', expect_error:'callback: function',
   sleep:'seconds: number', print:'...values: any'

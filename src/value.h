@@ -55,7 +55,15 @@ typedef enum {
     VALUE_CLASS,        // クラス定義
     VALUE_INSTANCE,     // クラスインスタンス
     VALUE_GENERATOR,    // ジェネレータ
+    VALUE_TENSOR,       // ABIの既存番号を変えず末尾に追加
 } ValueType;
+
+#define TENSOR_RANK_MAX 8
+typedef struct {
+    int rank, count;
+    int shape[TENSOR_RANK_MAX];
+    double data[];
+} Tensor;
 
 // =============================================================================
 // 値構造体
@@ -113,6 +121,7 @@ struct Value {
             int offset;
             int *ref_count;
         } matrix;
+        Tensor *tensor;
         
         // 辞書（ハッシュマップ）
         struct {

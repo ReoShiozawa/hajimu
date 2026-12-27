@@ -15,6 +15,19 @@ function run(args, status = 0, input = '') {
   return r;
 }
 try {
+  run(['test',path.join(__dirname,'tensor_test.jp')]);
+  for (const expression of [
+    'tensor([[1],[2,3]])','tensor([])','tensor([1,"2"])','tensor([1],[-1,-1])',
+    'reshape([1,2,3],[2,-1])','reshape([1],[9999999999999999999])',
+    'tensor_get(tensor([1]),[-1])','tensor_sum(tensor([1]),1)',
+    'tensor_transpose(tensor([[1]]),[0,0])','tensor_add(tensor([1,2]),tensor([1,2,3]))',
+    'matmul(tensor([[1,2]]),tensor([[1,2]]))'
+  ]) {
+    write('invalid.jp',expression+'\n');
+    const failure=run(['invalid.jp'],1);
+    assert.match(failure.stderr,/エラー/,expression);
+  }
+  fs.unlinkSync(path.join(cwd,'invalid.jp'));
   const source = '変数 値=1+2 # a\r\n表示(値,"a # b")\r\n';
   const name = '日本語 test.jp';
   write(name,source);

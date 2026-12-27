@@ -8,6 +8,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <limits.h>
+#include <locale.h>
 
 #define JSON_STRING_INITIAL_CAPACITY 64
 #define JSON_MAX_DEPTH 64
@@ -179,14 +180,23 @@ static Value json_parse_number(JsonParser *p) {
     }
 
     size_t number_length = (size_t)(p->pos - start);
-    char *numstr = malloc(number_length + 1);
+    const char *decimal=localeconv()->decimal_point;
+    size_t point_len=decimal && *decimal ? strlen(decimal) : 1;
+    char *numstr = malloc(number_length + point_len);
     if (numstr == NULL) {
         p->error = true;
         return value_null();
     }
     memcpy(numstr, p->input + start, number_length);
     numstr[number_length] = '\0';
-    double value = strtod(numstr, NULL);
+    char *point=strchr(numstr,'.');
+    if (point && decimal && *decimal && strcmp(decimal,".")) {
+        memmove(point+point_len,point+1,strlen(point+1)+1);
+        memcpy(point,decimal,point_len);
+    }
+    char *end=NULL;
+    double value = strtod(numstr,&end);
+    if (!isfinite(value) || *end) p->error=true;
     free(numstr);
 
     return value_number(value);
@@ -387,6 +397,37 @@ static void sb_append_char(StringBuffer *sb, char c) {
 
 static void json_encode_value(StringBuffer *sb, Value v);
 
+// 15桁で往復できない実数に限り17桁を使う。JSONの小数点は常にピリオド。
+static void json_number(StringBuffer *sb,double n) {
+    if (!isfinite(n)) { sb_append_str(sb,"null"); return; }
+    char text[64];
+    if (trunc(n)==n && fabs(n)<1e15) snprintf(text,sizeof(text),"%.0f",n);
+    else {
+        snprintf(text,sizeof(text),"%.15g",n);
+        if (strtod(text,NULL)!=n) snprintf(text,sizeof(text),"%.17g",n);
+        const char *point=localeconv()->decimal_point;
+        if (point && *point && strcmp(point,".")) {
+            char *at=strstr(text,point);
+            if (at) {
+                size_t len=strlen(point);
+                memmove(at+1,at+len,strlen(at+len)+1);
+                *at='.';
+            }
+        }
+    }
+    sb_append_str(sb,text);
+}
+
+static void json_tensor(StringBuffer *sb, const Tensor *t, int axis, int *offset) {
+    sb_append_char(sb,'[');
+    for (int i=0; i<t->shape[axis]; i++) {
+        if (i) sb_append_char(sb,',');
+        if (axis+1<t->rank) json_tensor(sb,t,axis+1,offset);
+        else json_number(sb,t->data[(*offset)++]);
+    }
+    sb_append_char(sb,']');
+}
+
 static void json_encode_string(StringBuffer *sb, const char *s, int len) {
     sb_append_char(sb, '"');
 
@@ -418,7 +459,9 @@ static void json_encode_string(StringBuffer *sb, const char *s, int len) {
 static void json_encode_value(StringBuffer *sb, Value v) {
     if (sb->failed) return;
     bool container = v.type == VALUE_ARRAY || v.type == VALUE_DICT;
-    if (container && sb->depth >= JSON_MAX_DEPTH) {
+    int extra = v.type==VALUE_TENSOR ? v.tensor->rank : v.type==VALUE_MATRIX ? 2 :
+                (container || v.type==VALUE_NUMERIC_ARRAY ? 1 : 0);
+    if (sb->depth + extra > JSON_MAX_DEPTH) {
         sb->failed = true;
         return;
     }
@@ -432,18 +475,9 @@ static void json_encode_value(StringBuffer *sb, Value v) {
             sb_append_str(sb, v.boolean ? "true" : "false");
             break;
 
-        case VALUE_NUMBER: {
-            char buf[64];
-            double intpart;
-            if (modf(v.number, &intpart) == 0.0 &&
-                v.number >= -999999999 && v.number <= 999999999) {
-                snprintf(buf, sizeof(buf), "%.0f", v.number);
-            } else {
-                snprintf(buf, sizeof(buf), "%g", v.number);
-            }
-            sb_append_str(sb, buf);
+        case VALUE_NUMBER:
+            json_number(sb,v.number);
             break;
-        }
 
         case VALUE_STRING:
             json_encode_string(sb, v.string.data, v.string.byte_length);
@@ -462,20 +496,16 @@ static void json_encode_value(StringBuffer *sb, Value v) {
             sb_append_char(sb, '[');
             for (int i = 0; i < v.numeric_array.length; i++) {
                 if (i > 0) sb_append_char(sb, ',');
-                char buf[64];
-                double intpart;
-                double n = numeric_array_get(&v, i);
-                if (modf(n, &intpart) == 0.0 &&
-                    n >= -999999999 && n <= 999999999) {
-                    snprintf(buf, sizeof(buf), "%.0f", n);
-                } else {
-                    snprintf(buf, sizeof(buf), "%g", n);
-                }
-                sb_append_str(sb, buf);
+                json_number(sb,numeric_array_get(&v,i));
             }
             sb_append_char(sb, ']');
             break;
 
+        case VALUE_TENSOR: {
+            int offset=0;
+            json_tensor(sb,v.tensor,0,&offset);
+            break;
+        }
         case VALUE_MATRIX:
             sb_append_char(sb, '[');
             for (int r = 0; r < v.matrix.rows; r++) {
@@ -483,16 +513,7 @@ static void json_encode_value(StringBuffer *sb, Value v) {
                 sb_append_char(sb, '[');
                 for (int c = 0; c < v.matrix.cols; c++) {
                     if (c > 0) sb_append_char(sb, ',');
-                    char buf[64];
-                    double intpart;
-                    double n = matrix_get(&v, r, c);
-                    if (modf(n, &intpart) == 0.0 &&
-                        n >= -999999999 && n <= 999999999) {
-                        snprintf(buf, sizeof(buf), "%.0f", n);
-                    } else {
-                        snprintf(buf, sizeof(buf), "%g", n);
-                    }
-                    sb_append_str(sb, buf);
+                    json_number(sb,matrix_get(&v,r,c));
                 }
                 sb_append_char(sb, ']');
             }

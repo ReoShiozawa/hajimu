@@ -32,6 +32,7 @@ SOURCES = $(SRC_DIR)/main.c \
           $(SRC_DIR)/ast.c \
           $(SRC_DIR)/parser.c \
           $(SRC_DIR)/value.c \
+          $(SRC_DIR)/tensor.c \
           $(SRC_DIR)/environment.c \
           $(SRC_DIR)/gc.c \
           $(SRC_DIR)/evaluator.c \
@@ -51,6 +52,7 @@ WASM_SOURCES = $(SRC_DIR)/wasm_api.c \
           $(SRC_DIR)/ast.c \
           $(SRC_DIR)/parser.c \
           $(SRC_DIR)/value.c \
+          $(SRC_DIR)/tensor.c \
           $(SRC_DIR)/environment.c \
           $(SRC_DIR)/gc.c \
           $(SRC_DIR)/evaluator.c \
@@ -195,6 +197,7 @@ test-tooling: $(TARGET) $(APP_HOST)
 	node scripts/generate-api.cjs --check
 	node tests/tooling.test.cjs
 	node tests/developer_cli.test.cjs
+	node tests/publish.test.cjs
 
 test-conformance: $(TARGET) test-json
 	node tests/conformance/equivalence.test.cjs
@@ -234,6 +237,7 @@ embed: $(BUILD_DIR)
 test-embed: embed
 	$(CC) -Iinclude tests/test_embed.c -L$(BUILD_DIR) -lhajimu -lpthread -Wl,-rpath,$(CURDIR)/$(BUILD_DIR) -o $(BUILD_DIR)/test-embed
 	$(BUILD_DIR)/test-embed
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=bindings/python python3 tests/test_embed.py $(BUILD_DIR)/libhajimu$(if $(filter Darwin,$(UNAME_S)),.dylib,.so)
 
 # ベンチマーク
 bench: $(TARGET)

@@ -1,6 +1,8 @@
 # 開発基盤と配布
 
-更新日: 2026-10-24
+更新日: 2026-12-28
+
+[スクリプトパッケージの公開](PACKAGE_PUBLISH.md) / [CとPythonからの呼び出し](INTEROP.md) / [アプリ配布](APP_BUNDLE.md)
 
 ## CLIとCI
 

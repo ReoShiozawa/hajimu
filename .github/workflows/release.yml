@@ -78,10 +78,12 @@ jobs:
           if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
             brew install cairo json-c sdl2-compat imagemagick libpq libarchive python@3.13 opus libsodium openssl@3
             node scripts/test-package-values.cjs ./nihongo
+            node tests/local_notes.test.cjs --soak
             bash scripts/test-installed-packages.sh macos-arm64
           fi
           cp nihongo nihongo-${{ matrix.suffix }}
-          tar -czf nihongo-${{ matrix.suffix }}.tar.gz nihongo hajimu-app-host LICENSE
+          make test-embed
+          tar -czf nihongo-${{ matrix.suffix }}.tar.gz nihongo hajimu-app-host LICENSE tools build/libhajimu.dylib include/hajimu_embed.h bindings/python/hajimu.py
           shasum -a 256 nihongo-${{ matrix.suffix }}.tar.gz > nihongo-${{ matrix.suffix }}.tar.gz.sha256
           shasum -a 256 nihongo-${{ matrix.suffix }} > nihongo-${{ matrix.suffix }}.sha256
           if [ '${{ matrix.suffix }}' = macos-arm64 ]; then
@@ -126,13 +128,15 @@ jobs:
           make test
           make test-package
           python3 tests/runtime_limits.py --soak
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then node tests/local_notes.test.cjs --soak; fi
 
           make test-tooling test-conformance test-abi
 
       - name: バイナリをリネーム
         run: |
           cp nihongo nihongo-linux-x64
-          tar -czf nihongo-linux-x64.tar.gz nihongo hajimu-app-host LICENSE
+          make test-embed
+          tar -czf nihongo-linux-x64.tar.gz nihongo hajimu-app-host LICENSE tools build/libhajimu.so include/hajimu_embed.h bindings/python/hajimu.py
           sha256sum nihongo-linux-x64.tar.gz > nihongo-linux-x64.tar.gz.sha256
           sha256sum nihongo-linux-x64 > nihongo-linux-x64.sha256
 
@@ -224,8 +228,8 @@ jobs:
 
       - name: チェックサム生成
         run: |
-          cp -R registry win/dist/
-          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe hajimu-app-host.exe app-runtime.txt openssl.exe *.dll licenses registry)
+          cp -R registry tools win/dist/
+          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe hajimu-app-host.exe app-runtime.txt openssl.exe *.dll licenses registry tools)
           (cd win/dist && for file in hajimu.exe hajimu_setup.exe hajimu-windows-x64.zip; do sha256sum "$file" > "$file.sha256"; done)
 
       - name: CI アーティファクト保存

@@ -9,11 +9,11 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 |---|---|---|
 | `表示`, `print`, `println` | 0..* | `...values: any` |
 | `入力`, `input` | 0..1 |  |
-| `長さ`, `len`, `length` | 1 | `value: string \| array \| dict` |
+| `長さ`, `len`, `length` | 1 | `value: string \| array \| vector \| tensor` |
 | `追加`, `append`, `push` | 2 |  |
 | `削除`, `remove`, `delete` | 2 |  |
 | `型`, `typeof` | 1 | `value: any` |
-| `データ型`, `dtype` | 1 |  |
+| `データ型`, `dtype` | 1 | `data: vector \| matrix \| tensor` |
 | `データ型サイズ`, `dtype_size` | 1 |  |
 | `論理バイト数`, `nbytes` | 1 |  |
 | `保存バイト数`, `storage_bytes` | 1 |  |
@@ -110,14 +110,21 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `ベクトル余弦`, `vector_cos` | 1 |  |
 | `ベクトル対数`, `vector_log` | 1 |  |
 | `内積`, `dot` | 2 |  |
+| `テンソル`, `tensor` | 1..2 | `data: array \| vector \| matrix \| tensor, shape?: array` |
+| `形状変更`, `reshape` | 2 | `data, shape: array` |
+| `テンソル取得`, `tensor_get` | 2 | `data: tensor, indices: array` |
+| `テンソル加算`, `tensor_add` | 2 | `left: tensor \| number, right: tensor \| number` |
+| `テンソル要素積`, `tensor_mul` | 2 | `left: tensor \| number, right: tensor \| number` |
+| `テンソル合計`, `tensor_sum` | 1..2 | `data: tensor, axis?: number` |
+| `テンソル転置`, `tensor_transpose` | 1..2 | `data: tensor, axes?: array` |
 | `行列`, `matrix` | 1 |  |
-| `形状`, `shape` | 1 |  |
+| `形状`, `shape` | 1 | `data: array \| vector \| matrix \| tensor` |
 | `行列取得`, `matrix_get` | 3 |  |
 | `行列設定`, `matrix_set` | 4 |  |
 | `行取得`, `matrix_row` | 2 |  |
 | `列取得`, `matrix_column` | 2 |  |
-| `転置`, `transpose` | 1 |  |
-| `行列積`, `matmul` | 2 |  |
+| `転置`, `transpose` | 1 | `data: matrix \| tensor` |
+| `行列積`, `matmul` | 2 | `left: matrix \| tensor, right: matrix \| tensor` |
 | `行列加算`, `matrix_add` | 2 |  |
 | `行列減算`, `matrix_sub` | 2 |  |
 | `行列スケール`, `matrix_scale` | 2 |  |
@@ -366,7 +373,7 @@ SDL2とOpenGLによる2D描画エンジン (61)
 - `UIホバー`, `UIボタン`, `UIボタン色`, `UIラジオ`, `UIレイアウト開始`, `UI初期化`, `UI押下中`, `UI更新`
 - `UI次行`, `UI離した`
 
-### [hajimu_gui v14.50.1](https://github.com/ReoShiozawa/hajimu_gui/tree/6328c29659130bbc75c6c191e49e9fc9ca57f2d1)
+### [hajimu_gui v14.51.0](https://github.com/ReoShiozawa/hajimu_gui/tree/e3df65ee92c62cf928d09babc78f2df2426998a6)
 
 はじむ向けデスクトップGUIパッケージ (1163)
 
@@ -517,7 +524,7 @@ SDL2とOpenGLによる2D描画エンジン (61)
 - `電話番号入力`, `非同期実行`, `音声停止`, `音声入力`, `音声再生`, `音声合成`, `音声波形`, `音声選択`
 - `音声録音`, `音量`, `高度な検索ダイアログ`
 
-### [hajimu_web v5.4.2](https://github.com/ReoShiozawa/hajimu_web/tree/64a68fbe24ab14035fb588c94c15e0952e2a316f)
+### [hajimu_web v5.4.3](https://github.com/ReoShiozawa/hajimu_web/tree/6c3cf307f90ee91ba5599d05717cda8537b68311)
 
 HTTPサーバー、ルーティング、セッション、テンプレート (100)
 

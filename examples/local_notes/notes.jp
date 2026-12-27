@@ -1,0 +1,76 @@
+取り込む "hajimu_web" として Web
+取り込む "hajimu_sqlite" として DB
+
+// ローカル実習用。認証情報をソースやURLには保存しない。
+変数 secret = env_get("HAJIMU_NOTES_TOKEN")
+もし is_null(secret) or len(secret) < 24 なら
+    throw "HAJIMU_NOTES_TOKEN に24文字以上のランダムな値を設定してください"
+終わり
+変数 port = 8080
+もし len(引数) > 0 なら
+    port = to_number(引数[0])
+終わり
+変数 db = DB["open"]("notes.sqlite")
+もし is_null(db) なら
+    throw DB["last_error"]()
+終わり
+変数 setup = DB["query"](db, "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, body TEXT NOT NULL)", [])
+もし is_null(setup) なら
+    throw DB["last_error"]()
+終わり
+
+関数 許可():
+    もし Web["リクエストヘッダー取得"]("Authorization") == "Bearer " + secret なら
+        返す 真
+    終わり
+    Web["ステータス設定"](401)
+    Web["ヘッダー設定"]("WWW-Authenticate", "Bearer")
+    返す 偽
+終わり
+
+関数 保存(req):
+    もし 許可() == 偽 なら
+        返す "Unauthorized"
+    終わり
+    変数 body = req[3]
+    もし len(body) == 0 or len(body) > 200 なら
+        Web["ステータス設定"](400)
+        返す "Use 1 to 200 characters"
+    終わり
+    変数 saved = DB["query"](db, "INSERT INTO notes(body) VALUES (?)", [body])
+    もし is_null(saved) なら
+        Web["ステータス設定"](500)
+        返す "Storage error"
+    終わり
+    Web["ステータス設定"](201)
+    返す "Created"
+終わり
+
+関数 最新(req):
+    もし 許可() == 偽 なら
+        返す "Unauthorized"
+    終わり
+    Web["ヘッダー設定"]("Cache-Control", "no-store")
+    変数 rows = DB["query"](db, "SELECT body FROM notes ORDER BY id DESC LIMIT 1", [])
+    もし is_null(rows) なら
+        Web["ステータス設定"](500)
+        返す "Storage error"
+    終わり
+    変数 body = "まだメモはありません"
+    もし len(rows) > 0 なら
+        body = rows[0][0]
+    終わり
+    返す Web["テンプレート文字列"]("<main><h1>最新のメモ</h1><p>{{body}}</p></main>", "body", body)
+終わり
+
+もし Web["サーバー作成"](port, "127.0.0.1") == 偽 なら
+    throw "ポートを確認してください"
+終わり
+Web["GET"]("/health", "ready")
+Web["GET"]("/notes", 最新)
+Web["POST"]("/notes", 保存)
+変数 ok = Web["起動"]()
+DB["close"](db)
+もし ok == 偽 なら
+    throw "サーバーを開始できませんでした"
+終わり

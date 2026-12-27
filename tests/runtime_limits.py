@@ -27,3 +27,15 @@ with tempfile.TemporaryDirectory() as tmp:
         mib = rss / (1024**2 if sys.platform == "darwin" else 1024)
         print(f"{loops} iterations: peak RSS {mib:.1f} MiB")
         assert mib < 96
+        result = run("""var n = 0
+while n < 20000:
+    let t = reshape(tensor(range(128)), [16,8])
+    let y = tensor_sum(tensor_mul(transpose(t), 2), 1)
+    n += 1
+end
+print(n)
+""", 120)
+        assert result.returncode == 0 and result.stdout.strip() == "20000", result
+        mib = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1024**2 if sys.platform == "darwin" else 1024)
+        print(f"20000 tensor iterations: peak RSS {mib:.1f} MiB")
+        assert mib < 96

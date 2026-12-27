@@ -50,5 +50,13 @@ int main(void) {
     assert(builtin_schedule_delay(2, args).number > 0);
     evaluator_free(eval);
     assert(!background_count);
+    // 直前の世代のタイマーが次の実行環境で発火しないことを確認する。
+    for (int i = 0; i < 50; ++i) {
+        eval = evaluator_new();
+        for (int j = 0; j < 4; ++j)
+            assert(builtin_schedule_delay(2, args).number > 0);
+        evaluator_free(eval);
+        assert(!background_count && !g_runtime.initialized);
+    }
     puts("WS lifecycle and interpolation passed");
 }
