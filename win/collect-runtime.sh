@@ -26,7 +26,7 @@ collect() {
     if [[ -f "$MINGW_PREFIX/bin/$dep" ]]; then collect "$MINGW_PREFIX/bin/$dep"; fi
   done
 }
-collect "$MINGW_PREFIX/bin/libcurl-x64.dll"
+# libcurl-x64.dll は win/setup_curl.sh の配布物。MSYS2 の libcurl と混ぜない。
 collect "$MINGW_PREFIX/bin/libwinpthread-1.dll"
 (cd "$out" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) > app-runtime-ucrt.txt
 mv app-runtime-ucrt.txt "$out/"
