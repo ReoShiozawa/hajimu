@@ -30,6 +30,9 @@ void gc_track(GC *gc, struct Environment *env);
 void gc_untrack(GC *gc, struct Environment *env);
 
 int gc_collect(GC *gc);
+void gc_collect_if_needed(GC *gc);
+void gc_worker_enter(void);
+void gc_worker_leave(void);
 void gc_stats(GC *gc);
 
 #endif // GC_H

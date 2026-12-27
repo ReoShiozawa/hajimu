@@ -20,6 +20,7 @@ typedef struct {
     Token current;          // 現在のトークン
     Token previous;         // 前のトークン
     bool had_error;         // エラーが発生したか
+    unsigned nesting;
     bool panic_mode;        // パニックモード（エラー回復中）
     char error_message[512]; // エラーメッセージ
     const char *filename;   // ファイル名

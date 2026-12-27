@@ -16,6 +16,27 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -y emscripten
+      - name: Build and exercise browser runtime
+        run: |
+          version=$(awk '/^#define VERSION / {gsub(/"/,"",$3); print $3}' src/main.c)
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          make wasm WASM_OUT_DIR=build/wasm
+          node scripts/test-wasm.mjs "$version"
+          zip -jq "hajimu-wasm-$version.zip" build/wasm/hajimu_wasm.{js,wasm} LICENSE
+          sha256sum "hajimu-wasm-$version.zip" > "hajimu-wasm-$version.zip.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hajimu-wasm
+          path: hajimu-wasm-*.zip*
+
   package-imports:
     if: startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/package-matrix.yml
@@ -102,6 +123,7 @@ jobs:
         run: |-
           make test
           make test-package
+          python3 tests/runtime_limits.py --soak
 
           make test-tooling test-conformance test-abi
 
@@ -241,7 +263,7 @@ jobs:
 
   install-manifests:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-macos, build-linux, clean-installer, package-imports]
+    needs: [build-macos, build-linux, clean-installer, package-imports, wasm]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -281,3 +303,4 @@ jobs:
             hajimu-registry.zip.sha256
             release-artifacts/nihongo-*/*
             release-artifacts/hajimu-windows/*
+            release-artifacts/hajimu-wasm/*

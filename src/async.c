@@ -39,6 +39,17 @@
 // =============================================================================
 
 static AsyncRuntime g_runtime;
+// schedule_mutex で開始・終了と停止要求を直列化する。
+static pthread_cond_t background_changed = PTHREAD_COND_INITIALIZER;
+static unsigned background_count;
+static bool stopping;
+
+static void background_done(void) {
+    pthread_mutex_lock(&g_runtime.schedule_mutex);
+    background_count--;
+    pthread_cond_broadcast(&background_changed);
+    pthread_mutex_unlock(&g_runtime.schedule_mutex);
+}
 
 // 非同期タスク実行用の評価器を取得
 static Evaluator *get_async_evaluator(void) {
@@ -55,6 +66,8 @@ typedef struct {
     int id;
     int sockfd;
     bool connected;
+    bool closing;
+    unsigned users;
     bool used;
     bool is_ssl;
     char host[256];
@@ -65,6 +78,59 @@ typedef struct {
 static WSConnection g_ws_connections[MAX_WS_CONNECTIONS];
 static int g_next_ws_id = 1;
 static pthread_mutex_t g_ws_mutex = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t ws_idle = PTHREAD_COND_INITIALIZER;
+
+// 接続表のロック中に参照を取得し、通信中は他の接続を待たせない。
+static WSConnection *ws_acquire(int id) {
+    pthread_mutex_lock(&g_ws_mutex);
+    for (int i = 0; i < MAX_WS_CONNECTIONS; i++) {
+        WSConnection *c = &g_ws_connections[i];
+        if (!c->used || c->id != id || !c->connected) continue;
+        c->users++;
+        pthread_mutex_unlock(&g_ws_mutex);
+        pthread_mutex_lock(&c->mutex);
+        pthread_mutex_lock(&g_ws_mutex);
+        if (c->connected) {
+            pthread_mutex_unlock(&g_ws_mutex);
+            return c;
+        }
+        pthread_mutex_unlock(&c->mutex);
+        if (--c->users == 0) pthread_cond_broadcast(&ws_idle);
+        break;
+    }
+    pthread_mutex_unlock(&g_ws_mutex);
+    return NULL;
+}
+
+static void ws_release(WSConnection *c, bool peer_closed) {
+    pthread_mutex_lock(&g_ws_mutex);
+    if (peer_closed) c->connected = false;
+    pthread_mutex_unlock(&c->mutex);
+    if (--c->users == 0) pthread_cond_broadcast(&ws_idle);
+    pthread_mutex_unlock(&g_ws_mutex);
+}
+
+// 呼び出し側が g_ws_mutex を保持する。待機中も used は解除しない。
+static void ws_close_locked(WSConnection *c, bool notify) {
+    if (!c->used || c->closing) return;
+    c->closing = true;
+    if (notify && c->connected && !c->users) {
+        const unsigned char frame[] = {0x88, 0x80, 0, 0, 0, 0};
+        send(c->sockfd, (const char *)frame, sizeof(frame), 0);
+    }
+    c->connected = false;
+    if (c->users) {
+#ifdef _WIN32
+        shutdown(c->sockfd, SD_BOTH);
+#else
+        shutdown(c->sockfd, SHUT_RDWR);
+#endif
+        while (c->users) pthread_cond_wait(&ws_idle, &g_ws_mutex);
+    }
+    close(c->sockfd);
+    pthread_mutex_destroy(&c->mutex);
+    c->used = c->closing = false;
+}
 
 // =============================================================================
 // スレッドプール - 内部実装
@@ -418,6 +484,7 @@ void async_runtime_init(void) {
     if (g_runtime.initialized) return;
     
     memset(&g_runtime, 0, sizeof(AsyncRuntime));
+    stopping = false;
     
     pthread_mutex_init(&g_runtime.task_mutex, NULL);
     pthread_mutex_init(&g_runtime.channel_mutex, NULL);
@@ -447,20 +514,29 @@ void async_runtime_init(void) {
 void async_runtime_cleanup(void) {
     if (!g_runtime.initialized) return;
     
-    // スレッドプールをシャットダウン
-    thread_pool_shutdown();
-    
     // スケジュールタスクを全停止
     pthread_mutex_lock(&g_runtime.schedule_mutex);
+    stopping = true;
     for (int i = 0; i < MAX_SCHEDULED_TASKS; i++) {
         if (g_runtime.scheduled[i].used && g_runtime.scheduled[i].active) {
             g_runtime.scheduled[i].active = false;
         }
     }
+    pthread_cond_broadcast(&background_changed);
     pthread_mutex_unlock(&g_runtime.schedule_mutex);
-    
-    // 少し待ってスレッドが終了するのを待つ
-    usleep(100000);  // 100ms
+    pthread_mutex_lock(&g_ws_mutex);
+    for (int i = 0; i < MAX_WS_CONNECTIONS; i++)
+        ws_close_locked(&g_ws_connections[i], false);
+    pthread_mutex_unlock(&g_ws_mutex);
+    thread_pool_shutdown();
+    pthread_mutex_lock(&g_runtime.schedule_mutex);
+    while (background_count)
+        pthread_cond_wait(&background_changed, &g_runtime.schedule_mutex);
+    pthread_mutex_unlock(&g_runtime.schedule_mutex);
+    for (int i = 0; i < MAX_SCHEDULED_TASKS; i++) {
+        if (g_runtime.scheduled[i].used)
+            value_free(&g_runtime.scheduled[i].function);
+    }
     
     // 非同期タスクをクリーンアップ
     pthread_mutex_lock(&g_runtime.task_mutex);
@@ -503,10 +579,7 @@ void async_runtime_cleanup(void) {
     // WebSocket接続を閉じる
     pthread_mutex_lock(&g_ws_mutex);
     for (int i = 0; i < MAX_WS_CONNECTIONS; i++) {
-        if (g_ws_connections[i].used && g_ws_connections[i].connected) {
-            close(g_ws_connections[i].sockfd);
-            g_ws_connections[i].connected = false;
-        }
+        ws_close_locked(&g_ws_connections[i], false);
     }
     pthread_mutex_unlock(&g_ws_mutex);
     
@@ -604,7 +677,22 @@ static void *async_task_runner_standalone(void *arg) {
     execute_task(task);
     process_promise_chain(task);
     signal_task_completion(task);
+    background_done();
     return NULL;
+}
+
+static void start_standalone(AsyncTask *task) {
+    pthread_mutex_lock(&g_runtime.schedule_mutex);
+    bool started = !stopping && !pthread_create(&task->thread, NULL, async_task_runner_standalone, task);
+    if (started) {
+        background_count++;
+        pthread_detach(task->thread);
+    }
+    pthread_mutex_unlock(&g_runtime.schedule_mutex);
+    if (!started) {
+        task->status = TASK_FAILED;
+        signal_task_completion(task);
+    }
 }
 
 // =============================================================================
@@ -674,13 +762,11 @@ Value builtin_async_run(int argc, Value *argv) {
         if (!thread_pool_submit(task_id)) {
             // プールに投入できなかった場合はフォールバック
             task->use_pool = false;
-            pthread_create(&task->thread, NULL, async_task_runner_standalone, task);
-            pthread_detach(task->thread);
+            start_standalone(task);
         }
     } else {
         task->use_pool = false;
-        pthread_create(&task->thread, NULL, async_task_runner_standalone, task);
-        pthread_detach(task->thread);
+        start_standalone(task);
     }
     
     return value_number(task_id);
@@ -1609,7 +1695,7 @@ Value builtin_channel_select(int argc, Value *argv) {
     if (argc < 1 || argv[0].type != VALUE_ARRAY) return value_null();
     
     int ch_count = argv[0].array.length;
-    if (ch_count == 0) return value_null();
+    if (ch_count <= 0 || (size_t)ch_count > SIZE_MAX / sizeof(Channel *)) return value_null();
     
     double timeout_sec = -1.0;
     if (argc > 1 && argv[1].type == VALUE_NUMBER) {
@@ -1630,6 +1716,7 @@ Value builtin_channel_select(int argc, Value *argv) {
     
     // チャネル配列を取得
     Channel **channels = malloc(sizeof(Channel *) * ch_count);
+    if (!channels) return value_null();
     for (int i = 0; i < ch_count; i++) {
         int cid = (int)argv[0].array.elements[i].number;
         channels[i] = find_channel(cid);
@@ -1639,9 +1726,10 @@ Value builtin_channel_select(int argc, Value *argv) {
     while (1) {
         for (int i = 0; i < ch_count; i++) {
             Channel *ch = channels[i];
-            if (!ch || ch->closed) continue;
+            if (!ch) continue;
             
             pthread_mutex_lock(&ch->mutex);
+            if (ch->closed) { pthread_mutex_unlock(&ch->mutex); continue; }
             if (ch->count > 0) {
                 Value result = ch->buffer[ch->head];
                 ch->head = (ch->head + 1) % ch->capacity;
@@ -1690,16 +1778,32 @@ Value builtin_channel_select(int argc, Value *argv) {
 // スケジューラ - 内部ヘルパー
 // =============================================================================
 
+static bool schedule_wait(ScheduledTask *task, double seconds) {
+    pthread_mutex_lock(&g_runtime.schedule_mutex);
+    if (seconds > 0 && seconds <= 2147483647) {
+        struct timespec until;
+        clock_gettime(CLOCK_REALTIME, &until);
+        until.tv_sec += (long)seconds;
+        until.tv_nsec += (long)((seconds - (long)seconds) * 1e9);
+        if (until.tv_nsec >= 1000000000) {
+            until.tv_sec++;
+            until.tv_nsec -= 1000000000;
+        }
+        while (task->active && !stopping) {
+            int rc = pthread_cond_timedwait(&background_changed, &g_runtime.schedule_mutex, &until);
+            if (rc == ETIMEDOUT) break;
+            if (rc) task->active = false;
+        }
+    }
+    bool active = task->active && !stopping && seconds >= 0 && seconds <= 2147483647;
+    pthread_mutex_unlock(&g_runtime.schedule_mutex);
+    return active;
+}
+
 static void *schedule_task_runner(void *arg) {
     ScheduledTask *task = (ScheduledTask *)arg;
-    
-    // 初期遅延
-    if (task->delay_sec > 0) {
-        usleep((useconds_t)(task->delay_sec * 1000000));
-    }
-    
-    do {
-        if (!task->active) break;
+    double delay = task->delay_sec;
+    while (schedule_wait(task, delay)) {
         
         // 関数を実行
         if (task->function.type == VALUE_BUILTIN) {
@@ -1731,15 +1835,25 @@ static void *schedule_task_runner(void *arg) {
             evaluator_free(thread_eval);
         }
         
-        if (!task->repeat || !task->active) break;
-        
-        // インターバル待機
-        usleep((useconds_t)(task->interval_sec * 1000000));
-        
-    } while (task->active && task->repeat);
-    
+        if (!task->repeat) break;
+        delay = task->interval_sec;
+    }
+    pthread_mutex_lock(&g_runtime.schedule_mutex);
     task->active = false;
+    pthread_mutex_unlock(&g_runtime.schedule_mutex);
+    background_done();
     return NULL;
+}
+
+static int start_schedule_locked(ScheduledTask *task) {
+    if (stopping || pthread_create(&task->thread, NULL, schedule_task_runner, task)) {
+        task->used = task->active = false;
+        value_free(&task->function);
+        return -1;
+    }
+    background_count++;
+    pthread_detach(task->thread);
+    return task->id;
 }
 
 // =============================================================================
@@ -1779,11 +1893,7 @@ Value builtin_schedule_interval(int argc, Value *argv) {
     task->active = true;
     task->used = true;
     
-    int task_id = task->id;
-    
-    // スレッドを作成
-    pthread_create(&task->thread, NULL, schedule_task_runner, task);
-    pthread_detach(task->thread);
+    int task_id = start_schedule_locked(task);
     
     pthread_mutex_unlock(&g_runtime.schedule_mutex);
     
@@ -1823,10 +1933,7 @@ Value builtin_schedule_delay(int argc, Value *argv) {
     task->active = true;
     task->used = true;
     
-    int task_id = task->id;
-    
-    pthread_create(&task->thread, NULL, schedule_task_runner, task);
-    pthread_detach(task->thread);
+    int task_id = start_schedule_locked(task);
     
     pthread_mutex_unlock(&g_runtime.schedule_mutex);
     
@@ -1843,6 +1950,7 @@ Value builtin_schedule_stop(int argc, Value *argv) {
     for (int i = 0; i < MAX_SCHEDULED_TASKS; i++) {
         if (g_runtime.scheduled[i].used && g_runtime.scheduled[i].id == sched_id) {
             g_runtime.scheduled[i].active = false;
+            pthread_cond_broadcast(&background_changed);
             break;
         }
     }
@@ -1862,6 +1970,7 @@ Value builtin_schedule_stop_all(int argc, Value *argv) {
             g_runtime.scheduled[i].active = false;
         }
     }
+    pthread_cond_broadcast(&background_changed);
     pthread_mutex_unlock(&g_runtime.schedule_mutex);
     
     return value_null();
@@ -2172,7 +2281,12 @@ Value builtin_ws_connect(int argc, Value *argv) {
     snprintf(g_ws_connections[slot].host, sizeof(g_ws_connections[slot].host),
              "%s", host);
     g_ws_connections[slot].port = port;
-    pthread_mutex_init(&g_ws_connections[slot].mutex, NULL);
+    if (pthread_mutex_init(&g_ws_connections[slot].mutex, NULL) != 0) {
+        g_ws_connections[slot].used = false;
+        close(sockfd);
+        pthread_mutex_unlock(&g_ws_mutex);
+        return value_number(-1);
+    }
     
     int ws_id = g_ws_connections[slot].id;
     pthread_mutex_unlock(&g_ws_mutex);
@@ -2188,21 +2302,10 @@ Value builtin_ws_send(int argc, Value *argv) {
     
     int ws_id = (int)argv[0].number;
     
-    pthread_mutex_lock(&g_ws_mutex);
-    WSConnection *conn = NULL;
-    for (int i = 0; i < MAX_WS_CONNECTIONS; i++) {
-        if (g_ws_connections[i].used && g_ws_connections[i].id == ws_id) {
-            conn = &g_ws_connections[i];
-            break;
-        }
-    }
-    pthread_mutex_unlock(&g_ws_mutex);
-    
-    if (conn == NULL || !conn->connected) return value_bool(false);
-    
-    pthread_mutex_lock(&conn->mutex);
+    WSConnection *conn = ws_acquire(ws_id);
+    if (!conn) return value_bool(false);
     bool result = ws_send_frame(conn->sockfd, argv[1].string.data, argv[1].string.byte_length);
-    pthread_mutex_unlock(&conn->mutex);
+    ws_release(conn, false);
     
     return value_bool(result);
 }
@@ -2217,30 +2320,12 @@ Value builtin_ws_receive(int argc, Value *argv) {
         timeout = argv[1].number;
     }
     
-    pthread_mutex_lock(&g_ws_mutex);
-    WSConnection *conn = NULL;
-    for (int i = 0; i < MAX_WS_CONNECTIONS; i++) {
-        if (g_ws_connections[i].used && g_ws_connections[i].id == ws_id) {
-            conn = &g_ws_connections[i];
-            break;
-        }
-    }
-    pthread_mutex_unlock(&g_ws_mutex);
-    
-    if (conn == NULL || !conn->connected) return value_null();
-    
+    WSConnection *conn = ws_acquire(ws_id);
+    if (!conn) return value_null();
     char buffer[65536];
-    pthread_mutex_lock(&conn->mutex);
     int len = ws_recv_frame(conn->sockfd, buffer, sizeof(buffer), timeout);
-    pthread_mutex_unlock(&conn->mutex);
-    
-    if (len < 0) {
-        if (len == -2) {
-            // Close frame received
-            conn->connected = false;
-        }
-        return value_null();
-    }
+    ws_release(conn, len == -2);
+    if (len < 0) return value_null();
     
     return value_string(buffer);
 }
@@ -2254,16 +2339,7 @@ Value builtin_ws_close(int argc, Value *argv) {
     pthread_mutex_lock(&g_ws_mutex);
     for (int i = 0; i < MAX_WS_CONNECTIONS; i++) {
         if (g_ws_connections[i].used && g_ws_connections[i].id == ws_id) {
-            WSConnection *conn = &g_ws_connections[i];
-            if (conn->connected) {
-                // Close frame送信
-                unsigned char close_frame[] = {0x88, 0x80, 0x00, 0x00, 0x00, 0x00};
-                send(conn->sockfd, (const char *)close_frame, sizeof(close_frame), 0);
-                close(conn->sockfd);
-                conn->connected = false;
-            }
-            pthread_mutex_destroy(&conn->mutex);
-            conn->used = false;
+            ws_close_locked(&g_ws_connections[i], true);
             break;
         }
     }

@@ -43,6 +43,9 @@ int main(void) {
         value_free(&closure);
         assert(env_define(cycle, "container", container, false));
         env_release(cycle);
+        gc_worker_enter();
+        assert(gc_collect(g_gc) == 0);
+        gc_worker_leave();
         assert(gc_collect(g_gc) == 1);
         assert(g_gc->tracked_count == 1);
     }

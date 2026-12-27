@@ -82,6 +82,7 @@ void parser_init(Parser *parser, const char *source, const char *filename) {
     parser->lexer = malloc(sizeof(Lexer));
     lexer_init(parser->lexer, source, filename);
     parser->filename = filename;
+    parser->nesting = 0;
     parser->had_error = false;
     parser->panic_mode = false;
     parser->error_message[0] = '\0';
@@ -219,6 +220,19 @@ static void error(Parser *parser, const char *format, ...) {
     va_end(args);
 
     error_at(parser, &parser->current, message);
+}
+
+// 再帰する辺だけを数える。上限到達後は同じトークンでの再試行も止める。
+static ASTNode *nested(Parser *parser, ASTNode *(*parse)(Parser *)) {
+    if (parser->nesting >= 64) {
+        error(parser, "式や文の入れ子が深すぎます。変数や関数に分けてください（上限64段）");
+        parser->current.type = TOKEN_EOF;
+        return node_null(parser->current.line, parser->current.column);
+    }
+    parser->nesting++;
+    ASTNode *node = parse(parser);
+    parser->nesting--;
+    return node;
 }
 
 static void synchronize(Parser *parser) {
@@ -502,7 +516,7 @@ static ASTNode *declaration(Parser *parser) {
         skip_newlines(parser);
 
         // 次に関数定義が来る
-        ASTNode *func_decl = declaration(parser);
+        ASTNode *func_decl = nested(parser, declaration);
 
         // 関数名を取得（NODE_FUNCTION_DEF の場合）
         const char *func_name = NULL;
@@ -611,7 +625,12 @@ static ASTNode *function_definition(Parser *parser, bool is_generator) {
 // 文のパース
 // =============================================================================
 
+static ASTNode *statement_body(Parser *parser);
 static ASTNode *statement(Parser *parser) {
+    return nested(parser, statement_body);
+}
+
+static ASTNode *statement_body(Parser *parser) {
     if (match(parser, TOKEN_VARIABLE)) {
         return var_declaration(parser, false);
     }
@@ -789,13 +808,13 @@ static ASTNode *if_statement(Parser *parser) {
     ASTNode *else_branch = NULL;
     if (match(parser, TOKEN_ELSE_IF)) {
         // else if（それ以外もし）: 再帰的にif文をパース
-        else_branch = if_statement(parser);
+        else_branch = nested(parser, if_statement);
         // else if チェーンの場合、終わりは最後のifで消費される
         return node_if(condition, then_branch, else_branch, line, column);
     } else if (match(parser, TOKEN_ELSE)) {
         if (match(parser, TOKEN_IF)) {
             // 英語構文: else if 条件 then/:
-            else_branch = if_statement(parser);
+            else_branch = nested(parser, if_statement);
             return node_if(condition, then_branch, else_branch, line, column);
         }
         match(parser, TOKEN_COLON);
@@ -1573,7 +1592,7 @@ ASTNode *parse_expression(Parser *parser) {
 }
 
 static ASTNode *expression(Parser *parser) {
-    return pipe_expr(parser);
+    return nested(parser, pipe_expr);
 }
 
 // パイプ演算子: 式 |> 関数
@@ -1662,7 +1681,7 @@ static ASTNode *not_expr(Parser *parser) {
     if (match(parser, TOKEN_NOT)) {
         int line = parser->previous.line;
         int column = parser->previous.column;
-        ASTNode *operand = not_expr(parser);
+        ASTNode *operand = nested(parser, not_expr);
         return node_unary(TOKEN_NOT, operand, line, column);
     }
 
@@ -1731,7 +1750,7 @@ static ASTNode *power(Parser *parser) {
     if (match(parser, TOKEN_POWER)) {
         int line = parser->previous.line;
         int column = parser->previous.column;
-        ASTNode *right = power(parser);  // 右結合のため再帰
+        ASTNode *right = nested(parser, power);
         return node_binary(TOKEN_POWER, left, right, line, column);
     }
 
@@ -1743,7 +1762,7 @@ static ASTNode *unary(Parser *parser) {
     if (match(parser, TOKEN_MINUS)) {
         int line = parser->previous.line;
         int column = parser->previous.column;
-        ASTNode *operand = unary(parser);
+        ASTNode *operand = nested(parser, unary);
         return node_unary(TOKEN_MINUS, operand, line, column);
     }
 
@@ -1885,7 +1904,7 @@ static ASTNode *primary(Parser *parser) {
         }
 
         // 最初の要素を解析（ただし 'を' より高い優先度までに制限）
-        ASTNode *first_expr = ternary_expr(parser);  // 'を' を含まない式まで解析
+        ASTNode *first_expr = nested(parser, ternary_expr);
 
         // リスト内包表記かチェック: 次のトークンが 'を'
         if (check(parser, TOKEN_TO)) {

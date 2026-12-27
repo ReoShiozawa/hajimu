@@ -17,6 +17,19 @@
 3. scripts/sign-registry.sh で署名し、node scripts/package-binaries.cjs --strict とインストール試験を通す。署名と索引は同一コミットで公開する。
 4. 公開先から新規導入と旧版からの更新を確認した後、影響範囲、修正版、回避策、更新手順を含むアドバイザリを公開する。配布障害時は公開済みの修正を隠せると考えず、暫定対策を速やかに案内する。
 
+## v1.5.4 時点のCVE申請判断
+
+以下は公開済みの報告に対する保守側の判断で、CVEの発行や申請を示すものではありません。
+申請前に重複を確認し、独立した修正単位で担当CNAに相談します。
+
+| 報告 | 判断 | 理由 |
+| --- | --- | --- |
+| [Discord](https://github.com/ReoShiozawa/hajimu_discord/security/advisories/GHSA-jr8w-8pgv-56gr) | 申請推奨 | TLS 接続先名の確認不足が通信相手の認証に影響するため |
+| [Cel](https://github.com/ReoShiozawa/hajimu_cel/security/advisories/GHSA-rrq4-x36m-wr85) | 申請推奨 | 共有ディレクトリでのファイルの完全性に関わるため |
+| [Engine Core](https://github.com/ReoShiozawa/hajimu_engine_core/security/advisories/GHSA-428m-3gqc-f282) | 申請推奨 | 仮想ファイルシステムのアクセス境界に関わるため |
+| [Web](https://github.com/ReoShiozawa/hajimu_web/security/advisories/GHSA-v8g6-px4h-3rfq) | 分割して申請判断 | 応答処理とセッション生成は別に評価し、待受の既定値変更だけでは申請しない |
+| [Engine 3D](https://github.com/ReoShiozawa/hajimu_engine_3d/security/advisories/GHSA-wvqm-974q-f3qj) | 保留 | 入力検証の強化と、外部モデルに起因する具体的なセキュリティ影響を区別する必要がある |
+
 ## 利用者の確認方法
 
 この機能を含む本体でプロジェクト直下から `hajimu audit` を実行する。

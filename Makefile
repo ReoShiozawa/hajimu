@@ -126,7 +126,13 @@ fibonacci: $(TARGET)
 tests/lib_math.hjp: tests/lib_math.jp $(TARGET)
 	./$(TARGET) build tests/lib_math.jp tests/lib_math.hjp
 
-test: $(TARGET) tests/lib_math.hjp test-gc-sweep test-ast-memory
+.PHONY: test-runtime
+test-runtime: $(TARGET)
+	$(CC) $(CFLAGS) -Isrc tests/runtime_regression.c $(filter-out $(BUILD_DIR)/main.o $(BUILD_DIR)/async.o,$(OBJECTS)) -o $(BUILD_DIR)/runtime_regression $(LDFLAGS)
+	$(BUILD_DIR)/runtime_regression
+	python3 tests/runtime_limits.py
+
+test: $(TARGET) tests/lib_math.hjp test-gc-sweep test-ast-memory test-runtime
 	@echo "テスト実行中..."
 	@status=0; \
 	for file in tests/*.jp; do \

@@ -302,11 +302,27 @@ void gc_untrack(GC *gc, Environment *env) {
     pthread_mutex_unlock(&g_gc_mutex);
 }
 
-int gc_collect(GC *gc) {
+// ワーカーが環境を更新している間は追跡のみ行い、走査・回収は後の安全な時点に回す。
+static unsigned active_workers;
+
+void gc_worker_enter(void) {
+    pthread_mutex_lock(&g_gc_mutex);
+    active_workers++;
+    pthread_mutex_unlock(&g_gc_mutex);
+}
+
+void gc_worker_leave(void) {
+    pthread_mutex_lock(&g_gc_mutex);
+    active_workers--;
+    pthread_mutex_unlock(&g_gc_mutex);
+}
+
+static int collect(GC *gc, bool automatic) {
     if (gc == NULL) return 0;
 
     pthread_mutex_lock(&g_gc_mutex);
-    if (gc->tracked_count <= 0) {
+    if (active_workers || gc->tracked_count <= 0 ||
+        (automatic && gc->tracked_count <= gc->threshold)) {
         pthread_mutex_unlock(&g_gc_mutex);
         return 0;
     }
@@ -321,6 +337,9 @@ int gc_collect(GC *gc) {
     pthread_mutex_unlock(&g_gc_mutex);
     return collected;
 }
+
+int gc_collect(GC *gc) { return collect(gc, false); }
+void gc_collect_if_needed(GC *gc) { collect(gc, true); }
 
 void gc_stats(GC *gc) {
     if (gc == NULL) return;

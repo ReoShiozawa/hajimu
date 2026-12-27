@@ -63,9 +63,7 @@ static double evaluator_now_ms(void) {
 }
 
 static void maybe_collect_gc(void) {
-    if (g_gc != NULL && g_gc->tracked_count > g_gc->threshold) {
-        gc_collect(g_gc);
-    }
+    gc_collect_if_needed(g_gc);
 }
 
 // =============================================================================
@@ -462,6 +460,8 @@ static Evaluator *evaluator_new_internal(bool owns_runtime_context) {
     Evaluator *eval = calloc(1, sizeof(Evaluator));
     if (owns_runtime_context) {
         gc_init(g_gc);
+    } else {
+        gc_worker_enter();
     }
     eval->global = env_new(NULL);
     eval->current = eval->global;
@@ -564,6 +564,8 @@ void evaluator_free(Evaluator *eval) {
     env_release(eval->global);
     if (eval->owns_runtime_context) {
         gc_shutdown(g_gc);
+    } else {
+        gc_worker_leave();
     }
     free(eval);
 }
@@ -1294,16 +1296,16 @@ void register_builtins(Evaluator *eval) {
         env_define(eval->global, "arch",
                    value_string(arch), true);
         env_define(eval->global, "はじむバージョン",
-                   value_string("1.5.3"), true);
+                   value_string("1.5.4"), true);
         env_define(eval->global, "hajimu_version",
-                   value_string("1.5.3"), true);
+                   value_string("1.5.4"), true);
 
         /* システム辞書: システム["OS"] / system["architecture"] など二言語で参照できる。 */
         Value sys = value_dict();
         const char *sys_fields[][2] = {
             {"OS", os_name}, {"os", os_name}, {"システム名", os_name}, {"system_name", os_name},
             {"アーキテクチャ", arch}, {"architecture", arch}, {"arch", arch},
-            {"バージョン", "1.5.3"}, {"version", "1.5.3"},
+            {"バージョン", "1.5.4"}, {"version", "1.5.4"},
 #if defined(_WIN32)
             {"区切り文字", "\\"}, {"path_separator", "\\"}, {"改行", "\r\n"}, {"newline", "\r\n"},
 #else
@@ -3860,6 +3862,7 @@ static Value evaluate_string_interpolation(Evaluator *eval, const char *str, int
     int capacity = STRING_INTERPOLATION_INITIAL_CAPACITY;
     int length = 0;
     char *result = malloc(capacity);
+    if (!result) return value_null();
     result[0] = '\0';
     
     const char *p = str;
@@ -3903,6 +3906,7 @@ static Value evaluate_string_interpolation(Evaluator *eval, const char *str, int
             // 式を抽出
             int expr_len = (int)(p - expr_start);
             char *expr_str = malloc(expr_len + 1);
+            if (!expr_str) { free(result); return value_null(); }
             memcpy(expr_str, expr_start, expr_len);
             expr_str[expr_len] = '\0';
             
@@ -3944,15 +3948,11 @@ static Value evaluate_string_interpolation(Evaluator *eval, const char *str, int
             parser_free(&expr_parser);
             free(expr_str);
         } else {
-            // UTF-8マルチバイト文字を正しくコピー
-            int char_len = utf8_char_length((unsigned char)*p);
-            if (char_len == 0) char_len = 1;
-            while (length + char_len + 1 >= capacity) {
-                ARRAY_GROW(result, length + char_len + 1, capacity, char, free(result); return value_string(""));
+            // 補間の区切りは ASCII。UTF-8 の先頭バイトから残り長を推測しない。
+            if (length + 1 >= capacity) {
+                ARRAY_GROW(result, length + 1, capacity, char, free(result); return value_null());
             }
-            memcpy(result + length, p, char_len);
-            length += char_len;
-            p += char_len;
+            result[length++] = *p++;
         }
     }
     
