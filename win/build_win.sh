@@ -61,6 +61,7 @@ LDFLAGS="-L${CURL_DIR}/lib -lcurl -lws2_32 -lwsock32 -lpthread -lshell32 -lm -st
 
 SOURCES=(
     src/main.c
+    src/app_bundle.c
     src/format.c
     src/dev_cli.c
     src/lexer.c
@@ -92,11 +93,21 @@ done
 
 echo "  リンク: win/dist/hajimu.exe"
 $CC "${OBJECTS[@]}" -o win/dist/hajimu.exe $LDFLAGS
+$CC $CFLAGS -DHAJIMU_APP_HOST -c src/main.c -o win/build/app_main.o
+$CC win/build/app_main.o "${OBJECTS[@]:1}" -o win/dist/hajimu-app-host.exe $LDFLAGS
 echo ""
 
 # ── DLL コピー ─────────────────────────────────────────────
 echo "[3/4] 依存 DLL をコピー..."
 bash win/copy_dlls.sh win/dist "$CURL_DIR"
+cp LICENSE win/dist/licenses/hajimu.txt
+(
+    cd win/dist
+    find licenses -type f | LC_ALL=C sort
+    for dll in libcurl-x64.dll libwinpthread-1.dll libgcc_s_seh-1.dll libstdc++-6.dll zlib1.dll libssl-3-x64.dll libcrypto-3-x64.dll; do
+        if [ -f "$dll" ]; then printf '%s\n' "$dll"; fi
+    done
+) > win/dist/app-runtime.txt
 echo ""
 
 # ── インストーラー生成 ────────────────────────────────────

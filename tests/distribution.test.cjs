@@ -8,7 +8,7 @@ try {
     const artifacts=path.join(dir,'artifacts'),output=path.join(dir,'manifests');
     fs.mkdirSync(artifacts);
     const hashes={};
-    for(const file of ['hajimu_setup.exe','hajimu-windows-x64.zip','nihongo-macos-arm64','nihongo-macos-x64','nihongo-linux-x64']) {
+    for(const file of ['hajimu_setup.exe','hajimu-windows-x64.zip','nihongo-macos-arm64.tar.gz','nihongo-macos-x64.tar.gz','nihongo-linux-x64.tar.gz']) {
         const bytes=Buffer.from(`fixture:${file}\n`);
         fs.writeFileSync(path.join(artifacts,file),bytes);
         hashes[file]=crypto.createHash('sha256').update(bytes).digest('hex');
@@ -22,13 +22,13 @@ try {
     const winget=JSON.parse(fs.readFileSync(path.join(output,'HajimuProject.Hajimu.installer.yaml'),'utf8'));
     assert.equal(winget.Installers[0].InstallerSha256,hashes['hajimu_setup.exe'].toUpperCase());
     const formula=fs.readFileSync(path.join(output,'hajimu.rb'),'utf8');
-    for(const file of ['nihongo-macos-arm64','nihongo-macos-x64','nihongo-linux-x64']) {
+    for(const file of ['nihongo-macos-arm64.tar.gz','nihongo-macos-x64.tar.gz','nihongo-linux-x64.tar.gz']) {
         assert(formula.includes(hashes[file]));
         assert(formula.includes(`/v1.2.3/${file}`));
     }
     const ruby=spawnSync('ruby',['-c',path.join(output,'hajimu.rb')]);
     if(!ruby.error) assert.equal(ruby.status,0,ruby.stderr.toString());
-    fs.unlinkSync(path.join(artifacts,'nihongo-macos-x64'));
+    fs.unlinkSync(path.join(artifacts,'nihongo-macos-x64.tar.gz'));
     assert.notEqual(spawnSync(process.execPath,[generator,'1.2.3',artifacts,path.join(dir,'incomplete')]).status,0);
     assert(!fs.existsSync(path.join(dir,'incomplete')));
 

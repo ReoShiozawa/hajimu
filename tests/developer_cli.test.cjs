@@ -51,7 +51,30 @@ try {
   run(['test','tests/bad_test.jp'],1);
   write('tests/bad_test.jp','sleep(5)\n');
   assert.match(run(['test','--timeout','1','tests/bad_test.jp'],1).stderr,/タイムアウト/);
-  console.log('developer CLI: OK');
+  // 元のソース・素材・本体がPATHにない環境で、起動ファイルの場所を基準に動作する。
+  write('app.jp','print(引数[0])\nprint(引数[1])\nprint(read_file("data.txt"))\n');
+  write('data.txt','moved');
+  run(['build','--app','app.jp','original','data.txt']);
+  run(['build','--app','app.jp','original'],1);
+  run(['build','--app','broken.jp','broken'],1);
+  assert.equal(fs.existsSync(path.join(cwd,'broken')),false);
+  run(['build','--app','app.jp','invalid','data.txt','data.txt'],1);
+  const entry=process.platform==='win32'?'app.exe':'app';
+  assert.equal(fs.existsSync(path.join(cwd,'invalid',entry)),false);
+  fs.unlinkSync(path.join(cwd,'data.txt'));
+  fs.unlinkSync(path.join(cwd,'app.jp'));
+  const dest=path.join(cwd,'移動 先');
+  fs.renameSync(path.join(cwd,'original'),dest);
+  const exec=()=>spawnSync(path.join(dest,entry),['--help','日本語 引数'],{
+    cwd,encoding:'utf8',timeout:5000,env:{...process.env,PATH:''}
+  });
+  const app=exec();
+  assert.ifError(app.error);
+  assert.equal(app.status,0,app.stderr);
+  assert.equal(app.stdout.replaceAll('\r\n','\n'),'--help\n日本語 引数\nmoved\n');
+  fs.writeFileSync(path.join(dest,'main.hjp'),'print("not bytecode")');
+  assert.equal(exec().status,1);
+  console.log('developer CLI and app bundle: OK');
 } finally {
   fs.rmSync(cwd,{recursive:true,force:true});
 }

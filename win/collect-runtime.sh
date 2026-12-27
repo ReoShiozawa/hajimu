@@ -26,6 +26,10 @@ collect() {
     if [[ -f "$MINGW_PREFIX/bin/$dep" ]]; then collect "$MINGW_PREFIX/bin/$dep"; fi
   done
 }
+collect "$MINGW_PREFIX/bin/libcurl-x64.dll"
+collect "$MINGW_PREFIX/bin/libwinpthread-1.dll"
+(cd "$out" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) > app-runtime-ucrt.txt
+mv app-runtime-ucrt.txt "$out/"
 collect "$MINGW_PREFIX/bin/openssl.exe"
 # sdl2-compat は SDL3 を実行時にロードするため、PE のインポート表には現れない。
 if [[ -f "$MINGW_PREFIX/bin/SDL3.dll" ]]; then collect "$MINGW_PREFIX/bin/SDL3.dll"; fi

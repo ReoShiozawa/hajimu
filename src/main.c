@@ -33,6 +33,7 @@
 #include "tooling.h"
 #include "debug_protocol.h"
 #include "dev_cli.h"
+#include "app_bundle.h"
 static bool test_file_mode;
 
 static bool debug_protocol_mode;
@@ -86,7 +87,7 @@ static char *read_file(const char *path) {
     
     // ファイルを読み込む
     size_t bytes_read = fread(buffer, 1, file_size, file);
-    if (bytes_read < file_size) {
+    if (bytes_read < file_size || memchr(buffer,0,bytes_read)) {
         fprintf(stderr, "エラー: ファイルを読み込めません: %s\n", path);
         free(buffer);
         fclose(file);
@@ -168,7 +169,9 @@ static int run_file(const char *path, bool debug_mode, bool profile_mode, bool p
     // コマンドライン引数を「引数」変数として設定
     Value args_array = value_array_with_capacity(script_argc > 0 ? script_argc : 1);
     for (int i = 0; i < script_argc; i++) {
-        array_push(&args_array, value_string(script_argv[i]));
+        Value argument=value_string(script_argv[i]);
+        array_push(&args_array, argument);
+        value_free(&argument);
     }
     env_define(eval->global, "引数", args_array, true);
     
@@ -496,6 +499,7 @@ static void print_usage(const char *program_name) {
     printf("\n");
     printf("開発ツール:\n");
     printf("  hajimu fmt [--check|--write] FILE   整形\n");
+    printf("  hajimu build --app FILE DIR [素材...]  起動用アプリを新規フォルダに作成\n");
     printf("  hajimu lint [PATH...]              静的検査\n");
     printf("  hajimu test [--list] [PATH...]     テスト実行\n\n");
     printf("パッケージ管理:\n");
@@ -576,7 +580,7 @@ static void show_ast(const char *source, const char *filename) {
  * まずパースして構文エラーを検出してから書き出す。
  * 出力先を省略した場合は入力の拡張子を .hjp に変えたファイルを作成する。
  */
-static int cmd_build(const char *input_source, const char *output_hjp_arg) {
+static int cmd_build(const char *input_source, const char *output_hjp_arg, bool app, int count, char **resources) {
     /* ── 出力パスを決定 ── */
     char out_path[1024];
     if (output_hjp_arg != NULL) {
@@ -597,19 +601,9 @@ static int cmd_build(const char *input_source, const char *output_hjp_arg) {
     }
 
     /* ── ソースを読み込む ── */
-    FILE *f = fopen(input_source, "rb");
-    if (f == NULL) {
-        fprintf(stderr, "エラー: ファイルを開けません: %s\n", input_source);
-        return 1;
-    }
-    fseek(f, 0, SEEK_END);
-    long sz = ftell(f);
-    rewind(f);
-    char *source = malloc(sz + 1);
-    if (!source) { fclose(f); return 1; }
-    size_t nr = fread(source, 1, sz, f);
-    source[nr] = '\0';
-    fclose(f);
+    char *source = read_file(input_source);
+    if (!source) return 1;
+    size_t nr = strlen(source);
 
     /* ── 構文チェック（パース） ── */
     Parser parser;
@@ -623,6 +617,12 @@ static int cmd_build(const char *input_source, const char *output_hjp_arg) {
         fprintf(stderr, "構築失敗: '%s' に構文エラーがあります\n", input_source);
         free(source);
         return 1;
+    }
+
+    if (app) {
+        int status = app_build(source,output_hjp_arg,count,resources);
+        free(source);
+        return status;
     }
 
     /* ── メタデータを組み立てる ── */
@@ -733,6 +733,14 @@ int main(int argc, char *argv[]) {
     setlocale(LC_ALL, "");
 #endif
     
+#ifdef HAJIMU_APP_HOST
+    if (app_enter_directory()) return 1;
+    if (!hjpb_is_bytecode_file("main.hjp")) {
+        fprintf(stderr,"main.hjp が見つからないか破損しています。\n");
+        return 1;
+    }
+    return run_file("main.hjp",false,false,false,argc-1,argv+1);
+#endif
     if (argc == 3 && !strcmp(argv[1], "--test-file")) {
         test_file_mode = true;
         return run_file(argv[2], false, false, false, 0, NULL);
@@ -858,8 +866,12 @@ int main(int argc, char *argv[]) {
 
     // 構築コマンド: nihongo 構築 <入力ソース> [出力.hjp]
     if (argc >= 3 && (strcmp(argv[1], "構築") == 0 || strcmp(argv[1], "build") == 0)) {
-        const char *out = (argc >= 4) ? argv[3] : NULL;
-        return cmd_build(argv[2], out);
+        if (!strcmp(argv[2],"--app") || !strcmp(argv[2],"--exe")) {
+            if (argc<5) { fprintf(stderr,"hajimu build --app FILE DIR [素材...]\n"); return 2; }
+            return cmd_build(argv[3],argv[4],true,argc-5,argv+5);
+        }
+        if (argc>4) return 2;
+        return cmd_build(argv[2],argc==4 ? argv[3] : NULL,false,0,NULL);
     }
     // 省略形: nihongo 構築 <入力ソース>
     if (argc == 2 && (strcmp(argv[1], "構築") == 0 || strcmp(argv[1], "build") == 0)) {

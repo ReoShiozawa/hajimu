@@ -20,6 +20,11 @@ function Run-Hajimu {
   if ($LASTEXITCODE) { throw "hajimu failed: $args" }
 }
 Run-Hajimu --version
+$appPath = Join-Path $env:RUNNER_TEMP "portable app"
+$appSource = Join-Path $env:RUNNER_TEMP "portable.jp"
+Set-Content $appSource 'print(引数[0])' -Encoding utf8NoBOM
+Run-Hajimu build --app $appSource $appPath
+Remove-Item $appSource
 $index = Get-Content "$dir\registry\index.json" -Raw -Encoding utf8 | ConvertFrom-Json
 $names = @($index.packages.psobject.Properties.Name)
 if ($names.Count -lt 25) { throw "Incomplete registry" }
@@ -52,4 +57,7 @@ foreach ($name in $names) {
 $result = Start-Process "$dir\Uninstall Hajimu.exe" -ArgumentList "/S" -PassThru -Wait
 if ($result.ExitCode -or (Test-Path "$dir\hajimu.exe")) { throw "Uninstall failed" }
 if ([Environment]::GetEnvironmentVariable("Path","Machine") -ne $before) { throw "PATH not restored" }
+$env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+$probe = & "$appPath\app.exe" 'portable-ok'
+if ($LASTEXITCODE -or $probe -ne 'portable-ok') { throw "Standalone app failed after uninstall" }
 Write-Host "Installer, reinstall, $($names.Count) imports, removal and PATH restoration passed."

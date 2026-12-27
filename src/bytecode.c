@@ -249,8 +249,8 @@ bool hjpb_encode(const char *out_path, const HjpbMeta *meta,
     write_u32le(f, src_len);
     fwrite(source, 1, src_len, f);
 
-    fclose(f);
-    return true;
+    bool ok = !ferror(f);
+    return fclose(f)==0 && ok;
 }
 
 // =============================================================================

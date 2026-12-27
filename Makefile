@@ -25,6 +25,7 @@ EXAMPLES_DIR = examples
 
 # ソースファイル
 SOURCES = $(SRC_DIR)/main.c \
+          $(SRC_DIR)/app_bundle.c \
           $(SRC_DIR)/format.c \
           $(SRC_DIR)/dev_cli.c \
           $(SRC_DIR)/lexer.c \
@@ -71,7 +72,14 @@ OBJECTS = $(SOURCES:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 TARGET = nihongo
 
 # デフォルトターゲット
-all: $(BUILD_DIR) $(TARGET)
+APP_HOST = $(dir $(TARGET))hajimu-app-host
+all: $(BUILD_DIR) $(TARGET) $(APP_HOST)
+
+$(BUILD_DIR)/app_main.o: $(SRC_DIR)/main.c $(SRC_DIR)/app_bundle.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -DHAJIMU_APP_HOST -c $< -o $@
+
+$(APP_HOST): $(BUILD_DIR)/app_main.o $(filter-out $(BUILD_DIR)/main.o,$(OBJECTS))
+	$(CC) $^ -o $@ $(LDFLAGS)
 
 # ビルドディレクトリ作成
 $(BUILD_DIR):
@@ -183,7 +191,7 @@ test-package: $(TARGET) test-sha256
 generate-api: $(TARGET)
 	node scripts/generate-api.cjs
 
-test-tooling: $(TARGET)
+test-tooling: $(TARGET) $(APP_HOST)
 	node scripts/generate-api.cjs --check
 	node tests/tooling.test.cjs
 	node tests/developer_cli.test.cjs
@@ -237,7 +245,7 @@ bench: $(TARGET)
 
 # クリーンアップ
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -rf $(BUILD_DIR) $(TARGET) $(APP_HOST)
 	@echo "クリーンアップ完了"
 
 # デバッグビルド
@@ -367,15 +375,17 @@ INCLUDE_DIR  = $(PREFIX)/include/hajimu
 SHARE_DIR    = $(PREFIX)/share/hajimu
 
 # インストール (sudo make install)
-install: $(TARGET)
+install: $(TARGET) $(APP_HOST)
 	@echo "インストール中 → $(BIN_DIR)/hajimu"
 	@mkdir -p $(BIN_DIR)
 	cp $(TARGET) $(BIN_DIR)/hajimu
+	cp $(APP_HOST) $(BIN_DIR)/hajimu-app-host
 	@echo "ヘッダーをインストール中 → $(INCLUDE_DIR)/"
 	@mkdir -p $(INCLUDE_DIR)
 	cp include/hajimu_plugin.h include/hajimu_abi.h include/hajimu_embed.h $(INCLUDE_DIR)/
 	@echo "パッケージ仕様をインストール中 → $(SHARE_DIR)/"
 	@mkdir -p $(SHARE_DIR)/registry $(SHARE_DIR)/schemas
+	cp LICENSE $(SHARE_DIR)/
 	cp registry/index.json registry/index.json.sig registry/public-key.pem $(SHARE_DIR)/registry/
 	@mkdir -p $(SHARE_DIR)/registry/binaries
 	cp registry/binaries/*.hjp $(SHARE_DIR)/registry/binaries/
@@ -389,6 +399,7 @@ install: $(TARGET)
 # アンインストール (sudo make uninstall)
 uninstall:
 	rm -f $(BIN_DIR)/hajimu
+	rm -f $(BIN_DIR)/hajimu-app-host
 	rm -rf $(INCLUDE_DIR)
 	rm -rf $(SHARE_DIR)
 	@echo "アンインストール完了"

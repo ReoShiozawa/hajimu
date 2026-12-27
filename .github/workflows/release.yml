@@ -81,6 +81,8 @@ jobs:
             bash scripts/test-installed-packages.sh macos-arm64
           fi
           cp nihongo nihongo-${{ matrix.suffix }}
+          tar -czf nihongo-${{ matrix.suffix }}.tar.gz nihongo hajimu-app-host LICENSE
+          shasum -a 256 nihongo-${{ matrix.suffix }}.tar.gz > nihongo-${{ matrix.suffix }}.tar.gz.sha256
           shasum -a 256 nihongo-${{ matrix.suffix }} > nihongo-${{ matrix.suffix }}.sha256
           if [ '${{ matrix.suffix }}' = macos-arm64 ]; then
             cp nihongo nihongo-macos
@@ -130,6 +132,8 @@ jobs:
       - name: バイナリをリネーム
         run: |
           cp nihongo nihongo-linux-x64
+          tar -czf nihongo-linux-x64.tar.gz nihongo hajimu-app-host LICENSE
+          sha256sum nihongo-linux-x64.tar.gz > nihongo-linux-x64.tar.gz.sha256
           sha256sum nihongo-linux-x64 > nihongo-linux-x64.sha256
 
       - name: CI アーティファクト保存
@@ -139,11 +143,13 @@ jobs:
           path: |
             nihongo-linux-x64
             nihongo-linux-x64.sha256
+            nihongo-linux-x64.tar.gz
+            nihongo-linux-x64.tar.gz.sha256
       - name: Sign build provenance and SBOM
         if: github.event_name != 'pull_request'
         uses: ./.github/actions/release-integrity
         with:
-          subject-path: nihongo-linux-x64
+          subject-path: nihongo-linux-x64*
           artifact-name: sbom-build-linux
 
 
@@ -208,6 +214,8 @@ jobs:
       - name: NSIS インストーラーを生成
         run: |
           cp -r win/runtime/. win/dist/
+          LC_ALL=C sort -u win/dist/app-runtime.txt win/runtime/app-runtime-ucrt.txt > win/dist/merged-runtime.txt
+          mv win/dist/merged-runtime.txt win/dist/app-runtime.txt
           for f in win/runtime/*.dll win/runtime/openssl.exe; do
             printf 'Delete "$INSTDIR\\%s"\n' "$(basename "$f")"
           done > win/runtime-remove.nsh
@@ -217,7 +225,7 @@ jobs:
       - name: チェックサム生成
         run: |
           cp -R registry win/dist/
-          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe openssl.exe *.dll licenses registry)
+          (cd win/dist && zip -q -r hajimu-windows-x64.zip hajimu.exe hajimu-app-host.exe app-runtime.txt openssl.exe *.dll licenses registry)
           (cd win/dist && for file in hajimu.exe hajimu_setup.exe hajimu-windows-x64.zip; do sha256sum "$file" > "$file.sha256"; done)
 
       - name: CI アーティファクト保存

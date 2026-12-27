@@ -299,6 +299,17 @@ For dependencies, run `hajimu pkg tree` locally, preview registry candidates
 with `hajimu pkg update --dry-run`, then run `hajimu audit` after updating.
 [Browse built-ins and package exports](docs/API_INDEX.md).
 
+### Ship a folder, not a toolchain
+
+Use the release tarball, Windows installer or portable ZIP, or run
+`make install`. The bare interpreter download lacks the app host.
+Run `hajimu build --app main.jp MyApp data.txt`, then launch
+`MyApp/app` (`MyApp\app.exe` on Windows). Ship the entire folder to a
+compatible operating system and CPU. The target does not need Hajimu on
+PATH. This bundles the runtime and source-backed HJPB, not native AOT
+compilation. Additional packages and their system dependencies are not
+automatically collected. See [bundle details](docs/APP_BUNDLE.md).
+
 ### VS Code
 
 The VS Code extension lives in a separate repository:

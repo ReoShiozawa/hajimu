@@ -141,6 +141,17 @@ hajimu test --timeout 30
 整形結果は既定で標準出力に出ます。保存する場合だけ `--write` を付けてください。
 [テストと診断の使い方](docs/DEVELOPMENT_FOUNDATION.md) / [組み込み・パッケージAPI一覧](docs/API_INDEX.md)
 
+## アプリの書き出し
+
+macOS・Linuxは実行環境を含む `.tar.gz` または `make install`、WindowsはインストーラーまたはポータブルZIPを使います。本体単体のダウンロードには専用の起動プログラムが含まれません。
+
+```sh
+hajimu build --app main.jp MyApp data.txt
+./MyApp/app hello
+```
+
+Windowsでは `MyApp\app.exe hello` です。出力フォルダを丸ごと同じOS・CPUの環境に渡します。[同梱範囲・制限](docs/APP_BUNDLE.md)
+
 ## コード例
 
 ### クラス

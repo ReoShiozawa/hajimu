@@ -2,6 +2,7 @@
 build/
 build/*.o
 nihongo
+hajimu-app-host
 nihongo_asan
 nihongo_asan.dSYM/
 dist/
@@ -10,6 +11,7 @@ win/curl-win64/
 win/.curl-setup.*/
 win/.curl-backup.*/
 win/dist/licenses/
+win/dist/app-runtime.txt
 win/dist/hajimu-*.exe
 win/dist/hajimu_setup-*.exe
 

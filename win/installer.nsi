@@ -65,6 +65,8 @@ Section "はじむ言語 (必須)" SecMain
 
     ; ── 実行ファイル ──────────────────────────────────────────
     File "win\dist\hajimu.exe"
+    File "win\dist\hajimu-app-host.exe"
+    File "win\dist\app-runtime.txt"
     SetOutPath "$INSTDIR\registry"
     File /r "registry\*"
     SetOutPath "$INSTDIR"
@@ -123,6 +125,8 @@ SectionEnd
 Section "Uninstall"
     ; ── ファイルの削除 ────────────────────────────────────────
     Delete "$INSTDIR\hajimu.exe"
+    Delete "$INSTDIR\hajimu-app-host.exe"
+    Delete "$INSTDIR\app-runtime.txt"
     Delete "$INSTDIR\libcurl-x64.dll"
     Delete "$INSTDIR\libwinpthread-1.dll"
     !if /FileExists "win\runtime-remove.nsh"
