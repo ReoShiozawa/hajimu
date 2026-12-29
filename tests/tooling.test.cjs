@@ -59,7 +59,9 @@ function client(script, dap=false) {
     const diagnostics=await update(3,imports+'DB.open()\nDB["実行"](null,"select 1",[])\nlet 名前="abc"\n');
     assert.deepEqual(diagnostics.map(d=>d.code),['HJ104']);
     assert.match(diagnostics[0].message,/open\(path\)/);
-    assert.equal((await get(7,'completion',1,3)).length,32);
+    const completions=await get(7,'completion',1,3);
+    const sqliteNames=require('../scripts/package-api.json').hajimu_sqlite;
+    assert.deepEqual(completions.map(item=>item.label).sort(),[...sqliteNames].sort());
     assert.match((await get(8,'hover',2,5)).contents.value,/実行\(db, sql, params\)/);
     assert.match((await get(9,'hover',3,5)).contents.value,/string/);
     assert.deepEqual(await update(4,imports+'fn local(DB):\n  DB.open()\nend\nDB.open(...args)\n'),[]);
