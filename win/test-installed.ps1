@@ -29,7 +29,9 @@ Set-Content $appSource 'print(引数[0])' -Encoding utf8NoBOM
 Run-Hajimu build --app $appSource $appPath
 Remove-Item $appSource
 $index = Get-Content "$dir\registry\index.json" -Raw -Encoding utf8 | ConvertFrom-Json
-$names = @($index.packages.psobject.Properties.Name)
+$names = @($index.packages.psobject.Properties | Where-Object {
+  $null -eq $_.Value.targets -or $_.Value.targets -contains "windows-x64"
+} | ForEach-Object { $_.Name })
 if ($names.Count -lt 25) { throw "Incomplete registry" }
 foreach ($name in $names) {
   $hash = $index.packages.$name.'windows-x64'

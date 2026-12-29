@@ -36,6 +36,6 @@ if [[ -f "$MINGW_PREFIX/bin/SDL3.dll" ]]; then collect "$MINGW_PREFIX/bin/SDL3.d
 while read -r hash; do
   [[ "$hash" =~ ^[a-f0-9]{64}$ ]]
   collect "registry/binaries/$hash.hjp"
-done < <(jq -r '.packages[]["windows-x64"]' registry/index.json | tr -d '\r')
+done < <(jq -r '.packages[] | select(.targets == null or (.targets | index("windows-x64") != null)) | .["windows-x64"]' registry/index.json | tr -d '\r')
 sort -u -o "$out/licenses/runtime/packages.txt" "$out/licenses/runtime/packages.txt"
 ls "$out"

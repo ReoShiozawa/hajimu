@@ -55,7 +55,6 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `正弦`, `sin` | 1 |  |
 | `余弦`, `cos` | 1 |  |
 | `正接`, `tan` | 1 |  |
-| `逆正接2`, `アークタンジェント2`, `atan2` | 2 |  |
 | `対数`, `log` | 1 |  |
 | `常用対数`, `log10` | 1 |  |
 | `乱数整数`, `random_int`, `randint` | 2 |  |
@@ -150,11 +149,8 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `キー`, `keys` | 1 |  |
 | `値一覧`, `values` | 1 |  |
 | `含む`, `has` | 2 |  |
-| `含まない`, `not_contains` | 2 |  |
 | `分割`, `split` | 2 |  |
 | `結合`, `join` | 2 |  |
-| `Scratchリスト内容`, `scratch_list_contents` | 1 |  |
-| `項目番号`, `item_number` | 2 |  |
 | `検索`, `find` | 2 |  |
 | `置換`, `replace` | 3 |  |
 | `大文字`, `upper` | 1 |  |
