@@ -580,9 +580,9 @@ Discord Gateway・REST APIプラグイン (259)
 - `見出し`, `返信`, `退出時`, `音声キュー`, `音声スキップ`, `音声ループ`, `音声一時停止`, `音声停止`
 - `音声再生`, `音声再開`, `音声音量`
 
-### [hajimu_sqlite v0.3.2](https://github.com/ReoShiozawa/hajimu_sqlite/tree/45fe103b3a2736061844b9e816ffa7f280530d72)
+### [hajimu_sqlite v0.4.0](https://github.com/ReoShiozawa/hajimu_sqlite/tree/91e8a66cfeb28d1ff0c9bf88879d47de5c5c545b)
 
-SQLiteの接続・SQL実行 (32)
+カーソルによる逐次取得、マイグレーション、セーブポイント、実行時間制限、エラー分類 (62)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -601,11 +601,26 @@ SQLiteの接続・SQL実行 (32)
 | `一括実行` | `execute_many` | `(db, sql, rows)` |
 | `待機時間` | `timeout` | `(db, ms)` |
 | `閉じる` | `close` | `(db)` |
+| `実行時間制限` | `query_timeout` | `(db, ms)` |
+| `移行版` | `migration_version` | `(db)` |
+| `移行` | `migrate` | `(db, version, statements)` |
+| `列名` | `columns` | `(db, sql, params)` |
+| `カーソル` | `cursor` | `(db, sql, params)` |
+| `カーソル列名` | `cursor_columns` | `(cursor)` |
+| `行取得` | `fetch` | `(cursor, count)` |
+| `カーソルを閉じる` | `close_cursor` | `(cursor)` |
+| `取引中` | `in_transaction` | `(db)` |
+| `保存点` | `savepoint` | `(db, name)` |
+| `保存点に戻す` | `rollback_to` | `(db, name)` |
+| `保存点解放` | `release_savepoint` | `(db, name)` |
+| `エラー情報` | `error_info` | `()` |
+| `エラー種別` | `error_kind` | `()` |
+| `エラーコード` | `error_code` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_postgres v0.3.2](https://github.com/ReoShiozawa/hajimu_postgres/tree/b0fe509890198fcdf19193f5f15dc87bd4045709)
+### [hajimu_postgres v0.4.0](https://github.com/ReoShiozawa/hajimu_postgres/tree/45ae49251ae916a6230d56e7b072bb8cc5842726)
 
-PostgreSQLの接続・SQL実行 (26)
+CSV COPY、接続プール、再接続、カーソル、SQLSTATEと型OIDの取得 (72)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -621,11 +636,34 @@ PostgreSQLの接続・SQL実行 (26)
 | `一括実行` | `execute_many` | `(db, sql, rows)` |
 | `待機時間` | `timeout` | `(db, ms)` |
 | `閉じる` | `close` | `(db)` |
+| `接続状態` | `connection_status` | `(db)` |
+| `疎通確認` | `ping` | `(db)` |
+| `再接続` | `reconnect` | `(db)` |
+| `プール作成` | `pool_create` | `(conninfo, limit)` |
+| `貸出` | `pool_acquire` | `(pool)` |
+| `返却` | `pool_release` | `(pool, db)` |
+| `プール状態` | `pool_stats` | `(pool)` |
+| `プールを閉じる` | `pool_close` | `(pool)` |
+| `列型OID` | `column_types` | `(db, sql, params)` |
+| `COPY入力` | `copy_in` | `(db, table, csv)` |
+| `COPY出力` | `copy_out` | `(db, sql)` |
+| `列名` | `columns` | `(db, sql, params)` |
+| `カーソル` | `cursor` | `(db, sql, params)` |
+| `カーソル列名` | `cursor_columns` | `(cursor)` |
+| `行取得` | `fetch` | `(cursor, count)` |
+| `カーソルを閉じる` | `close_cursor` | `(cursor)` |
+| `取引中` | `in_transaction` | `(db)` |
+| `保存点` | `savepoint` | `(db, name)` |
+| `保存点に戻す` | `rollback_to` | `(db, name)` |
+| `保存点解放` | `release_savepoint` | `(db, name)` |
+| `エラー情報` | `error_info` | `()` |
+| `エラー種別` | `error_kind` | `()` |
+| `エラーコード` | `error_code` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_image v0.3.2](https://github.com/ReoShiozawa/hajimu_image/tree/fd6095542e2679a6206f40c9df87154d6b5fa6d4)
+### [hajimu_image v0.4.0](https://github.com/ReoShiozawa/hajimu_image/tree/e9c62d3eeff1b106a61c55ac66028314cfd3a4cc)
 
-PNG/JPEGの作成・変換・拡縮 (44)
+RGBA・画像バイト列の相互変換、文字と図形描画、任意角度の回転、輪郭抽出 (76)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -650,11 +688,27 @@ PNG/JPEGの作成・変換・拡縮 (44)
 | `ぼかし` | `blur` | `(image, sigma)` |
 | `画素` | `pixel` | `(image, x, y)` |
 | `画素設定` | `set_pixel` | `(image, x, y, color)` |
+| `二値化` | `threshold` | `(image, level)` |
+| `輪郭抽出` | `edge` | `(image, radius)` |
+| `色空間変換` | `convert_color` | `(image, space)` |
+| `文字描画` | `draw_text` | `(image, x, y, text, sizePx, color)` |
+| `任意回転` | `rotate_free` | `(image, degrees, background)` |
+| `直線` | `line` | `(image, x1, y1, x2, y2, color, thickness)` |
+| `矩形` | `rectangle` | `(image, x, y, width, height, color, thickness)` |
+| `塗り矩形` | `fill_rectangle` | `(image, x, y, width, height, color)` |
+| `円` | `circle` | `(image, x, y, radius, color, thickness)` |
+| `塗り円` | `fill_circle` | `(image, x, y, radius, color)` |
+| `配列読込` | `load_bytes` | `(bytes)` |
+| `配列保存` | `encode` | `(image, format)` |
+| `品質配列保存` | `encode_quality` | `(image, format, quality)` |
+| `画素配列` | `to_rgba` | `(image)` |
+| `画素配列作成` | `from_rgba` | `(width, height, bytes)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_plot v0.3.2](https://github.com/ReoShiozawa/hajimu_plot/tree/00cfca6f9ddcc6cdfc3f0c3ec9eb23a9ff46e3c2)
+### [hajimu_plot v0.4.0](https://github.com/ReoShiozawa/hajimu_plot/tree/18db3a6c63ff87331d98d2a8037fa344c159ff51)
 
-SVG/PNGグラフ、軸名付き散布図 (14)
+表からの直接描画、対数軸、箱ひげ図、ヒートマップ、誤差棒、配色とフォント設定 (20)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -664,11 +718,14 @@ SVG/PNGグラフ、軸名付き散布図 (14)
 | `度数分布` | `histogram` | `(values, bins, path)` |
 | `軸付き散布図` | `scatter_axes` | `(x, y, title, xlabel, ylabel, path)` |
 | `複数系列` | `series` | `(series, title, path)` |
+| `表グラフ` | `chart_frame` | `(table, kind, xName, yNames, options, path)` |
+| `グラフ` | `chart` | `(kind, series, options, path)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_dataframe v0.3.2](https://github.com/ReoShiozawa/hajimu_dataframe/tree/73d8750eb4e2c8fc3f26432fdca28874fe43a85b)
+### [hajimu_dataframe v0.4.0](https://github.com/ReoShiozawa/hajimu_dataframe/tree/8b244f2712410e89ac3f37c974590f96b4e652be)
 
-表の結合・欠損処理・ピボット集計 (30)
+名前付き列、型・日付変換、計算列、集計、CSV分割読み込みとSQLite連携 (70)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -686,11 +743,31 @@ SVG/PNGグラフ、軸名付き散布図 (14)
 | `統計` | `describe` | `(rows, col)` |
 | `CSV読込` | `read_csv` | `(path)` |
 | `CSV保存` | `write_csv` | `(rows, path)` |
+| `結果表` | `from_query` | `(info)` |
+| `計算列` | `compute_column` | `(t,newName,leftName,op,right)` |
+| `名前抽出` | `filter_named` | `(t,name,op,value)` |
+| `CSV開く` | `open_csv` | `(path)` |
+| `CSV分割読込` | `read_csv_chunk` | `(handle,n)` |
+| `CSV閉じる` | `close_csv` | `(handle)` |
+| `列名` | `columns` | `(t)` |
+| `型情報` | `schema` | `(t)` |
+| `日付型情報` | `date_schema` | `(t)` |
+| `日付要素` | `date_part` | `(t,newName,column,part)` |
+| `日付加算` | `date_add` | `(t,newName,column,days)` |
+| `日付差` | `date_diff` | `(t,newName,endColumn,startColumn)` |
+| `名前列` | `named_column` | `(t,name)` |
+| `名前選択` | `select_names` | `(t,names)` |
+| `行列化` | `to_matrix` | `(t,names)` |
+| `型変換` | `cast` | `(t,name,type)` |
+| `集計` | `aggregate` | `(t,keys,specs)` |
+| `SQLite保存` | `write_sqlite` | `(t,path,table)` |
+| `SQLite読込` | `read_sqlite` | `(path,table)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_test v0.3.1](https://github.com/ReoShiozawa/hajimu_test/tree/12dc9731dea945feddf656ff23fdfff84e31e093)
+### [hajimu_test v0.4.0](https://github.com/ReoShiozawa/hajimu_test/tree/5d9d832e5ae15b6e3831c8a10b087fbdfed717c5)
 
-テストの判定、集計、JUnit XML出力 (20)
+辞書比較、差分の経路表示、相対誤差、JUnitへの位置記録とCLI用テスト例 (28)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -703,11 +780,15 @@ SVG/PNGグラフ、軸名付き散布図 (14)
 | `全合格` | `passed` | `()` |
 | `結果保存` | `junit` | `(path)` |
 | `初期化` | `reset` | `()` |
+| `相対近似` | `close` | `(name, actual, expected, absolute, relative)` |
+| `失敗詳細` | `failures` | `()` |
+| `検証位置` | `location` | `(file, line)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_zip v0.3.1](https://github.com/ReoShiozawa/hajimu_zip/tree/97aae2b58478c59faebd2eb0ffc4b3264540d648)
+### [hajimu_zip v0.4.0](https://github.com/ReoShiozawa/hajimu_zip/tree/52c66a7f8194183737c4f20a3ffe9a645209e79c)
 
-ZIP作成と指定ファイルの展開 (12)
+フォルダー圧縮、展開容量制限、一括展開と中断、既存ZIPを残す別名編集 (28)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -716,22 +797,52 @@ ZIP作成と指定ファイルの展開 (12)
 | `一覧` | `list` | `(path)` |
 | `読込` | `read_text` | `(path, name)` |
 | `展開` | `extract` | `(path, name, dest)` |
+| `フォルダー圧縮` | `pack_dir` | `(path, sourceDirectory, level)` |
+| `展開開始` | `extract_begin` | `(path, newDirectory, maxBytes)` |
+| `展開続行` | `extract_step` | `(handle)` |
+| `展開中断` | `extract_cancel` | `(handle)` |
+| `編集保存` | `revise` | `(path, newZip, additions, removals)` |
+| `一括展開` | `extract_all` | `(path, newDirectory)` |
+| `制限展開` | `extract_limited` | `(path, newDirectory, maxBytes)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_python v0.3.2](https://github.com/ReoShiozawa/hajimu_python/tree/fbcd6aba883a1131814ffd75d2a67c4d7cb6ccf4)
+### [hajimu_python v0.4.0](https://github.com/ReoShiozawa/hajimu_python/tree/ccb9834ec523a5271c0c61593c066a1969e541be)
 
-CPython関数呼び出し (8)
+Pythonオブジェクトの保持・解放、属性とメソッド、仮想環境、NumPyと例外詳細 (52)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
 | `呼出` | `call` | `(module, function, args)` |
 | `名前付き呼出` | `call_kw` | `(module, function, args, kwargs)` |
 | `版` | `version` | `()` |
+| `環境診断` | `diagnose` | `()` |
+| `サイトパッケージ指定` | `use_site_packages` | `(absolute_path)` |
+| `参照引数` | `ref_arg` | `(id)` |
+| `一括解放` | `release_all` | `()` |
+| `例外詳細` | `last_exception` | `()` |
+| `保持` | `hold` | `(value)` |
+| `値` | `value` | `(id)` |
+| `解放` | `release` | `(id)` |
+| `配列化` | `to_list` | `(id)` |
+| `保持呼出` | `call_ref` | `(module, function, args)` |
+| `名前付き保持呼出` | `call_kw_ref` | `(module, function, args, kwargs)` |
+| `メソッド` | `method` | `(id, name, args)` |
+| `名前付きメソッド` | `method_kw` | `(id, name, args, kwargs)` |
+| `保持メソッド` | `method_ref` | `(id, name, args)` |
+| `名前付き保持メソッド` | `method_kw_ref` | `(id, name, args, kwargs)` |
+| `属性取得` | `get_attr` | `(id, name)` |
+| `属性保持` | `get_attr_ref` | `(id, name)` |
+| `属性設定` | `set_attr` | `(id, name, value)` |
+| `要素取得` | `get_item` | `(id, key)` |
+| `要素保持` | `get_item_ref` | `(id, key)` |
+| `要素設定` | `set_item` | `(id, key, value)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_ml v0.2.1](https://github.com/ReoShiozawa/hajimu_ml/tree/1bae03d037184a8d01947b4c59f43d737256ed25)
+### [hajimu_ml v0.3.0](https://github.com/ReoShiozawa/hajimu_ml/tree/0e63ccb44b21db492f9eb94939b673dcac7bf710)
 
-標準化、単回帰、k近傍分類、回帰・分類評価 (22)
+分割・交差検証、分類と回帰、決定木・ランダムフォレスト、PCA、k-means、モデル保存 (62)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -745,11 +856,31 @@ CPython関数呼び出し (8)
 | `正解率` | `accuracy` | `(actual, predicted)` |
 | `平均絶対誤差` | `mae` | `(actual, predicted)` |
 | `決定係数` | `r2` | `(actual, predicted)` |
+| `決定木学習` | `tree_fit` | `(X,y,depth)` |
+| `ランダムフォレスト学習` | `random_forest_fit` | `(X,y,trees,depth,seed)` |
+| `回帰木学習` | `regression_tree_fit` | `(X,y,depth)` |
+| `回帰森林学習` | `regression_forest_fit` | `(X,y,trees,depth,seed)` |
+| `交差検証` | `cross_validate` | `(X,y,folds,seed,spec)` |
+| `主成分分析` | `pca_fit` | `(X,k)` |
+| `主成分変換` | `pca_transform` | `(model,X)` |
+| `主成分逆変換` | `pca_inverse_transform` | `(model,Z)` |
+| `寄与率` | `pca_explained_variance_ratio` | `(model)` |
+| `モデル保存` | `save_model` | `(model,path)` |
+| `モデル読込` | `load_model` | `(path)` |
+| `重心分類学習` | `centroid_fit` | `(X,y)` |
+| `平均法学習` | `kmeans_fit` | `(X,k,maxSteps)` |
+| `訓練分割` | `train_test_split` | `(X,y,testCount,seed)` |
+| `リッジ回帰` | `ridge_fit` | `(X,y,lambda)` |
+| `ロジスティック回帰` | `logistic_fit` | `(X,y,steps,rate)` |
+| `一括予測` | `predict_batch` | `(model,X)` |
+| `確率予測` | `predict_proba` | `(model,X)` |
+| `二値評価` | `binary_report` | `(actual,predicted)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_serial v0.2.1](https://github.com/ReoShiozawa/hajimu_serial/tree/bdeb6e08fc32458c85917a855ab78b4f9778b874)
+### [hajimu_serial v0.3.0](https://github.com/ReoShiozawa/hajimu_serial/tree/4093cb063c99e18f29546ba04d0124aada149bae)
 
-シリアルポートの送受信 (14)
+デバイス一覧、通信設定、行と固定長の受信、部分送信の再開と切断検知 (34)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -759,31 +890,51 @@ CPython関数呼び出し (8)
 | `閉じる` | `close` | `(port)` |
 | `バイト送信` | `send_bytes` | `(port, bytes)` |
 | `バイト受信` | `receive_bytes` | `(port, timeoutMs)` |
+| `行受信` | `read_line` | `(port, timeoutMs)` |
+| `固定長受信` | `read_exact` | `(port, n, timeoutMs)` |
+| `受信可能数` | `available` | `(port)` |
+| `受信破棄` | `discard_input` | `(port)` |
+| `デバイス一覧` | `list_devices` | `()` |
+| `設定して開く` | `open_config` | `(path, baud, parity, stops)` |
+| `接続中` | `is_connected` | `(port)` |
+| `送信完了待機` | `wait_sent` | `(port, timeoutMs)` |
+| `全バイト送信` | `send_all` | `(port, bytes, timeout_ms, offset?)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_camera v0.2.1](https://github.com/ReoShiozawa/hajimu_camera/tree/139043b4be926063e75240d76e75085dc9927a9a)
+### [hajimu_camera v0.3.0](https://github.com/ReoShiozawa/hajimu_camera/tree/d53bec1cb221891128285889d131686f1b4dbef1)
 
-FFmpegによるカメラの静止画保存 (6)
+連続フレーム取得、デバイス一覧、FPS・解像度指定、時間制限付きのMP4録画 (20)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
 | `撮影` | `capture` | `(device, path)` |
 | `指定撮影` | `capture_fit` | `(device, path, width, height)` |
+| `録画` | `record` | `(device, path, seconds)` |
+| `指定録画` | `record_fit` | `(device, path, seconds, width, height, fps)` |
+| `カメラ一覧` | `list_devices` | `()` |
+| `開始` | `open` | `(device, width, height, fps)` |
+| `次フレーム` | `read_frame` | `(stream)` |
+| `閉じる` | `close` | `(stream)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_pdf v0.2.1](https://github.com/ReoShiozawa/hajimu_pdf/tree/57f2e4c8c6c1f63a875fa1654555a6b83fa2ba09)
+### [hajimu_pdf v0.3.0](https://github.com/ReoShiozawa/hajimu_pdf/tree/ef868245a908c123be313a1516a3fcff139f8faf)
 
-A4 PDF帳票の生成 (6)
+PNGと表の埋め込み、改ページ、用紙・フォント設定、座標指定と罫線 (12)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
 | `作成` | `write` | `(path, lines)` |
 | `帳票` | `report` | `(path, title, lines)` |
+| `複合帳票` | `rich_report` | `(path, title, blocks)` |
+| `配置帳票` | `layout_report` | `(path, title, options, blocks)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_browser v0.2.1](https://github.com/ReoShiozawa/hajimu_browser/tree/055e04c032d3d7d68dc113ba4645035ec39df68b)
+### [hajimu_browser v0.3.0](https://github.com/ReoShiozawa/hajimu_browser/tree/bef8355d3920855c5996e76aae174b3b98c0b34d)
 
-ローカルWebDriverによるブラウザ操作 (22)
+操作可能待機、画面保存、タブ・フレーム、ヘッドレス起動と要素状態の取得 (62)
 
 | 日本語 | English | 引数 / Parameters |
 |---|---|---|
@@ -797,4 +948,24 @@ A4 PDF帳票の生成 (6)
 | `要素待機` | `wait_for` | `(session, css, timeoutMs)` |
 | `クリア` | `clear` | `(session, css)` |
 | `現在URL` | `current_url` | `(session)` |
+| `ヘッドレス開始` | `start_headless` | `(port)` |
+| `要素数` | `count` | `(session, css)` |
+| `属性` | `attribute` | `(session, css, name)` |
+| `入力値` | `value` | `(session, css)` |
+| `有効` | `is_enabled` | `(session, css)` |
+| `選択済み` | `is_selected` | `(session, css)` |
+| `戻る` | `back` | `(session)` |
+| `進む` | `forward` | `(session)` |
+| `再読み込み` | `refresh` | `(session)` |
+| `スクリーンショット` | `screenshot` | `(session, path)` |
+| `タブ一覧` | `tabs` | `(session)` |
+| `現在タブ` | `current_tab` | `(session)` |
+| `新規タブ` | `new_tab` | `(session)` |
+| `タブ切替` | `switch_tab` | `(session, id)` |
+| `タブを閉じる` | `close_tab` | `(session)` |
+| `フレーム切替` | `switch_frame` | `(session, css)` |
+| `親フレーム` | `parent_frame` | `(session)` |
+| `最上位フレーム` | `default_content` | `(session)` |
+| `操作可能待機` | `wait_clickable` | `(session, css, timeoutMs)` |
+| `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |

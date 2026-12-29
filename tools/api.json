@@ -5925,35 +5925,65 @@
       "functions": {}
     },
     "hajimu_sqlite": {
-      "version": "0.3.2",
-      "description": "SQLiteの接続・SQL実行",
+      "version": "0.4.0",
+      "description": "カーソルによる逐次取得、マイグレーション、セーブポイント、実行時間制限、エラー分類",
       "names": [
         "CSV出力",
         "backup",
         "begin",
         "close",
+        "close_cursor",
+        "columns",
         "commit",
+        "cursor",
+        "cursor_columns",
+        "error_code",
+        "error_info",
+        "error_kind",
         "execute_many",
         "export_csv",
+        "fetch",
+        "in_transaction",
         "last_error",
         "last_id",
+        "migrate",
+        "migration_version",
         "open",
         "open_readonly",
         "page",
         "page_info",
         "query",
         "query_info",
+        "query_timeout",
+        "release_savepoint",
         "rollback",
+        "rollback_to",
+        "savepoint",
         "timeout",
         "エラー",
+        "エラーコード",
+        "エラー情報",
+        "エラー種別",
+        "カーソル",
+        "カーソルを閉じる",
+        "カーソル列名",
         "バックアップ",
         "ページ取得",
         "一括実行",
+        "保存点",
+        "保存点に戻す",
+        "保存点解放",
+        "列名",
+        "取引中",
         "取消",
         "実行",
+        "実行時間制限",
         "待機時間",
         "最終ID",
         "確定",
+        "移行",
+        "移行版",
+        "行取得",
         "詳細ページ",
         "詳細実行",
         "読取専用",
@@ -6202,6 +6232,246 @@
             "閉じる"
           ]
         },
+        "実行時間制限": {
+          "min": 2,
+          "max": 2,
+          "args": "db, ms",
+          "aliases": [
+            "query_timeout"
+          ]
+        },
+        "query_timeout": {
+          "min": 2,
+          "max": 2,
+          "args": "db, ms",
+          "aliases": [
+            "実行時間制限"
+          ]
+        },
+        "移行版": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "migration_version"
+          ]
+        },
+        "migration_version": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "移行版"
+          ]
+        },
+        "移行": {
+          "min": 3,
+          "max": 3,
+          "args": "db, version, statements",
+          "aliases": [
+            "migrate"
+          ]
+        },
+        "migrate": {
+          "min": 3,
+          "max": 3,
+          "args": "db, version, statements",
+          "aliases": [
+            "移行"
+          ]
+        },
+        "列名": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "columns"
+          ]
+        },
+        "columns": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "列名"
+          ]
+        },
+        "カーソル": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "cursor"
+          ]
+        },
+        "cursor": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "カーソル"
+          ]
+        },
+        "カーソル列名": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "cursor_columns"
+          ]
+        },
+        "cursor_columns": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "カーソル列名"
+          ]
+        },
+        "行取得": {
+          "min": 2,
+          "max": 2,
+          "args": "cursor, count",
+          "aliases": [
+            "fetch"
+          ]
+        },
+        "fetch": {
+          "min": 2,
+          "max": 2,
+          "args": "cursor, count",
+          "aliases": [
+            "行取得"
+          ]
+        },
+        "カーソルを閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "close_cursor"
+          ]
+        },
+        "close_cursor": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "カーソルを閉じる"
+          ]
+        },
+        "取引中": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "in_transaction"
+          ]
+        },
+        "in_transaction": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "取引中"
+          ]
+        },
+        "保存点": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "savepoint"
+          ]
+        },
+        "savepoint": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点"
+          ]
+        },
+        "保存点に戻す": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "rollback_to"
+          ]
+        },
+        "rollback_to": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点に戻す"
+          ]
+        },
+        "保存点解放": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "release_savepoint"
+          ]
+        },
+        "release_savepoint": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点解放"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
+        "エラー種別": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_kind"
+          ]
+        },
+        "error_kind": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー種別"
+          ]
+        },
+        "エラーコード": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_code"
+          ]
+        },
+        "error_code": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラーコード"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -6221,33 +6491,79 @@
       }
     },
     "hajimu_postgres": {
-      "version": "0.3.2",
-      "description": "PostgreSQLの接続・SQL実行",
+      "version": "0.4.0",
+      "description": "CSV COPY、接続プール、再接続、カーソル、SQLSTATEと型OIDの取得",
       "names": [
+        "COPY入力",
+        "COPY出力",
         "CSV出力",
         "begin",
         "close",
+        "close_cursor",
+        "column_types",
+        "columns",
         "commit",
         "connect",
+        "connection_status",
+        "copy_in",
+        "copy_out",
+        "cursor",
+        "cursor_columns",
+        "error_code",
+        "error_info",
+        "error_kind",
         "execute_many",
         "export_csv",
+        "fetch",
+        "in_transaction",
         "last_error",
         "page",
         "page_info",
+        "ping",
+        "pool_acquire",
+        "pool_close",
+        "pool_create",
+        "pool_release",
+        "pool_stats",
         "query",
         "query_info",
+        "reconnect",
+        "release_savepoint",
         "rollback",
+        "rollback_to",
+        "savepoint",
         "timeout",
         "エラー",
+        "エラーコード",
+        "エラー情報",
+        "エラー種別",
+        "カーソル",
+        "カーソルを閉じる",
+        "カーソル列名",
+        "プールを閉じる",
+        "プール作成",
+        "プール状態",
         "ページ取得",
         "一括実行",
+        "保存点",
+        "保存点に戻す",
+        "保存点解放",
+        "再接続",
+        "列名",
+        "列型OID",
+        "取引中",
         "取消",
         "実行",
         "待機時間",
         "接続",
+        "接続状態",
+        "疎通確認",
         "確定",
+        "行取得",
         "詳細ページ",
         "詳細実行",
+        "貸出",
+        "返却",
         "閉じる",
         "開始"
       ],
@@ -6444,6 +6760,374 @@
             "閉じる"
           ]
         },
+        "接続状態": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "connection_status"
+          ]
+        },
+        "connection_status": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "接続状態"
+          ]
+        },
+        "疎通確認": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "ping"
+          ]
+        },
+        "ping": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "疎通確認"
+          ]
+        },
+        "再接続": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "reconnect"
+          ]
+        },
+        "reconnect": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "再接続"
+          ]
+        },
+        "プール作成": {
+          "min": 2,
+          "max": 2,
+          "args": "conninfo, limit",
+          "aliases": [
+            "pool_create"
+          ]
+        },
+        "pool_create": {
+          "min": 2,
+          "max": 2,
+          "args": "conninfo, limit",
+          "aliases": [
+            "プール作成"
+          ]
+        },
+        "貸出": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "pool_acquire"
+          ]
+        },
+        "pool_acquire": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "貸出"
+          ]
+        },
+        "返却": {
+          "min": 2,
+          "max": 2,
+          "args": "pool, db",
+          "aliases": [
+            "pool_release"
+          ]
+        },
+        "pool_release": {
+          "min": 2,
+          "max": 2,
+          "args": "pool, db",
+          "aliases": [
+            "返却"
+          ]
+        },
+        "プール状態": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "pool_stats"
+          ]
+        },
+        "pool_stats": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "プール状態"
+          ]
+        },
+        "プールを閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "pool_close"
+          ]
+        },
+        "pool_close": {
+          "min": 1,
+          "max": 1,
+          "args": "pool",
+          "aliases": [
+            "プールを閉じる"
+          ]
+        },
+        "列型OID": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "column_types"
+          ]
+        },
+        "column_types": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "列型OID"
+          ]
+        },
+        "COPY入力": {
+          "min": 3,
+          "max": 3,
+          "args": "db, table, csv",
+          "aliases": [
+            "copy_in"
+          ]
+        },
+        "copy_in": {
+          "min": 3,
+          "max": 3,
+          "args": "db, table, csv",
+          "aliases": [
+            "COPY入力"
+          ]
+        },
+        "COPY出力": {
+          "min": 2,
+          "max": 2,
+          "args": "db, sql",
+          "aliases": [
+            "copy_out"
+          ]
+        },
+        "copy_out": {
+          "min": 2,
+          "max": 2,
+          "args": "db, sql",
+          "aliases": [
+            "COPY出力"
+          ]
+        },
+        "列名": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "columns"
+          ]
+        },
+        "columns": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "列名"
+          ]
+        },
+        "カーソル": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "cursor"
+          ]
+        },
+        "cursor": {
+          "min": 3,
+          "max": 3,
+          "args": "db, sql, params",
+          "aliases": [
+            "カーソル"
+          ]
+        },
+        "カーソル列名": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "cursor_columns"
+          ]
+        },
+        "cursor_columns": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "カーソル列名"
+          ]
+        },
+        "行取得": {
+          "min": 2,
+          "max": 2,
+          "args": "cursor, count",
+          "aliases": [
+            "fetch"
+          ]
+        },
+        "fetch": {
+          "min": 2,
+          "max": 2,
+          "args": "cursor, count",
+          "aliases": [
+            "行取得"
+          ]
+        },
+        "カーソルを閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "close_cursor"
+          ]
+        },
+        "close_cursor": {
+          "min": 1,
+          "max": 1,
+          "args": "cursor",
+          "aliases": [
+            "カーソルを閉じる"
+          ]
+        },
+        "取引中": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "in_transaction"
+          ]
+        },
+        "in_transaction": {
+          "min": 1,
+          "max": 1,
+          "args": "db",
+          "aliases": [
+            "取引中"
+          ]
+        },
+        "保存点": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "savepoint"
+          ]
+        },
+        "savepoint": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点"
+          ]
+        },
+        "保存点に戻す": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "rollback_to"
+          ]
+        },
+        "rollback_to": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点に戻す"
+          ]
+        },
+        "保存点解放": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "release_savepoint"
+          ]
+        },
+        "release_savepoint": {
+          "min": 2,
+          "max": 2,
+          "args": "db, name",
+          "aliases": [
+            "保存点解放"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
+        "エラー種別": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_kind"
+          ]
+        },
+        "error_kind": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー種別"
+          ]
+        },
+        "エラーコード": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_code"
+          ]
+        },
+        "error_code": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラーコード"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -6463,52 +7147,84 @@
       }
     },
     "hajimu_image": {
-      "version": "0.3.2",
-      "description": "PNG/JPEGの作成・変換・拡縮",
+      "version": "0.4.0",
+      "description": "RGBA・画像バイト列の相互変換、文字と図形描画、任意角度の回転、輪郭抽出",
       "names": [
         "adjust",
         "auto_orient",
         "blur",
+        "circle",
         "clone",
         "close",
         "composite",
+        "convert_color",
         "create",
         "crop",
+        "draw_text",
+        "edge",
+        "encode",
+        "encode_quality",
+        "error_info",
+        "fill_circle",
+        "fill_rectangle",
         "fit",
         "flip",
         "flop",
+        "from_rgba",
         "grayscale",
         "last_error",
+        "line",
         "load",
+        "load_bytes",
         "pixel",
+        "rectangle",
         "resize",
         "rotate",
+        "rotate_free",
         "save",
         "save_quality",
         "set_pixel",
         "size",
         "strip",
+        "threshold",
+        "to_rgba",
         "ぼかし",
         "エラー",
+        "エラー情報",
         "グレー",
         "サイズ",
         "上下反転",
+        "二値化",
         "付加情報削除",
+        "任意回転",
         "作成",
         "保存",
+        "円",
         "切抜",
         "合成",
         "向き補正",
         "品質保存",
+        "品質配列保存",
         "回転",
+        "塗り円",
+        "塗り矩形",
         "左右反転",
         "拡縮",
+        "文字描画",
         "明度調整",
         "画素",
         "画素設定",
+        "画素配列",
+        "画素配列作成",
+        "直線",
+        "矩形",
         "縮小",
+        "色空間変換",
         "複製",
         "読込",
+        "輪郭抽出",
+        "配列保存",
+        "配列読込",
         "閉じる"
       ],
       "functions": {
@@ -6848,6 +7564,262 @@
             "画素設定"
           ]
         },
+        "二値化": {
+          "min": 2,
+          "max": 2,
+          "args": "image, level",
+          "aliases": [
+            "threshold"
+          ]
+        },
+        "threshold": {
+          "min": 2,
+          "max": 2,
+          "args": "image, level",
+          "aliases": [
+            "二値化"
+          ]
+        },
+        "輪郭抽出": {
+          "min": 2,
+          "max": 2,
+          "args": "image, radius",
+          "aliases": [
+            "edge"
+          ]
+        },
+        "edge": {
+          "min": 2,
+          "max": 2,
+          "args": "image, radius",
+          "aliases": [
+            "輪郭抽出"
+          ]
+        },
+        "色空間変換": {
+          "min": 2,
+          "max": 2,
+          "args": "image, space",
+          "aliases": [
+            "convert_color"
+          ]
+        },
+        "convert_color": {
+          "min": 2,
+          "max": 2,
+          "args": "image, space",
+          "aliases": [
+            "色空間変換"
+          ]
+        },
+        "文字描画": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, text, sizePx, color",
+          "aliases": [
+            "draw_text"
+          ]
+        },
+        "draw_text": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, text, sizePx, color",
+          "aliases": [
+            "文字描画"
+          ]
+        },
+        "任意回転": {
+          "min": 3,
+          "max": 3,
+          "args": "image, degrees, background",
+          "aliases": [
+            "rotate_free"
+          ]
+        },
+        "rotate_free": {
+          "min": 3,
+          "max": 3,
+          "args": "image, degrees, background",
+          "aliases": [
+            "任意回転"
+          ]
+        },
+        "直線": {
+          "min": 7,
+          "max": 7,
+          "args": "image, x1, y1, x2, y2, color, thickness",
+          "aliases": [
+            "line"
+          ]
+        },
+        "line": {
+          "min": 7,
+          "max": 7,
+          "args": "image, x1, y1, x2, y2, color, thickness",
+          "aliases": [
+            "直線"
+          ]
+        },
+        "矩形": {
+          "min": 7,
+          "max": 7,
+          "args": "image, x, y, width, height, color, thickness",
+          "aliases": [
+            "rectangle"
+          ]
+        },
+        "rectangle": {
+          "min": 7,
+          "max": 7,
+          "args": "image, x, y, width, height, color, thickness",
+          "aliases": [
+            "矩形"
+          ]
+        },
+        "塗り矩形": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, width, height, color",
+          "aliases": [
+            "fill_rectangle"
+          ]
+        },
+        "fill_rectangle": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, width, height, color",
+          "aliases": [
+            "塗り矩形"
+          ]
+        },
+        "円": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, radius, color, thickness",
+          "aliases": [
+            "circle"
+          ]
+        },
+        "circle": {
+          "min": 6,
+          "max": 6,
+          "args": "image, x, y, radius, color, thickness",
+          "aliases": [
+            "円"
+          ]
+        },
+        "塗り円": {
+          "min": 5,
+          "max": 5,
+          "args": "image, x, y, radius, color",
+          "aliases": [
+            "fill_circle"
+          ]
+        },
+        "fill_circle": {
+          "min": 5,
+          "max": 5,
+          "args": "image, x, y, radius, color",
+          "aliases": [
+            "塗り円"
+          ]
+        },
+        "配列読込": {
+          "min": 1,
+          "max": 1,
+          "args": "bytes",
+          "aliases": [
+            "load_bytes"
+          ]
+        },
+        "load_bytes": {
+          "min": 1,
+          "max": 1,
+          "args": "bytes",
+          "aliases": [
+            "配列読込"
+          ]
+        },
+        "配列保存": {
+          "min": 2,
+          "max": 2,
+          "args": "image, format",
+          "aliases": [
+            "encode"
+          ]
+        },
+        "encode": {
+          "min": 2,
+          "max": 2,
+          "args": "image, format",
+          "aliases": [
+            "配列保存"
+          ]
+        },
+        "品質配列保存": {
+          "min": 3,
+          "max": 3,
+          "args": "image, format, quality",
+          "aliases": [
+            "encode_quality"
+          ]
+        },
+        "encode_quality": {
+          "min": 3,
+          "max": 3,
+          "args": "image, format, quality",
+          "aliases": [
+            "品質配列保存"
+          ]
+        },
+        "画素配列": {
+          "min": 1,
+          "max": 1,
+          "args": "image",
+          "aliases": [
+            "to_rgba"
+          ]
+        },
+        "to_rgba": {
+          "min": 1,
+          "max": 1,
+          "args": "image",
+          "aliases": [
+            "画素配列"
+          ]
+        },
+        "画素配列作成": {
+          "min": 3,
+          "max": 3,
+          "args": "width, height, bytes",
+          "aliases": [
+            "from_rgba"
+          ]
+        },
+        "from_rgba": {
+          "min": 3,
+          "max": 3,
+          "args": "width, height, bytes",
+          "aliases": [
+            "画素配列作成"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -6867,10 +7839,13 @@
       }
     },
     "hajimu_plot": {
-      "version": "0.3.2",
-      "description": "SVG/PNGグラフ、軸名付き散布図",
+      "version": "0.4.0",
+      "description": "表からの直接描画、対数軸、箱ひげ図、ヒートマップ、誤差棒、配色とフォント設定",
       "names": [
         "bar",
+        "chart",
+        "chart_frame",
+        "error_info",
         "histogram",
         "last_error",
         "line",
@@ -6878,10 +7853,13 @@
         "scatter_axes",
         "series",
         "エラー",
+        "エラー情報",
+        "グラフ",
         "度数分布",
         "折れ線",
         "散布図",
         "棒",
+        "表グラフ",
         "複数系列",
         "軸付き散布図"
       ],
@@ -6982,6 +7960,54 @@
             "複数系列"
           ]
         },
+        "表グラフ": {
+          "min": 6,
+          "max": 6,
+          "args": "table, kind, xName, yNames, options, path",
+          "aliases": [
+            "chart_frame"
+          ]
+        },
+        "chart_frame": {
+          "min": 6,
+          "max": 6,
+          "args": "table, kind, xName, yNames, options, path",
+          "aliases": [
+            "表グラフ"
+          ]
+        },
+        "グラフ": {
+          "min": 4,
+          "max": 4,
+          "args": "kind, series, options, path",
+          "aliases": [
+            "chart"
+          ]
+        },
+        "chart": {
+          "min": 4,
+          "max": 4,
+          "args": "kind, series, options, path",
+          "aliases": [
+            "グラフ"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7001,39 +8027,79 @@
       }
     },
     "hajimu_dataframe": {
-      "version": "0.3.2",
-      "description": "表の結合・欠損処理・ピボット集計",
+      "version": "0.4.0",
+      "description": "名前付き列、型・日付変換、計算列、集計、CSV分割読み込みとSQLite連携",
       "names": [
         "CSV保存",
+        "CSV分割読込",
         "CSV読込",
+        "CSV閉じる",
+        "CSV開く",
+        "SQLite保存",
+        "SQLite読込",
+        "aggregate",
+        "cast",
+        "close_csv",
         "column",
+        "columns",
+        "compute_column",
+        "date_add",
+        "date_diff",
+        "date_part",
+        "date_schema",
         "describe",
         "drop_missing",
+        "error_info",
         "fill_missing",
         "filter",
+        "filter_named",
+        "from_query",
         "group_sum",
         "inner_join",
         "last_error",
         "left_join",
+        "named_column",
         "numeric",
+        "open_csv",
         "pivot_sum",
         "read_csv",
+        "read_csv_chunk",
+        "read_sqlite",
+        "schema",
         "select",
+        "select_names",
         "sort",
+        "to_matrix",
         "write_csv",
+        "write_sqlite",
         "エラー",
+        "エラー情報",
         "ピボット",
         "並替",
         "内部結合",
         "分類合計",
         "列",
+        "列名",
         "列選択",
+        "名前列",
+        "名前抽出",
+        "名前選択",
+        "型変換",
+        "型情報",
         "左結合",
         "抽出",
         "数値化",
+        "日付加算",
+        "日付型情報",
+        "日付差",
+        "日付要素",
         "欠損補完",
         "欠損除去",
-        "統計"
+        "結果表",
+        "統計",
+        "行列化",
+        "計算列",
+        "集計"
       ],
       "functions": {
         "内部結合": {
@@ -7260,6 +8326,326 @@
             "CSV保存"
           ]
         },
+        "結果表": {
+          "min": 1,
+          "max": 1,
+          "args": "info",
+          "aliases": [
+            "from_query"
+          ]
+        },
+        "from_query": {
+          "min": 1,
+          "max": 1,
+          "args": "info",
+          "aliases": [
+            "結果表"
+          ]
+        },
+        "計算列": {
+          "min": 5,
+          "max": 5,
+          "args": "t,newName,leftName,op,right",
+          "aliases": [
+            "compute_column"
+          ]
+        },
+        "compute_column": {
+          "min": 5,
+          "max": 5,
+          "args": "t,newName,leftName,op,right",
+          "aliases": [
+            "計算列"
+          ]
+        },
+        "名前抽出": {
+          "min": 4,
+          "max": 4,
+          "args": "t,name,op,value",
+          "aliases": [
+            "filter_named"
+          ]
+        },
+        "filter_named": {
+          "min": 4,
+          "max": 4,
+          "args": "t,name,op,value",
+          "aliases": [
+            "名前抽出"
+          ]
+        },
+        "CSV開く": {
+          "min": 1,
+          "max": 1,
+          "args": "path",
+          "aliases": [
+            "open_csv"
+          ]
+        },
+        "open_csv": {
+          "min": 1,
+          "max": 1,
+          "args": "path",
+          "aliases": [
+            "CSV開く"
+          ]
+        },
+        "CSV分割読込": {
+          "min": 2,
+          "max": 2,
+          "args": "handle,n",
+          "aliases": [
+            "read_csv_chunk"
+          ]
+        },
+        "read_csv_chunk": {
+          "min": 2,
+          "max": 2,
+          "args": "handle,n",
+          "aliases": [
+            "CSV分割読込"
+          ]
+        },
+        "CSV閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "close_csv"
+          ]
+        },
+        "close_csv": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "CSV閉じる"
+          ]
+        },
+        "列名": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "columns"
+          ]
+        },
+        "columns": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "列名"
+          ]
+        },
+        "型情報": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "schema"
+          ]
+        },
+        "schema": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "型情報"
+          ]
+        },
+        "日付型情報": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "date_schema"
+          ]
+        },
+        "date_schema": {
+          "min": 1,
+          "max": 1,
+          "args": "t",
+          "aliases": [
+            "日付型情報"
+          ]
+        },
+        "日付要素": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,column,part",
+          "aliases": [
+            "date_part"
+          ]
+        },
+        "date_part": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,column,part",
+          "aliases": [
+            "日付要素"
+          ]
+        },
+        "日付加算": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,column,days",
+          "aliases": [
+            "date_add"
+          ]
+        },
+        "date_add": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,column,days",
+          "aliases": [
+            "日付加算"
+          ]
+        },
+        "日付差": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,endColumn,startColumn",
+          "aliases": [
+            "date_diff"
+          ]
+        },
+        "date_diff": {
+          "min": 4,
+          "max": 4,
+          "args": "t,newName,endColumn,startColumn",
+          "aliases": [
+            "日付差"
+          ]
+        },
+        "名前列": {
+          "min": 2,
+          "max": 2,
+          "args": "t,name",
+          "aliases": [
+            "named_column"
+          ]
+        },
+        "named_column": {
+          "min": 2,
+          "max": 2,
+          "args": "t,name",
+          "aliases": [
+            "名前列"
+          ]
+        },
+        "名前選択": {
+          "min": 2,
+          "max": 2,
+          "args": "t,names",
+          "aliases": [
+            "select_names"
+          ]
+        },
+        "select_names": {
+          "min": 2,
+          "max": 2,
+          "args": "t,names",
+          "aliases": [
+            "名前選択"
+          ]
+        },
+        "行列化": {
+          "min": 2,
+          "max": 2,
+          "args": "t,names",
+          "aliases": [
+            "to_matrix"
+          ]
+        },
+        "to_matrix": {
+          "min": 2,
+          "max": 2,
+          "args": "t,names",
+          "aliases": [
+            "行列化"
+          ]
+        },
+        "型変換": {
+          "min": 3,
+          "max": 3,
+          "args": "t,name,type",
+          "aliases": [
+            "cast"
+          ]
+        },
+        "cast": {
+          "min": 3,
+          "max": 3,
+          "args": "t,name,type",
+          "aliases": [
+            "型変換"
+          ]
+        },
+        "集計": {
+          "min": 3,
+          "max": 3,
+          "args": "t,keys,specs",
+          "aliases": [
+            "aggregate"
+          ]
+        },
+        "aggregate": {
+          "min": 3,
+          "max": 3,
+          "args": "t,keys,specs",
+          "aliases": [
+            "集計"
+          ]
+        },
+        "SQLite保存": {
+          "min": 3,
+          "max": 3,
+          "args": "t,path,table",
+          "aliases": [
+            "write_sqlite"
+          ]
+        },
+        "write_sqlite": {
+          "min": 3,
+          "max": 3,
+          "args": "t,path,table",
+          "aliases": [
+            "SQLite保存"
+          ]
+        },
+        "SQLite読込": {
+          "min": 2,
+          "max": 2,
+          "args": "path,table",
+          "aliases": [
+            "read_sqlite"
+          ]
+        },
+        "read_sqlite": {
+          "min": 2,
+          "max": 2,
+          "args": "path,table",
+          "aliases": [
+            "SQLite読込"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7279,25 +8665,33 @@
       }
     },
     "hajimu_test": {
-      "version": "0.3.1",
-      "description": "テストの判定、集計、JUnit XML出力",
+      "version": "0.4.0",
+      "description": "辞書比較、差分の経路表示、相対誤差、JUnitへの位置記録とCLI用テスト例",
       "names": [
+        "close",
         "equal",
+        "error_info",
+        "failures",
         "is_false",
         "is_true",
         "junit",
         "last_error",
+        "location",
         "near",
         "not_equal",
         "passed",
         "report",
         "reset",
         "エラー",
+        "エラー情報",
         "一致",
         "不一致",
         "偽を確認",
         "全合格",
         "初期化",
+        "失敗詳細",
+        "検証位置",
+        "相対近似",
         "真を確認",
         "結果保存",
         "近似",
@@ -7448,6 +8842,70 @@
             "初期化"
           ]
         },
+        "相対近似": {
+          "min": 5,
+          "max": 5,
+          "args": "name, actual, expected, absolute, relative",
+          "aliases": [
+            "close"
+          ]
+        },
+        "close": {
+          "min": 5,
+          "max": 5,
+          "args": "name, actual, expected, absolute, relative",
+          "aliases": [
+            "相対近似"
+          ]
+        },
+        "失敗詳細": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "failures"
+          ]
+        },
+        "failures": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "失敗詳細"
+          ]
+        },
+        "検証位置": {
+          "min": 2,
+          "max": 2,
+          "args": "file, line",
+          "aliases": [
+            "location"
+          ]
+        },
+        "location": {
+          "min": 2,
+          "max": 2,
+          "args": "file, line",
+          "aliases": [
+            "検証位置"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7467,20 +8925,36 @@
       }
     },
     "hajimu_zip": {
-      "version": "0.3.1",
-      "description": "ZIP作成と指定ファイルの展開",
+      "version": "0.4.0",
+      "description": "フォルダー圧縮、展開容量制限、一括展開と中断、既存ZIPを残す別名編集",
       "names": [
+        "error_info",
         "extract",
+        "extract_all",
+        "extract_begin",
+        "extract_cancel",
+        "extract_limited",
+        "extract_step",
         "last_error",
         "list",
         "pack",
+        "pack_dir",
         "read_text",
+        "revise",
         "write_text",
         "エラー",
+        "エラー情報",
+        "フォルダー圧縮",
+        "一括展開",
         "一覧",
         "作成",
+        "制限展開",
         "圧縮",
         "展開",
+        "展開中断",
+        "展開続行",
+        "展開開始",
+        "編集保存",
         "読込"
       ],
       "functions": {
@@ -7564,6 +9038,134 @@
             "展開"
           ]
         },
+        "フォルダー圧縮": {
+          "min": 3,
+          "max": 3,
+          "args": "path, sourceDirectory, level",
+          "aliases": [
+            "pack_dir"
+          ]
+        },
+        "pack_dir": {
+          "min": 3,
+          "max": 3,
+          "args": "path, sourceDirectory, level",
+          "aliases": [
+            "フォルダー圧縮"
+          ]
+        },
+        "展開開始": {
+          "min": 3,
+          "max": 3,
+          "args": "path, newDirectory, maxBytes",
+          "aliases": [
+            "extract_begin"
+          ]
+        },
+        "extract_begin": {
+          "min": 3,
+          "max": 3,
+          "args": "path, newDirectory, maxBytes",
+          "aliases": [
+            "展開開始"
+          ]
+        },
+        "展開続行": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "extract_step"
+          ]
+        },
+        "extract_step": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "展開続行"
+          ]
+        },
+        "展開中断": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "extract_cancel"
+          ]
+        },
+        "extract_cancel": {
+          "min": 1,
+          "max": 1,
+          "args": "handle",
+          "aliases": [
+            "展開中断"
+          ]
+        },
+        "編集保存": {
+          "min": 4,
+          "max": 4,
+          "args": "path, newZip, additions, removals",
+          "aliases": [
+            "revise"
+          ]
+        },
+        "revise": {
+          "min": 4,
+          "max": 4,
+          "args": "path, newZip, additions, removals",
+          "aliases": [
+            "編集保存"
+          ]
+        },
+        "一括展開": {
+          "min": 2,
+          "max": 2,
+          "args": "path, newDirectory",
+          "aliases": [
+            "extract_all"
+          ]
+        },
+        "extract_all": {
+          "min": 2,
+          "max": 2,
+          "args": "path, newDirectory",
+          "aliases": [
+            "一括展開"
+          ]
+        },
+        "制限展開": {
+          "min": 3,
+          "max": 3,
+          "args": "path, newDirectory, maxBytes",
+          "aliases": [
+            "extract_limited"
+          ]
+        },
+        "extract_limited": {
+          "min": 3,
+          "max": 3,
+          "args": "path, newDirectory, maxBytes",
+          "aliases": [
+            "制限展開"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7583,17 +9185,61 @@
       }
     },
     "hajimu_python": {
-      "version": "0.3.2",
-      "description": "CPython関数呼び出し",
+      "version": "0.4.0",
+      "description": "Pythonオブジェクトの保持・解放、属性とメソッド、仮想環境、NumPyと例外詳細",
       "names": [
         "call",
         "call_kw",
+        "call_kw_ref",
+        "call_ref",
+        "diagnose",
+        "error_info",
+        "get_attr",
+        "get_attr_ref",
+        "get_item",
+        "get_item_ref",
+        "hold",
         "last_error",
+        "last_exception",
+        "method",
+        "method_kw",
+        "method_kw_ref",
+        "method_ref",
+        "ref_arg",
+        "release",
+        "release_all",
+        "set_attr",
+        "set_item",
+        "to_list",
+        "use_site_packages",
+        "value",
         "version",
         "エラー",
+        "エラー情報",
+        "サイトパッケージ指定",
+        "メソッド",
+        "一括解放",
+        "例外詳細",
+        "保持",
+        "保持メソッド",
+        "保持呼出",
+        "値",
+        "参照引数",
+        "名前付きメソッド",
+        "名前付き保持メソッド",
+        "名前付き保持呼出",
         "名前付き呼出",
         "呼出",
-        "版"
+        "属性保持",
+        "属性取得",
+        "属性設定",
+        "版",
+        "環境診断",
+        "要素保持",
+        "要素取得",
+        "要素設定",
+        "解放",
+        "配列化"
       ],
       "functions": {
         "呼出": {
@@ -7644,6 +9290,358 @@
             "版"
           ]
         },
+        "環境診断": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "diagnose"
+          ]
+        },
+        "diagnose": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "環境診断"
+          ]
+        },
+        "サイトパッケージ指定": {
+          "min": 1,
+          "max": 1,
+          "args": "absolute_path",
+          "aliases": [
+            "use_site_packages"
+          ]
+        },
+        "use_site_packages": {
+          "min": 1,
+          "max": 1,
+          "args": "absolute_path",
+          "aliases": [
+            "サイトパッケージ指定"
+          ]
+        },
+        "参照引数": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "ref_arg"
+          ]
+        },
+        "ref_arg": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "参照引数"
+          ]
+        },
+        "一括解放": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "release_all"
+          ]
+        },
+        "release_all": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "一括解放"
+          ]
+        },
+        "例外詳細": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "last_exception"
+          ]
+        },
+        "last_exception": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "例外詳細"
+          ]
+        },
+        "保持": {
+          "min": 1,
+          "max": 1,
+          "args": "value",
+          "aliases": [
+            "hold"
+          ]
+        },
+        "hold": {
+          "min": 1,
+          "max": 1,
+          "args": "value",
+          "aliases": [
+            "保持"
+          ]
+        },
+        "値": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "value"
+          ]
+        },
+        "value": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "値"
+          ]
+        },
+        "解放": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "release"
+          ]
+        },
+        "release": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "解放"
+          ]
+        },
+        "配列化": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "to_list"
+          ]
+        },
+        "to_list": {
+          "min": 1,
+          "max": 1,
+          "args": "id",
+          "aliases": [
+            "配列化"
+          ]
+        },
+        "保持呼出": {
+          "min": 3,
+          "max": 3,
+          "args": "module, function, args",
+          "aliases": [
+            "call_ref"
+          ]
+        },
+        "call_ref": {
+          "min": 3,
+          "max": 3,
+          "args": "module, function, args",
+          "aliases": [
+            "保持呼出"
+          ]
+        },
+        "名前付き保持呼出": {
+          "min": 4,
+          "max": 4,
+          "args": "module, function, args, kwargs",
+          "aliases": [
+            "call_kw_ref"
+          ]
+        },
+        "call_kw_ref": {
+          "min": 4,
+          "max": 4,
+          "args": "module, function, args, kwargs",
+          "aliases": [
+            "名前付き保持呼出"
+          ]
+        },
+        "メソッド": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, args",
+          "aliases": [
+            "method"
+          ]
+        },
+        "method": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, args",
+          "aliases": [
+            "メソッド"
+          ]
+        },
+        "名前付きメソッド": {
+          "min": 4,
+          "max": 4,
+          "args": "id, name, args, kwargs",
+          "aliases": [
+            "method_kw"
+          ]
+        },
+        "method_kw": {
+          "min": 4,
+          "max": 4,
+          "args": "id, name, args, kwargs",
+          "aliases": [
+            "名前付きメソッド"
+          ]
+        },
+        "保持メソッド": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, args",
+          "aliases": [
+            "method_ref"
+          ]
+        },
+        "method_ref": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, args",
+          "aliases": [
+            "保持メソッド"
+          ]
+        },
+        "名前付き保持メソッド": {
+          "min": 4,
+          "max": 4,
+          "args": "id, name, args, kwargs",
+          "aliases": [
+            "method_kw_ref"
+          ]
+        },
+        "method_kw_ref": {
+          "min": 4,
+          "max": 4,
+          "args": "id, name, args, kwargs",
+          "aliases": [
+            "名前付き保持メソッド"
+          ]
+        },
+        "属性取得": {
+          "min": 2,
+          "max": 2,
+          "args": "id, name",
+          "aliases": [
+            "get_attr"
+          ]
+        },
+        "get_attr": {
+          "min": 2,
+          "max": 2,
+          "args": "id, name",
+          "aliases": [
+            "属性取得"
+          ]
+        },
+        "属性保持": {
+          "min": 2,
+          "max": 2,
+          "args": "id, name",
+          "aliases": [
+            "get_attr_ref"
+          ]
+        },
+        "get_attr_ref": {
+          "min": 2,
+          "max": 2,
+          "args": "id, name",
+          "aliases": [
+            "属性保持"
+          ]
+        },
+        "属性設定": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, value",
+          "aliases": [
+            "set_attr"
+          ]
+        },
+        "set_attr": {
+          "min": 3,
+          "max": 3,
+          "args": "id, name, value",
+          "aliases": [
+            "属性設定"
+          ]
+        },
+        "要素取得": {
+          "min": 2,
+          "max": 2,
+          "args": "id, key",
+          "aliases": [
+            "get_item"
+          ]
+        },
+        "get_item": {
+          "min": 2,
+          "max": 2,
+          "args": "id, key",
+          "aliases": [
+            "要素取得"
+          ]
+        },
+        "要素保持": {
+          "min": 2,
+          "max": 2,
+          "args": "id, key",
+          "aliases": [
+            "get_item_ref"
+          ]
+        },
+        "get_item_ref": {
+          "min": 2,
+          "max": 2,
+          "args": "id, key",
+          "aliases": [
+            "要素保持"
+          ]
+        },
+        "要素設定": {
+          "min": 3,
+          "max": 3,
+          "args": "id, key, value",
+          "aliases": [
+            "set_item"
+          ]
+        },
+        "set_item": {
+          "min": 3,
+          "max": 3,
+          "args": "id, key, value",
+          "aliases": [
+            "要素設定"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7663,31 +9661,71 @@
       }
     },
     "hajimu_ml": {
-      "version": "0.2.1",
-      "description": "標準化、単回帰、k近傍分類、回帰・分類評価",
+      "version": "0.3.0",
+      "description": "分割・交差検証、分類と回帰、決定木・ランダムフォレスト、PCA、k-means、モデル保存",
       "names": [
         "accuracy",
+        "binary_report",
+        "centroid_fit",
+        "cross_validate",
+        "error_info",
         "inverse_transform",
+        "kmeans_fit",
         "knn",
         "last_error",
         "linear_fit",
+        "load_model",
+        "logistic_fit",
         "mae",
+        "pca_explained_variance_ratio",
+        "pca_fit",
+        "pca_inverse_transform",
+        "pca_transform",
         "predict",
+        "predict_batch",
+        "predict_proba",
         "r2",
+        "random_forest_fit",
+        "regression_forest_fit",
+        "regression_tree_fit",
+        "ridge_fit",
         "rmse",
+        "save_model",
         "scale_fit",
+        "train_test_split",
         "transform",
+        "tree_fit",
         "エラー",
+        "エラー情報",
+        "モデル保存",
+        "モデル読込",
+        "ランダムフォレスト学習",
+        "リッジ回帰",
+        "ロジスティック回帰",
+        "一括予測",
+        "主成分分析",
+        "主成分変換",
+        "主成分逆変換",
         "予測",
         "二乗平均平方根誤差",
+        "二値評価",
+        "交差検証",
         "単回帰",
+        "回帰木学習",
+        "回帰森林学習",
+        "寄与率",
+        "平均法学習",
         "平均絶対誤差",
         "標準化",
         "標準化学習",
         "標準化解除",
         "正解率",
         "決定係数",
-        "近傍分類"
+        "決定木学習",
+        "確率予測",
+        "訓練分割",
+        "近傍分類",
+        "重心分類学習"
       ],
       "functions": {
         "近傍分類": {
@@ -7850,6 +9888,326 @@
             "決定係数"
           ]
         },
+        "決定木学習": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,depth",
+          "aliases": [
+            "tree_fit"
+          ]
+        },
+        "tree_fit": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,depth",
+          "aliases": [
+            "決定木学習"
+          ]
+        },
+        "ランダムフォレスト学習": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,trees,depth,seed",
+          "aliases": [
+            "random_forest_fit"
+          ]
+        },
+        "random_forest_fit": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,trees,depth,seed",
+          "aliases": [
+            "ランダムフォレスト学習"
+          ]
+        },
+        "回帰木学習": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,depth",
+          "aliases": [
+            "regression_tree_fit"
+          ]
+        },
+        "regression_tree_fit": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,depth",
+          "aliases": [
+            "回帰木学習"
+          ]
+        },
+        "回帰森林学習": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,trees,depth,seed",
+          "aliases": [
+            "regression_forest_fit"
+          ]
+        },
+        "regression_forest_fit": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,trees,depth,seed",
+          "aliases": [
+            "回帰森林学習"
+          ]
+        },
+        "交差検証": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,folds,seed,spec",
+          "aliases": [
+            "cross_validate"
+          ]
+        },
+        "cross_validate": {
+          "min": 5,
+          "max": 5,
+          "args": "X,y,folds,seed,spec",
+          "aliases": [
+            "交差検証"
+          ]
+        },
+        "主成分分析": {
+          "min": 2,
+          "max": 2,
+          "args": "X,k",
+          "aliases": [
+            "pca_fit"
+          ]
+        },
+        "pca_fit": {
+          "min": 2,
+          "max": 2,
+          "args": "X,k",
+          "aliases": [
+            "主成分分析"
+          ]
+        },
+        "主成分変換": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "pca_transform"
+          ]
+        },
+        "pca_transform": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "主成分変換"
+          ]
+        },
+        "主成分逆変換": {
+          "min": 2,
+          "max": 2,
+          "args": "model,Z",
+          "aliases": [
+            "pca_inverse_transform"
+          ]
+        },
+        "pca_inverse_transform": {
+          "min": 2,
+          "max": 2,
+          "args": "model,Z",
+          "aliases": [
+            "主成分逆変換"
+          ]
+        },
+        "寄与率": {
+          "min": 1,
+          "max": 1,
+          "args": "model",
+          "aliases": [
+            "pca_explained_variance_ratio"
+          ]
+        },
+        "pca_explained_variance_ratio": {
+          "min": 1,
+          "max": 1,
+          "args": "model",
+          "aliases": [
+            "寄与率"
+          ]
+        },
+        "モデル保存": {
+          "min": 2,
+          "max": 2,
+          "args": "model,path",
+          "aliases": [
+            "save_model"
+          ]
+        },
+        "save_model": {
+          "min": 2,
+          "max": 2,
+          "args": "model,path",
+          "aliases": [
+            "モデル保存"
+          ]
+        },
+        "モデル読込": {
+          "min": 1,
+          "max": 1,
+          "args": "path",
+          "aliases": [
+            "load_model"
+          ]
+        },
+        "load_model": {
+          "min": 1,
+          "max": 1,
+          "args": "path",
+          "aliases": [
+            "モデル読込"
+          ]
+        },
+        "重心分類学習": {
+          "min": 2,
+          "max": 2,
+          "args": "X,y",
+          "aliases": [
+            "centroid_fit"
+          ]
+        },
+        "centroid_fit": {
+          "min": 2,
+          "max": 2,
+          "args": "X,y",
+          "aliases": [
+            "重心分類学習"
+          ]
+        },
+        "平均法学習": {
+          "min": 3,
+          "max": 3,
+          "args": "X,k,maxSteps",
+          "aliases": [
+            "kmeans_fit"
+          ]
+        },
+        "kmeans_fit": {
+          "min": 3,
+          "max": 3,
+          "args": "X,k,maxSteps",
+          "aliases": [
+            "平均法学習"
+          ]
+        },
+        "訓練分割": {
+          "min": 4,
+          "max": 4,
+          "args": "X,y,testCount,seed",
+          "aliases": [
+            "train_test_split"
+          ]
+        },
+        "train_test_split": {
+          "min": 4,
+          "max": 4,
+          "args": "X,y,testCount,seed",
+          "aliases": [
+            "訓練分割"
+          ]
+        },
+        "リッジ回帰": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,lambda",
+          "aliases": [
+            "ridge_fit"
+          ]
+        },
+        "ridge_fit": {
+          "min": 3,
+          "max": 3,
+          "args": "X,y,lambda",
+          "aliases": [
+            "リッジ回帰"
+          ]
+        },
+        "ロジスティック回帰": {
+          "min": 4,
+          "max": 4,
+          "args": "X,y,steps,rate",
+          "aliases": [
+            "logistic_fit"
+          ]
+        },
+        "logistic_fit": {
+          "min": 4,
+          "max": 4,
+          "args": "X,y,steps,rate",
+          "aliases": [
+            "ロジスティック回帰"
+          ]
+        },
+        "一括予測": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "predict_batch"
+          ]
+        },
+        "predict_batch": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "一括予測"
+          ]
+        },
+        "確率予測": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "predict_proba"
+          ]
+        },
+        "predict_proba": {
+          "min": 2,
+          "max": 2,
+          "args": "model,X",
+          "aliases": [
+            "確率予測"
+          ]
+        },
+        "二値評価": {
+          "min": 2,
+          "max": 2,
+          "args": "actual,predicted",
+          "aliases": [
+            "binary_report"
+          ]
+        },
+        "binary_report": {
+          "min": 2,
+          "max": 2,
+          "args": "actual,predicted",
+          "aliases": [
+            "二値評価"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -7869,21 +10227,41 @@
       }
     },
     "hajimu_serial": {
-      "version": "0.2.1",
-      "description": "シリアルポートの送受信",
+      "version": "0.3.0",
+      "description": "デバイス一覧、通信設定、行と固定長の受信、部分送信の再開と切断検知",
       "names": [
+        "available",
         "close",
+        "discard_input",
+        "error_info",
+        "is_connected",
         "last_error",
+        "list_devices",
         "open",
+        "open_config",
+        "read_exact",
+        "read_line",
         "receive",
         "receive_bytes",
         "send",
+        "send_all",
         "send_bytes",
+        "wait_sent",
         "エラー",
+        "エラー情報",
+        "デバイス一覧",
         "バイト受信",
         "バイト送信",
+        "全バイト送信",
         "受信",
+        "受信可能数",
+        "受信破棄",
+        "固定長受信",
+        "接続中",
+        "行受信",
+        "設定して開く",
         "送信",
+        "送信完了待機",
         "閉じる",
         "開く"
       ],
@@ -7984,6 +10362,166 @@
             "バイト受信"
           ]
         },
+        "行受信": {
+          "min": 2,
+          "max": 2,
+          "args": "port, timeoutMs",
+          "aliases": [
+            "read_line"
+          ]
+        },
+        "read_line": {
+          "min": 2,
+          "max": 2,
+          "args": "port, timeoutMs",
+          "aliases": [
+            "行受信"
+          ]
+        },
+        "固定長受信": {
+          "min": 3,
+          "max": 3,
+          "args": "port, n, timeoutMs",
+          "aliases": [
+            "read_exact"
+          ]
+        },
+        "read_exact": {
+          "min": 3,
+          "max": 3,
+          "args": "port, n, timeoutMs",
+          "aliases": [
+            "固定長受信"
+          ]
+        },
+        "受信可能数": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "available"
+          ]
+        },
+        "available": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "受信可能数"
+          ]
+        },
+        "受信破棄": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "discard_input"
+          ]
+        },
+        "discard_input": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "受信破棄"
+          ]
+        },
+        "デバイス一覧": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "list_devices"
+          ]
+        },
+        "list_devices": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "デバイス一覧"
+          ]
+        },
+        "設定して開く": {
+          "min": 4,
+          "max": 4,
+          "args": "path, baud, parity, stops",
+          "aliases": [
+            "open_config"
+          ]
+        },
+        "open_config": {
+          "min": 4,
+          "max": 4,
+          "args": "path, baud, parity, stops",
+          "aliases": [
+            "設定して開く"
+          ]
+        },
+        "接続中": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "is_connected"
+          ]
+        },
+        "is_connected": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "接続中"
+          ]
+        },
+        "送信完了待機": {
+          "min": 2,
+          "max": 2,
+          "args": "port, timeoutMs",
+          "aliases": [
+            "wait_sent"
+          ]
+        },
+        "wait_sent": {
+          "min": 2,
+          "max": 2,
+          "args": "port, timeoutMs",
+          "aliases": [
+            "送信完了待機"
+          ]
+        },
+        "全バイト送信": {
+          "min": 3,
+          "max": 4,
+          "args": "port, bytes, timeout_ms, offset?",
+          "aliases": [
+            "send_all"
+          ]
+        },
+        "send_all": {
+          "min": 3,
+          "max": 4,
+          "args": "port, bytes, timeout_ms, offset?",
+          "aliases": [
+            "全バイト送信"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -8003,15 +10541,29 @@
       }
     },
     "hajimu_camera": {
-      "version": "0.2.1",
-      "description": "FFmpegによるカメラの静止画保存",
+      "version": "0.3.0",
+      "description": "連続フレーム取得、デバイス一覧、FPS・解像度指定、時間制限付きのMP4録画",
       "names": [
         "capture",
         "capture_fit",
+        "close",
+        "error_info",
         "last_error",
+        "list_devices",
+        "open",
+        "read_frame",
+        "record",
+        "record_fit",
         "エラー",
+        "エラー情報",
+        "カメラ一覧",
         "指定撮影",
-        "撮影"
+        "指定録画",
+        "撮影",
+        "次フレーム",
+        "録画",
+        "閉じる",
+        "開始"
       ],
       "functions": {
         "撮影": {
@@ -8046,6 +10598,118 @@
             "指定撮影"
           ]
         },
+        "録画": {
+          "min": 3,
+          "max": 3,
+          "args": "device, path, seconds",
+          "aliases": [
+            "record"
+          ]
+        },
+        "record": {
+          "min": 3,
+          "max": 3,
+          "args": "device, path, seconds",
+          "aliases": [
+            "録画"
+          ]
+        },
+        "指定録画": {
+          "min": 6,
+          "max": 6,
+          "args": "device, path, seconds, width, height, fps",
+          "aliases": [
+            "record_fit"
+          ]
+        },
+        "record_fit": {
+          "min": 6,
+          "max": 6,
+          "args": "device, path, seconds, width, height, fps",
+          "aliases": [
+            "指定録画"
+          ]
+        },
+        "カメラ一覧": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "list_devices"
+          ]
+        },
+        "list_devices": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "カメラ一覧"
+          ]
+        },
+        "開始": {
+          "min": 4,
+          "max": 4,
+          "args": "device, width, height, fps",
+          "aliases": [
+            "open"
+          ]
+        },
+        "open": {
+          "min": 4,
+          "max": 4,
+          "args": "device, width, height, fps",
+          "aliases": [
+            "開始"
+          ]
+        },
+        "次フレーム": {
+          "min": 1,
+          "max": 1,
+          "args": "stream",
+          "aliases": [
+            "read_frame"
+          ]
+        },
+        "read_frame": {
+          "min": 1,
+          "max": 1,
+          "args": "stream",
+          "aliases": [
+            "次フレーム"
+          ]
+        },
+        "閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "stream",
+          "aliases": [
+            "close"
+          ]
+        },
+        "close": {
+          "min": 1,
+          "max": 1,
+          "args": "stream",
+          "aliases": [
+            "閉じる"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -8065,15 +10729,21 @@
       }
     },
     "hajimu_pdf": {
-      "version": "0.2.1",
-      "description": "A4 PDF帳票の生成",
+      "version": "0.3.0",
+      "description": "PNGと表の埋め込み、改ページ、用紙・フォント設定、座標指定と罫線",
       "names": [
+        "error_info",
         "last_error",
+        "layout_report",
         "report",
+        "rich_report",
         "write",
         "エラー",
+        "エラー情報",
         "作成",
-        "帳票"
+        "帳票",
+        "複合帳票",
+        "配置帳票"
       ],
       "functions": {
         "作成": {
@@ -8108,6 +10778,54 @@
             "帳票"
           ]
         },
+        "複合帳票": {
+          "min": 3,
+          "max": 3,
+          "args": "path, title, blocks",
+          "aliases": [
+            "rich_report"
+          ]
+        },
+        "rich_report": {
+          "min": 3,
+          "max": 3,
+          "args": "path, title, blocks",
+          "aliases": [
+            "複合帳票"
+          ]
+        },
+        "配置帳票": {
+          "min": 4,
+          "max": 4,
+          "args": "path, title, options, blocks",
+          "aliases": [
+            "layout_report"
+          ]
+        },
+        "layout_report": {
+          "min": 4,
+          "max": 4,
+          "args": "path, title, options, blocks",
+          "aliases": [
+            "配置帳票"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
+          ]
+        },
         "エラー": {
           "min": 0,
           "max": 0,
@@ -8127,29 +10845,69 @@
       }
     },
     "hajimu_browser": {
-      "version": "0.2.1",
-      "description": "ローカルWebDriverによるブラウザ操作",
+      "version": "0.3.0",
+      "description": "操作可能待機、画面保存、タブ・フレーム、ヘッドレス起動と要素状態の取得",
       "names": [
+        "attribute",
+        "back",
         "clear",
         "click",
+        "close_tab",
+        "count",
+        "current_tab",
         "current_url",
+        "default_content",
+        "error_info",
+        "forward",
+        "is_enabled",
+        "is_selected",
         "last_error",
         "navigate",
+        "new_tab",
+        "parent_frame",
         "quit",
+        "refresh",
+        "screenshot",
         "start",
+        "start_headless",
+        "switch_frame",
+        "switch_tab",
+        "tabs",
         "text",
         "title",
         "type_text",
+        "value",
+        "wait_clickable",
         "wait_for",
         "エラー",
+        "エラー情報",
         "クリア",
         "クリック",
+        "スクリーンショット",
+        "タブを閉じる",
+        "タブ一覧",
+        "タブ切替",
+        "フレーム切替",
+        "ヘッドレス開始",
         "入力",
+        "入力値",
+        "再読み込み",
+        "属性",
+        "戻る",
+        "操作可能待機",
+        "新規タブ",
+        "最上位フレーム",
+        "有効",
         "本文",
         "現在URL",
+        "現在タブ",
         "移動",
         "終了",
         "要素待機",
+        "要素数",
+        "親フレーム",
+        "進む",
+        "選択済み",
         "開始",
         "題名"
       ],
@@ -8312,6 +11070,326 @@
           "args": "session",
           "aliases": [
             "現在URL"
+          ]
+        },
+        "ヘッドレス開始": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "start_headless"
+          ]
+        },
+        "start_headless": {
+          "min": 1,
+          "max": 1,
+          "args": "port",
+          "aliases": [
+            "ヘッドレス開始"
+          ]
+        },
+        "要素数": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "count"
+          ]
+        },
+        "count": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "要素数"
+          ]
+        },
+        "属性": {
+          "min": 3,
+          "max": 3,
+          "args": "session, css, name",
+          "aliases": [
+            "attribute"
+          ]
+        },
+        "attribute": {
+          "min": 3,
+          "max": 3,
+          "args": "session, css, name",
+          "aliases": [
+            "属性"
+          ]
+        },
+        "入力値": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "value"
+          ]
+        },
+        "value": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "入力値"
+          ]
+        },
+        "有効": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "is_enabled"
+          ]
+        },
+        "is_enabled": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "有効"
+          ]
+        },
+        "選択済み": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "is_selected"
+          ]
+        },
+        "is_selected": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "選択済み"
+          ]
+        },
+        "戻る": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "back"
+          ]
+        },
+        "back": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "戻る"
+          ]
+        },
+        "進む": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "forward"
+          ]
+        },
+        "forward": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "進む"
+          ]
+        },
+        "再読み込み": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "refresh"
+          ]
+        },
+        "refresh": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "再読み込み"
+          ]
+        },
+        "スクリーンショット": {
+          "min": 2,
+          "max": 2,
+          "args": "session, path",
+          "aliases": [
+            "screenshot"
+          ]
+        },
+        "screenshot": {
+          "min": 2,
+          "max": 2,
+          "args": "session, path",
+          "aliases": [
+            "スクリーンショット"
+          ]
+        },
+        "タブ一覧": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "tabs"
+          ]
+        },
+        "tabs": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "タブ一覧"
+          ]
+        },
+        "現在タブ": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "current_tab"
+          ]
+        },
+        "current_tab": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "現在タブ"
+          ]
+        },
+        "新規タブ": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "new_tab"
+          ]
+        },
+        "new_tab": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "新規タブ"
+          ]
+        },
+        "タブ切替": {
+          "min": 2,
+          "max": 2,
+          "args": "session, id",
+          "aliases": [
+            "switch_tab"
+          ]
+        },
+        "switch_tab": {
+          "min": 2,
+          "max": 2,
+          "args": "session, id",
+          "aliases": [
+            "タブ切替"
+          ]
+        },
+        "タブを閉じる": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "close_tab"
+          ]
+        },
+        "close_tab": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "タブを閉じる"
+          ]
+        },
+        "フレーム切替": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "switch_frame"
+          ]
+        },
+        "switch_frame": {
+          "min": 2,
+          "max": 2,
+          "args": "session, css",
+          "aliases": [
+            "フレーム切替"
+          ]
+        },
+        "親フレーム": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "parent_frame"
+          ]
+        },
+        "parent_frame": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "親フレーム"
+          ]
+        },
+        "最上位フレーム": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "default_content"
+          ]
+        },
+        "default_content": {
+          "min": 1,
+          "max": 1,
+          "args": "session",
+          "aliases": [
+            "最上位フレーム"
+          ]
+        },
+        "操作可能待機": {
+          "min": 3,
+          "max": 3,
+          "args": "session, css, timeoutMs",
+          "aliases": [
+            "wait_clickable"
+          ]
+        },
+        "wait_clickable": {
+          "min": 3,
+          "max": 3,
+          "args": "session, css, timeoutMs",
+          "aliases": [
+            "操作可能待機"
+          ]
+        },
+        "エラー情報": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "error_info"
+          ]
+        },
+        "error_info": {
+          "min": 0,
+          "max": 0,
+          "args": "",
+          "aliases": [
+            "エラー情報"
           ]
         },
         "エラー": {

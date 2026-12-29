@@ -60,11 +60,12 @@ for (const [id,entry] of Object.entries(registry)) {
     entry.description+' ('+names.length+')','');
   if (Object.hasOwn(pairs,id)) {
     lines.push('| 日本語 | English | 引数 / Parameters |','|---|---|---|');
-    for (const [jp,en,n,args] of [...pairs[id],['エラー','last_error',0,'']]) {
-      assert.equal(args ? args.split(',').length : 0,n,id+'.'+en);
+    for (const [jp,en,n,args,max=n] of [...pairs[id],['エラー','last_error',0,'']]) {
+      assert.equal(args ? args.split(',').length : 0,max,id+'.'+en);
+      assert(n<=max,id+'.'+en);
       assert(remaining.delete(jp) && remaining.delete(en),id+'.'+jp);
-      functions[jp]={min:n,max:n,args,aliases:[en]};
-      functions[en]={min:n,max:n,args,aliases:[jp]};
+      functions[jp]={min:n,max,args,aliases:[en]};
+      functions[en]={min:n,max,args,aliases:[jp]};
       lines.push('| '+code(jp)+' | '+code(en)+' | '+code('('+args+')')+' |');
     }
     assert.equal(remaining.size,0,id);

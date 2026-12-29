@@ -21,7 +21,14 @@ function probes(name){
     for(const key of [jp,en]){
       names.push(key);
       const call='P["'+key+'"]('+Array(arity).fill('null').join(',')+')';
-      if(!arity) lines.push(call);
+      if(name==='hajimu_python' && en==='hold'){
+        // 無はPythonのNoneとして保持できる。取得も無なのでエラーの有無を検査する。
+        const handle=key===jp?'held_ja':'held_en';
+        lines.push('var '+handle+' = '+call,
+          'if is_null('+handle+') or P["last_error"]() != "":','    failed_checks += 1','end',
+          'if is_null(P["value"]('+handle+')) == false or P["last_error"]() != "":','    failed_checks += 1','end',
+          'if P["release"]('+handle+') != true:','    failed_checks += 1','end');
+      } else if(!arity) lines.push(call);
       else lines.push('if is_null('+call+') == false:','    failed_checks += 1','end',
         'if P["last_error"]() == "":','    failed_checks += 1','end');
     }

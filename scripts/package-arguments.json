@@ -59,6 +59,126 @@
       "r2",
       2,
       "actual, predicted"
+    ],
+    [
+      "決定木学習",
+      "tree_fit",
+      3,
+      "X,y,depth"
+    ],
+    [
+      "ランダムフォレスト学習",
+      "random_forest_fit",
+      5,
+      "X,y,trees,depth,seed"
+    ],
+    [
+      "回帰木学習",
+      "regression_tree_fit",
+      3,
+      "X,y,depth"
+    ],
+    [
+      "回帰森林学習",
+      "regression_forest_fit",
+      5,
+      "X,y,trees,depth,seed"
+    ],
+    [
+      "交差検証",
+      "cross_validate",
+      5,
+      "X,y,folds,seed,spec"
+    ],
+    [
+      "主成分分析",
+      "pca_fit",
+      2,
+      "X,k"
+    ],
+    [
+      "主成分変換",
+      "pca_transform",
+      2,
+      "model,X"
+    ],
+    [
+      "主成分逆変換",
+      "pca_inverse_transform",
+      2,
+      "model,Z"
+    ],
+    [
+      "寄与率",
+      "pca_explained_variance_ratio",
+      1,
+      "model"
+    ],
+    [
+      "モデル保存",
+      "save_model",
+      2,
+      "model,path"
+    ],
+    [
+      "モデル読込",
+      "load_model",
+      1,
+      "path"
+    ],
+    [
+      "重心分類学習",
+      "centroid_fit",
+      2,
+      "X,y"
+    ],
+    [
+      "平均法学習",
+      "kmeans_fit",
+      3,
+      "X,k,maxSteps"
+    ],
+    [
+      "訓練分割",
+      "train_test_split",
+      4,
+      "X,y,testCount,seed"
+    ],
+    [
+      "リッジ回帰",
+      "ridge_fit",
+      3,
+      "X,y,lambda"
+    ],
+    [
+      "ロジスティック回帰",
+      "logistic_fit",
+      4,
+      "X,y,steps,rate"
+    ],
+    [
+      "一括予測",
+      "predict_batch",
+      2,
+      "model,X"
+    ],
+    [
+      "確率予測",
+      "predict_proba",
+      2,
+      "model,X"
+    ],
+    [
+      "二値評価",
+      "binary_report",
+      2,
+      "actual,predicted"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_serial": [
@@ -97,6 +217,67 @@
       "receive_bytes",
       2,
       "port, timeoutMs"
+    ],
+    [
+      "行受信",
+      "read_line",
+      2,
+      "port, timeoutMs"
+    ],
+    [
+      "固定長受信",
+      "read_exact",
+      3,
+      "port, n, timeoutMs"
+    ],
+    [
+      "受信可能数",
+      "available",
+      1,
+      "port"
+    ],
+    [
+      "受信破棄",
+      "discard_input",
+      1,
+      "port"
+    ],
+    [
+      "デバイス一覧",
+      "list_devices",
+      0,
+      ""
+    ],
+    [
+      "設定して開く",
+      "open_config",
+      4,
+      "path, baud, parity, stops"
+    ],
+    [
+      "接続中",
+      "is_connected",
+      1,
+      "port"
+    ],
+    [
+      "送信完了待機",
+      "wait_sent",
+      2,
+      "port, timeoutMs"
+    ],
+    [
+      "全バイト送信",
+      "send_all",
+      3,
+      "port, bytes, timeout_ms, offset?",
+      4
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_pdf": [
@@ -111,6 +292,24 @@
       "report",
       3,
       "path, title, lines"
+    ],
+    [
+      "複合帳票",
+      "rich_report",
+      3,
+      "path, title, blocks"
+    ],
+    [
+      "配置帳票",
+      "layout_report",
+      4,
+      "path, title, options, blocks"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_browser": [
@@ -173,6 +372,126 @@
       "current_url",
       1,
       "session"
+    ],
+    [
+      "ヘッドレス開始",
+      "start_headless",
+      1,
+      "port"
+    ],
+    [
+      "要素数",
+      "count",
+      2,
+      "session, css"
+    ],
+    [
+      "属性",
+      "attribute",
+      3,
+      "session, css, name"
+    ],
+    [
+      "入力値",
+      "value",
+      2,
+      "session, css"
+    ],
+    [
+      "有効",
+      "is_enabled",
+      2,
+      "session, css"
+    ],
+    [
+      "選択済み",
+      "is_selected",
+      2,
+      "session, css"
+    ],
+    [
+      "戻る",
+      "back",
+      1,
+      "session"
+    ],
+    [
+      "進む",
+      "forward",
+      1,
+      "session"
+    ],
+    [
+      "再読み込み",
+      "refresh",
+      1,
+      "session"
+    ],
+    [
+      "スクリーンショット",
+      "screenshot",
+      2,
+      "session, path"
+    ],
+    [
+      "タブ一覧",
+      "tabs",
+      1,
+      "session"
+    ],
+    [
+      "現在タブ",
+      "current_tab",
+      1,
+      "session"
+    ],
+    [
+      "新規タブ",
+      "new_tab",
+      1,
+      "session"
+    ],
+    [
+      "タブ切替",
+      "switch_tab",
+      2,
+      "session, id"
+    ],
+    [
+      "タブを閉じる",
+      "close_tab",
+      1,
+      "session"
+    ],
+    [
+      "フレーム切替",
+      "switch_frame",
+      2,
+      "session, css"
+    ],
+    [
+      "親フレーム",
+      "parent_frame",
+      1,
+      "session"
+    ],
+    [
+      "最上位フレーム",
+      "default_content",
+      1,
+      "session"
+    ],
+    [
+      "操作可能待機",
+      "wait_clickable",
+      3,
+      "session, css, timeoutMs"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_camera": [
@@ -187,6 +506,48 @@
       "capture_fit",
       4,
       "device, path, width, height"
+    ],
+    [
+      "録画",
+      "record",
+      3,
+      "device, path, seconds"
+    ],
+    [
+      "指定録画",
+      "record_fit",
+      6,
+      "device, path, seconds, width, height, fps"
+    ],
+    [
+      "カメラ一覧",
+      "list_devices",
+      0,
+      ""
+    ],
+    [
+      "開始",
+      "open",
+      4,
+      "device, width, height, fps"
+    ],
+    [
+      "次フレーム",
+      "read_frame",
+      1,
+      "stream"
+    ],
+    [
+      "閉じる",
+      "close",
+      1,
+      "stream"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_sqlite": [
@@ -279,6 +640,96 @@
       "close",
       1,
       "db"
+    ],
+    [
+      "実行時間制限",
+      "query_timeout",
+      2,
+      "db, ms"
+    ],
+    [
+      "移行版",
+      "migration_version",
+      1,
+      "db"
+    ],
+    [
+      "移行",
+      "migrate",
+      3,
+      "db, version, statements"
+    ],
+    [
+      "列名",
+      "columns",
+      3,
+      "db, sql, params"
+    ],
+    [
+      "カーソル",
+      "cursor",
+      3,
+      "db, sql, params"
+    ],
+    [
+      "カーソル列名",
+      "cursor_columns",
+      1,
+      "cursor"
+    ],
+    [
+      "行取得",
+      "fetch",
+      2,
+      "cursor, count"
+    ],
+    [
+      "カーソルを閉じる",
+      "close_cursor",
+      1,
+      "cursor"
+    ],
+    [
+      "取引中",
+      "in_transaction",
+      1,
+      "db"
+    ],
+    [
+      "保存点",
+      "savepoint",
+      2,
+      "db, name"
+    ],
+    [
+      "保存点に戻す",
+      "rollback_to",
+      2,
+      "db, name"
+    ],
+    [
+      "保存点解放",
+      "release_savepoint",
+      2,
+      "db, name"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
+    ],
+    [
+      "エラー種別",
+      "error_kind",
+      0,
+      ""
+    ],
+    [
+      "エラーコード",
+      "error_code",
+      0,
+      ""
     ]
   ],
   "hajimu_postgres": [
@@ -353,6 +804,144 @@
       "close",
       1,
       "db"
+    ],
+    [
+      "接続状態",
+      "connection_status",
+      1,
+      "db"
+    ],
+    [
+      "疎通確認",
+      "ping",
+      1,
+      "db"
+    ],
+    [
+      "再接続",
+      "reconnect",
+      1,
+      "db"
+    ],
+    [
+      "プール作成",
+      "pool_create",
+      2,
+      "conninfo, limit"
+    ],
+    [
+      "貸出",
+      "pool_acquire",
+      1,
+      "pool"
+    ],
+    [
+      "返却",
+      "pool_release",
+      2,
+      "pool, db"
+    ],
+    [
+      "プール状態",
+      "pool_stats",
+      1,
+      "pool"
+    ],
+    [
+      "プールを閉じる",
+      "pool_close",
+      1,
+      "pool"
+    ],
+    [
+      "列型OID",
+      "column_types",
+      3,
+      "db, sql, params"
+    ],
+    [
+      "COPY入力",
+      "copy_in",
+      3,
+      "db, table, csv"
+    ],
+    [
+      "COPY出力",
+      "copy_out",
+      2,
+      "db, sql"
+    ],
+    [
+      "列名",
+      "columns",
+      3,
+      "db, sql, params"
+    ],
+    [
+      "カーソル",
+      "cursor",
+      3,
+      "db, sql, params"
+    ],
+    [
+      "カーソル列名",
+      "cursor_columns",
+      1,
+      "cursor"
+    ],
+    [
+      "行取得",
+      "fetch",
+      2,
+      "cursor, count"
+    ],
+    [
+      "カーソルを閉じる",
+      "close_cursor",
+      1,
+      "cursor"
+    ],
+    [
+      "取引中",
+      "in_transaction",
+      1,
+      "db"
+    ],
+    [
+      "保存点",
+      "savepoint",
+      2,
+      "db, name"
+    ],
+    [
+      "保存点に戻す",
+      "rollback_to",
+      2,
+      "db, name"
+    ],
+    [
+      "保存点解放",
+      "release_savepoint",
+      2,
+      "db, name"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
+    ],
+    [
+      "エラー種別",
+      "error_kind",
+      0,
+      ""
+    ],
+    [
+      "エラーコード",
+      "error_code",
+      0,
+      ""
     ]
   ],
   "hajimu_python": [
@@ -371,6 +960,138 @@
     [
       "版",
       "version",
+      0,
+      ""
+    ],
+    [
+      "環境診断",
+      "diagnose",
+      0,
+      ""
+    ],
+    [
+      "サイトパッケージ指定",
+      "use_site_packages",
+      1,
+      "absolute_path"
+    ],
+    [
+      "参照引数",
+      "ref_arg",
+      1,
+      "id"
+    ],
+    [
+      "一括解放",
+      "release_all",
+      0,
+      ""
+    ],
+    [
+      "例外詳細",
+      "last_exception",
+      0,
+      ""
+    ],
+    [
+      "保持",
+      "hold",
+      1,
+      "value"
+    ],
+    [
+      "値",
+      "value",
+      1,
+      "id"
+    ],
+    [
+      "解放",
+      "release",
+      1,
+      "id"
+    ],
+    [
+      "配列化",
+      "to_list",
+      1,
+      "id"
+    ],
+    [
+      "保持呼出",
+      "call_ref",
+      3,
+      "module, function, args"
+    ],
+    [
+      "名前付き保持呼出",
+      "call_kw_ref",
+      4,
+      "module, function, args, kwargs"
+    ],
+    [
+      "メソッド",
+      "method",
+      3,
+      "id, name, args"
+    ],
+    [
+      "名前付きメソッド",
+      "method_kw",
+      4,
+      "id, name, args, kwargs"
+    ],
+    [
+      "保持メソッド",
+      "method_ref",
+      3,
+      "id, name, args"
+    ],
+    [
+      "名前付き保持メソッド",
+      "method_kw_ref",
+      4,
+      "id, name, args, kwargs"
+    ],
+    [
+      "属性取得",
+      "get_attr",
+      2,
+      "id, name"
+    ],
+    [
+      "属性保持",
+      "get_attr_ref",
+      2,
+      "id, name"
+    ],
+    [
+      "属性設定",
+      "set_attr",
+      3,
+      "id, name, value"
+    ],
+    [
+      "要素取得",
+      "get_item",
+      2,
+      "id, key"
+    ],
+    [
+      "要素保持",
+      "get_item_ref",
+      2,
+      "id, key"
+    ],
+    [
+      "要素設定",
+      "set_item",
+      3,
+      "id, key, value"
+    ],
+    [
+      "エラー情報",
+      "error_info",
       0,
       ""
     ]
@@ -459,6 +1180,126 @@
       "write_csv",
       2,
       "rows, path"
+    ],
+    [
+      "結果表",
+      "from_query",
+      1,
+      "info"
+    ],
+    [
+      "計算列",
+      "compute_column",
+      5,
+      "t,newName,leftName,op,right"
+    ],
+    [
+      "名前抽出",
+      "filter_named",
+      4,
+      "t,name,op,value"
+    ],
+    [
+      "CSV開く",
+      "open_csv",
+      1,
+      "path"
+    ],
+    [
+      "CSV分割読込",
+      "read_csv_chunk",
+      2,
+      "handle,n"
+    ],
+    [
+      "CSV閉じる",
+      "close_csv",
+      1,
+      "handle"
+    ],
+    [
+      "列名",
+      "columns",
+      1,
+      "t"
+    ],
+    [
+      "型情報",
+      "schema",
+      1,
+      "t"
+    ],
+    [
+      "日付型情報",
+      "date_schema",
+      1,
+      "t"
+    ],
+    [
+      "日付要素",
+      "date_part",
+      4,
+      "t,newName,column,part"
+    ],
+    [
+      "日付加算",
+      "date_add",
+      4,
+      "t,newName,column,days"
+    ],
+    [
+      "日付差",
+      "date_diff",
+      4,
+      "t,newName,endColumn,startColumn"
+    ],
+    [
+      "名前列",
+      "named_column",
+      2,
+      "t,name"
+    ],
+    [
+      "名前選択",
+      "select_names",
+      2,
+      "t,names"
+    ],
+    [
+      "行列化",
+      "to_matrix",
+      2,
+      "t,names"
+    ],
+    [
+      "型変換",
+      "cast",
+      3,
+      "t,name,type"
+    ],
+    [
+      "集計",
+      "aggregate",
+      3,
+      "t,keys,specs"
+    ],
+    [
+      "SQLite保存",
+      "write_sqlite",
+      3,
+      "t,path,table"
+    ],
+    [
+      "SQLite読込",
+      "read_sqlite",
+      2,
+      "path,table"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_plot": [
@@ -497,6 +1338,24 @@
       "series",
       3,
       "series, title, path"
+    ],
+    [
+      "表グラフ",
+      "chart_frame",
+      6,
+      "table, kind, xName, yNames, options, path"
+    ],
+    [
+      "グラフ",
+      "chart",
+      4,
+      "kind, series, options, path"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_image": [
@@ -625,6 +1484,102 @@
       "set_pixel",
       4,
       "image, x, y, color"
+    ],
+    [
+      "二値化",
+      "threshold",
+      2,
+      "image, level"
+    ],
+    [
+      "輪郭抽出",
+      "edge",
+      2,
+      "image, radius"
+    ],
+    [
+      "色空間変換",
+      "convert_color",
+      2,
+      "image, space"
+    ],
+    [
+      "文字描画",
+      "draw_text",
+      6,
+      "image, x, y, text, sizePx, color"
+    ],
+    [
+      "任意回転",
+      "rotate_free",
+      3,
+      "image, degrees, background"
+    ],
+    [
+      "直線",
+      "line",
+      7,
+      "image, x1, y1, x2, y2, color, thickness"
+    ],
+    [
+      "矩形",
+      "rectangle",
+      7,
+      "image, x, y, width, height, color, thickness"
+    ],
+    [
+      "塗り矩形",
+      "fill_rectangle",
+      6,
+      "image, x, y, width, height, color"
+    ],
+    [
+      "円",
+      "circle",
+      6,
+      "image, x, y, radius, color, thickness"
+    ],
+    [
+      "塗り円",
+      "fill_circle",
+      5,
+      "image, x, y, radius, color"
+    ],
+    [
+      "配列読込",
+      "load_bytes",
+      1,
+      "bytes"
+    ],
+    [
+      "配列保存",
+      "encode",
+      2,
+      "image, format"
+    ],
+    [
+      "品質配列保存",
+      "encode_quality",
+      3,
+      "image, format, quality"
+    ],
+    [
+      "画素配列",
+      "to_rgba",
+      1,
+      "image"
+    ],
+    [
+      "画素配列作成",
+      "from_rgba",
+      3,
+      "width, height, bytes"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_zip": [
@@ -657,6 +1612,54 @@
       "extract",
       3,
       "path, name, dest"
+    ],
+    [
+      "フォルダー圧縮",
+      "pack_dir",
+      3,
+      "path, sourceDirectory, level"
+    ],
+    [
+      "展開開始",
+      "extract_begin",
+      3,
+      "path, newDirectory, maxBytes"
+    ],
+    [
+      "展開続行",
+      "extract_step",
+      1,
+      "handle"
+    ],
+    [
+      "展開中断",
+      "extract_cancel",
+      1,
+      "handle"
+    ],
+    [
+      "編集保存",
+      "revise",
+      4,
+      "path, newZip, additions, removals"
+    ],
+    [
+      "一括展開",
+      "extract_all",
+      2,
+      "path, newDirectory"
+    ],
+    [
+      "制限展開",
+      "extract_limited",
+      3,
+      "path, newDirectory, maxBytes"
+    ],
+    [
+      "エラー情報",
+      "error_info",
+      0,
+      ""
     ]
   ],
   "hajimu_test": [
@@ -711,6 +1714,30 @@
     [
       "初期化",
       "reset",
+      0,
+      ""
+    ],
+    [
+      "相対近似",
+      "close",
+      5,
+      "name, actual, expected, absolute, relative"
+    ],
+    [
+      "失敗詳細",
+      "failures",
+      0,
+      ""
+    ],
+    [
+      "検証位置",
+      "location",
+      2,
+      "file, line"
+    ],
+    [
+      "エラー情報",
+      "error_info",
       0,
       ""
     ]
