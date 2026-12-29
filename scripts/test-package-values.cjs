@@ -10,7 +10,7 @@ const platform = {darwin:'macos-arm64',win32:'windows-x64',linux:'linux-x64'}[pr
 const exe = path.resolve(process.argv[2] || 'nihongo');
 const inventoryPath=path.join(__dirname,'package-api.json');
 const record=process.argv[3]==='--record';
-const expected=record?{}:JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
+const expected=JSON.parse(fs.readFileSync(inventoryPath,'utf8'));
 // 新規13本では両言語の全エントリーを呼ぶ。外部機器への接続には進まない。
 function probes(name){
   const pairs=require('./package-arguments.json')[name];
@@ -80,11 +80,24 @@ const end = {hajimu_sqlite:'P["close"](db)',hajimu_image:'P["close"](pic)'};
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-values-'));
 try {
   for (const [name,p] of Object.entries(registry)) {
+    if(!require('./package-targets.cjs').targets(p).includes(platform)) continue;
     const hash=p[platform];
-    const file=path.join(root,'registry','binaries',hash+'.hjp');
+    let file=path.join(root,'registry','binaries',hash+'.hjp');
+    // ONNX Runtime は固定コミットの配布ディレクトリから相対ロードする。
+    if(name==='hajimu_onnx'){
+      const env={...process.env, HAJIMU_REGISTRY:path.join(root,'registry/index.json'),
+        HAJIMU_REGISTRY_PUBLIC_KEY:path.join(root,'registry/public-key.pem')};
+      delete env.HAJIMU_ALLOW_SCRIPTS;
+      for (const args of [['pkg','init'],['pkg','add',name]]){
+        const r=spawnSync(exe,args,{cwd:tmp,env,encoding:'utf8',timeout:120000});
+        if(r.status!==0) throw Error(name+': '+(r.error||r.stderr));
+      }
+      file=path.join(tmp,'hajimu_packages',name,'hajimu-prebuilt.hjp');
+    }
     if (crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==hash)
       throw Error(name+': SHA-256 mismatch');
-    const expr=expressions[name] || (calls[name] && 'P["'+calls[name]+'"]()');
+    const expr=expressions[name] || (calls[name] && 'P["'+calls[name]+'"]()')
+      || (p.targets && expected[name]?.includes('error_info') && 'P["error_info"]()');
     if (!expr) throw Error(name+': missing test');
     const code=[
       '取り込む "'+file.split(path.sep).join('/')+'" として P',

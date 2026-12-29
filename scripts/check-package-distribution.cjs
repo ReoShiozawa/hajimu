@@ -25,7 +25,7 @@ for (const [i, [name, p]] of entries.entries()) {
   if (p.commit !== head || p.version !== m.version) notes.push('HEAD差分');
   if (release?.tagName !== 'v'+p.version) notes.push('Release不一致');
   if (!assets) notes.push('添付なし');
-  const missing = ['macos-arm64','linux-x64','windows-x64'].filter(key => !p[key]);
+  const missing = require('./package-targets.cjs').targets(p).filter(key => !p[key]);
   if (missing.length) notes.push('配布物未登録:'+missing.join('/'));
   if (notes.length) gaps++;
   console.log(name, '登録:'+p.version, 'HEAD:'+m.version, 'Release:'+(release?.tagName ?? '-'),

@@ -301,6 +301,186 @@
       "macos-arm64": "9fc4bdb3025a9b08c877e1ecbbbde9e16aa77f486753c61424dbb153c65dd8fa",
       "linux-x64": "cdd595901f70d41d5d6013bff009ff9635916fc5aab4aecf1d573569d8e5403d",
       "windows-x64": "725ad128087c202ca6f8d3a5a2a43ffcf8ff83ba5d0d324d06d3a64b6d144608"
+    },
+    "hajimu_http": {
+      "version": "0.1.0",
+      "commit": "99b086c389793a520804741ebecf5f5b64208cd7",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_http",
+      "description": "HTTP通信、セッションとファイル転送 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "5fa17d7dc4047c370c44ca37da00ef837aefd46e95a52282fb01cf507febdc6f"
+    },
+    "hajimu_crypto": {
+      "version": "0.1.0",
+      "commit": "2bd475e82cf0944cd3a69c7d3f32253dac5e7d6c",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_crypto",
+      "description": "ハッシュ・署名・暗号化とパスワード保護 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "d3e1d11a6b915efe7d0b309a309507781a5750bdb6ab511416b2022d99b0b636",
+      "macos_runtime": "Homebrew: libsodium"
+    },
+    "hajimu_datetime": {
+      "version": "0.1.0",
+      "commit": "d2b2a2fd31cbbd944a8399c44bc8a0a75163eed5",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_datetime",
+      "description": "日時演算、書式とタイムゾーン (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "38e84fe452f9745b569c04df58a684d64f7b5bfdeb5ef1de824c3d49f11c655e",
+      "macos_runtime": "Homebrew: icu4c@78"
+    },
+    "hajimu_log": {
+      "version": "0.1.0",
+      "commit": "73850197dbf96b832df4973ff2c0bf1d89d8003a",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_log",
+      "description": "構造化ログとファイル管理 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "cbc55380f8c8e00657b01b9e156d5e6c60cd55926390a8d51bcd0635db9c2c17"
+    },
+    "hajimu_config": {
+      "version": "0.1.0",
+      "commit": "3b15d2b972a7e21ce23dc19b8b554274edb30366",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_config",
+      "description": "設定ファイルの読み書き (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "f7ce9b77373458746fa6299bdedf0b5fa92493e99d49bb7e174962163b9d1bf8"
+    },
+    "hajimu_auth": {
+      "version": "0.1.0",
+      "commit": "618358bf92a5ed16718909236f77003fcca8266e",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_auth",
+      "description": "OAuth 2.0、OpenID ConnectとJWT (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "03485ced36542a37b69eb0d7d1ab66189ab031aa04b91843e0fc49b0be3fc9ae",
+      "macos_runtime": "Homebrew: libsodium openssl@3"
+    },
+    "hajimu_html": {
+      "version": "0.1.0",
+      "commit": "a3722fdb487e68de6737d59a967ca20cb2f33b67",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_html",
+      "description": "HTML解析と要素抽出 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "08db743f004b41ea980885765bafdf5a9b0058081d050785ff86e40f94bc7d54"
+    },
+    "hajimu_onnx": {
+      "version": "0.1.0",
+      "commit": "2333f3c8ec093ee308b1f89e14745d79fa214e22",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_onnx",
+      "description": "ONNXモデルの推論 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "e14be763d59a141e742908f4845f53f6892ef0638e23669ca7170671fb0e1326"
+    },
+    "hajimu_science": {
+      "version": "0.1.0",
+      "commit": "d762f5d408aaca6d4fe36ef461055a6da96671ff",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_science",
+      "description": "数値積分、微分、最適化と補間 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "d01231102b86fac08edba14c4f3d18e8ea3e6042106c3a8cd9280f1c918a1f62"
+    },
+    "hajimu_japanese": {
+      "version": "0.1.0",
+      "commit": "f2c81a5c52d3f75c1359ff03e3a2369c76704936",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_japanese",
+      "description": "日本語の表記変換と読み (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "9e702a01dcee630ab03354f82f61e7dd9e1fae6ccf04f79aff26dbc5f232f87f",
+      "macos_runtime": "Homebrew: icu4c@78"
+    },
+    "hajimu_stats": {
+      "version": "0.1.0",
+      "commit": "468b2a3ce5d4682366e87e811b96714eed2f1a66",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_stats",
+      "description": "統計検定、分布と区間推定 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "67072e92da6a3168c2b00b5728015b58920e4a693dd2233839e54d44b1080dff"
+    },
+    "hajimu_linalg": {
+      "version": "0.1.0",
+      "commit": "cff8bfe957683b0025bc70b3111a7575a7c6578a",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_linalg",
+      "description": "行列分解と最小二乗法 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "dd5202afc502fe4a52f362ca5422c2852a7313f8cb8278314ae0ba7286f4ebfd"
+    },
+    "hajimu_nn": {
+      "version": "0.1.0",
+      "commit": "b2042997fbd4628f4d0eb73f4b7b629fac96f0c6",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_nn",
+      "description": "多層ニューラルネットワークの学習・評価・保存 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "ab81c962bd89652c3bbf0c766b138fa2f65d0d6ee11e3b59797a30988442bf11"
+    },
+    "hajimu_chemistry": {
+      "version": "0.1.0",
+      "commit": "30c7f5b56fd8ef6c1062b2f4717022fc9a542d5a",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_chemistry",
+      "description": "化学式、化学量論と分子構造データの解析 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "7099765bbee285caf88d4d68c5b799decb0a91a525a4f0e1e43d648e3df00bea"
+    },
+    "hajimu_features": {
+      "version": "0.1.0",
+      "commit": "bc96ce06cfe6d7511cd5f0aa11775151575ca899",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_features",
+      "description": "訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "287fd723c88fdd2c9ed2db66eb5103fa4b57511f467ec3d26d12f4f5f6e99f8e"
+    },
+    "hajimu_signal": {
+      "version": "0.1.0",
+      "commit": "325cfb5f7add284a66ab138ccac602b7c6ce9469",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_signal",
+      "description": "化学スペクトル・時系列の周波数解析、補正とピーク定量 (macOS arm64)",
+      "targets": [
+        "macos-arm64"
+      ],
+      "macos-arm64": "6708dd5c18e6401201d045b7b18926f396e25132dc2c9f630401b73960ba22b6"
     }
   }
 }

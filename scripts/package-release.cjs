@@ -1,4 +1,4 @@
-// 署名済みレジストリと同一の3バイナリだけをリリースする。
+// 署名済みレジストリの対応環境ごとに、照合済みのバイナリをリリースする。
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
@@ -17,7 +17,7 @@ const tag='v'+pkg.version;
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-release-'));
 try {
   const assets=[],sums=[];
-  for(const platform of ['macos-arm64','linux-x64','windows-x64']){
+  for(const platform of require('./package-targets.cjs').targets(pkg)){
     const hash=pkg[platform];
     if(!/^[a-f0-9]{64}$/.test(hash)) throw Error(platform);
     const data=read('binaries/'+hash+'.hjp');
@@ -27,6 +27,8 @@ try {
     fs.writeFileSync(assets.at(-1),data);
     sums.push(hash+'  '+file);
   }
+  const notices=path.join(root,'licenses',name+'.txt');
+  if(fs.existsSync(notices)) assets.push(notices);
   assets.push(path.join(dir,'SHA256SUMS'));
   fs.writeFileSync(assets.at(-1),sums.join('\n')+'\n');
   console.log(pkg.source,tag,pkg.commit,sums.length);
@@ -37,6 +39,9 @@ try {
     const tags=gh('api','repos/'+pkg.source+'/git/matching-refs/tags/'+tag,'--jq','.[].ref').split('\n');
     if(tags.includes('refs/tags/'+tag)) throw Error('既存タグは上書きしません');
     console.log(gh('release','create',tag,'--repo',pkg.source,'--target',commit,
-      '--title',name+' '+tag,'--notes',pkg.description+'\n\n'+sums.join('\n'),...assets));
+      '--title',name+' '+tag,'--notes',[pkg.description,pkg.macos_runtime,
+      '導入: `nihongo pkg add '+name+'`',
+      name==='hajimu_onnx'?'ONNX Runtime はリポジトリに同梱しています。単体の .hjp のみでは動作しません。':'',
+      '### SHA-256\n```\n'+sums.join('\n')+'\n```'].filter(Boolean).join('\n\n'),...assets));
   }
 } finally { fs.rmSync(dir,{recursive:true,force:true}); }

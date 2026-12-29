@@ -23,7 +23,8 @@ else
     *) exit 2 ;;
   esac
   # 全件を登録した後はソースの再ビルドではなく、配布するバイト列そのものを検査する。
-  if jq -e --arg os "$target" '.packages | all(.[]; .[$os] != null)' registry/index.json >/dev/null; then
+  filter='(.value.targets == null or (.value.targets | index("'$target'") != null))'
+  if jq -e --arg os "$target" '.packages | all(.[] | select(.targets == null or (.targets | index($os) != null)); .[$os] != null)' registry/index.json >/dev/null; then
     exec bash scripts/test-installed-packages.sh "$target"
   fi
 fi

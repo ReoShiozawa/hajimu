@@ -24,7 +24,19 @@ hajimu pkg audit
 ```
 
 「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
-macOS（Apple Silicon）、Linux x64、Windows x64 向けには各25件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+macOS（Apple Silicon）は41件、Linux x64・Windows x64は各25件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+
+追加の16件（v0.1.0、はじむ v1.6.0 で確認）は macOS arm64 専用です。[公式API一覧](API_INDEX.md) から各リポジトリのREADMEを参照できます。
+
+|用途|パッケージ|
+|---|---|
+|通信・認証・Web|`hajimu_http`、`hajimu_auth`、`hajimu_crypto`、`hajimu_html`|
+|設定・ログ・日時・日本語|`hajimu_config`、`hajimu_log`、`hajimu_datetime`、`hajimu_japanese`|
+|機械学習・統計|`hajimu_features`、`hajimu_nn`、`hajimu_onnx`、`hajimu_stats`|
+|科学計算|`hajimu_science`、`hajimu_linalg`、`hajimu_chemistry`、`hajimu_signal`|
+
+ONNX Runtime は固定コミットに同梱しているため `.hjp` 単体ではなく `hajimu pkg add hajimu_onnx` で導入します。認証・暗号には libsodium、認証にはさらに openssl@3、日時・日本語には icu4c@78 が必要です。新規パッケージを検索できない場合は、下記の `HAJIMU_REGISTRY` とインストール済みの公開鍵を指定する手順を使ってください。
+
 Windows の公式インストーラーとポータブルZIPには openssl とプラグインが使用する UCRT64 の DLL を同梱しています。Git for Windows は別途必要です。ポータブル版では展開先を PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
 「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。
 取得元と固定コミットのビルド内容を確認してから、信頼できる場合だけ
@@ -97,6 +109,7 @@ hajimu pkg audit
 
 公式レジストリの署名を確認し、登録コミットと実際の取得コミットを照合します。
 OS・CPU別のハッシュがある場合は `registry/binaries/<SHA-256>.hjp` を優先し、手元になければ公式GitHubから取得します。
+登録者向け: `targets` に対応するOS・CPUを明記します。省略した既存の登録は3環境すべてが必須です。署名前に `node scripts/package-binaries.cjs --strict` で、各対象の配布物とハッシュを検査してください。
 ハッシュ不一致はエラーで停止し、旧成果物には切り替えません。各OSのハッシュをlockにも保存し、`pkg audit` で現在の環境の配布物を再検査できます。
 対象のハッシュが未登録の場合のみ、`dist` は固定したGitツリー内のOS別ファイルを使用し、`source` は同梱の旧成果物を採用しません。
 別URLから取得する配布物にはSHA-256が必要です。署名は導入済みファイル全体の再検証ではありません。

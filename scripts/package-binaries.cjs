@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const indexPath = path.join(root, 'registry/index.json');
 const registry = JSON.parse(fs.readFileSync(indexPath));
-const targets = ['macos-arm64', 'linux-x64', 'windows-x64'];
+const {platforms:targets,targets:supported}=require('./package-targets.cjs');
 const output = path.join(root,'registry/binaries');
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
 // 別OS向けの成果物を誤って登録しない。実ロードは各OSのCIで別途確認する。
@@ -34,6 +34,7 @@ if (register) {
   const stage = path.join(root,'build/packages',target);
   const pending = [];
   for (const [name,pkg] of Object.entries(registry.packages)) {
+    if (!supported(pkg).includes(target)) continue;
     assert(/^[a-zA-Z0-9_-]+$/.test(name));
     const receipt = JSON.parse(fs.readFileSync(path.join(stage,name+'.json')));
     assert.deepEqual(receipt,{commit:pkg.commit,version:pkg.version,target},name);
@@ -52,8 +53,10 @@ if (register) {
   console.log('登録後に差分を確認し scripts/sign-registry.sh で署名してください。');
 }
 for (const platform of targets) {
-  let count = 0;
+  let count = 0, required = 0;
   for (const [name,pkg] of Object.entries(registry.packages)) {
+    if (!supported(pkg).includes(platform)) continue;
+    required++;
     const digest = pkg[platform];
     if (!digest) continue;
     assert(/^[a-f0-9]{64}$/.test(digest),name);
@@ -62,7 +65,7 @@ for (const platform of targets) {
     assert.equal(sha(data),digest,name);
     count++;
   }
-  console.log(platform,count+'/'+Object.keys(registry.packages).length);
-  if (process.argv.includes('--strict') && count !== Object.keys(registry.packages).length)
+  console.log(platform,count+'/'+required);
+  if (process.argv.includes('--strict') && count !== required)
     process.exitCode = 1;
 }

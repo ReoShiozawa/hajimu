@@ -25,8 +25,13 @@ run(runtime,['--install'],false);
 run('package-release',['hajimu_ml','--invalid'],false);
 run('package-release',['unknown'],false);
 const packages=require('../registry/index.json').packages;
+const {targets}=require('./package-targets.cjs');
+assert.equal(targets({}).length,3);
+assert.throws(()=>targets({targets:[]}));
+assert.throws(()=>targets({targets:['unknown']}));
+assert.throws(()=>targets({targets:['macos-arm64'],'linux-x64':'unexpected'}));
 for(const name of Object.keys(packages)){
   const result=run('package-release',[name]);
-  assert.ok(result.endsWith(packages[name].commit+' 3'),name);
+  assert.ok(result.endsWith(packages[name].commit+' '+targets(packages[name]).length),name);
 }
 console.log('PASS: dependencies, release dry runs:',Object.keys(packages).length);

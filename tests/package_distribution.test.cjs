@@ -15,9 +15,13 @@ const output = path.join(root, 'build', 'packages', target || 'other');
 if (stage) fs.mkdirSync(output,{recursive:true});
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimu-dist-'));
 let passed = 0;
+let required = 0;
 try {
   for (const [name, pkg] of Object.entries(packages)) {
-    const repo = path.resolve(root, '..', name === 'hajimu_discord' ? 'jp-discord' :
+    if (target && !require('../scripts/package-targets.cjs').targets(pkg).includes(target)) continue;
+    required++;
+    const next = path.resolve(root,'../jp-pack/jp-libs-next',name.replace(/^hajimu_/, ''));
+    const repo = fs.existsSync(path.join(next,'.git')) ? next : path.resolve(root, '..', name === 'hajimu_discord' ? 'jp-discord' :
       'jp-pack/jp-' + name.replace(/^(hajimu|jp)_/, ''));
     const cwd = path.join(work, name);
     fs.mkdirSync(cwd);
@@ -74,4 +78,4 @@ try {
 } finally {
   fs.rmSync(work, {recursive:true,force:true});
 }
-console.log(passed+'/'+Object.keys(packages).length);
+console.log(passed+'/'+required);

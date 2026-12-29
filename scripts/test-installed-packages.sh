@@ -9,6 +9,7 @@ export GIT_TERMINAL_PROMPT=0
 runner="$root/nihongo"
 target=$1
 count=0
+packages=$(jq -r --arg os "$target" '.packages | to_entries[] | select(.value.targets == null or (.value.targets | index($os) != null)) | .key' "$root/registry/index.json" | tr -d '\r')
 while read -r name; do
   [[ $name =~ ^[a-zA-Z0-9_]+$ ]]
   echo "::group::$name"
@@ -40,7 +41,7 @@ while read -r name; do
   test ! -d "hajimu_packages/$name"
   echo "::endgroup::"
   count=$((count+1))
-done < <(jq -r '.packages | keys[]' "$root/registry/index.json" | tr -d '\r')
-test "$count" -eq "$(jq '.packages | length' "$root/registry/index.json" | tr -d '\r')"
+done <<< "$packages"
+test "$count" -eq "$(wc -l <<< "$packages")"
 test "$count" -ge 25
 echo "$target: $count packages passed"
