@@ -111,8 +111,10 @@ try {
     let file=path.join(root,'registry','binaries',hash+'.hjp');
     // ONNX Runtime は固定コミットの配布ディレクトリから相対ロードする。
     if(name==='hajimu_onnx'){
-      const env={...process.env, HAJIMU_REGISTRY:path.join(root,'registry/index.json'),
-        HAJIMU_REGISTRY_PUBLIC_KEY:path.join(root,'registry/public-key.pem')};
+      // 公式 v1.6.0 は署名検証コマンドの引数にバックスラッシュを許可しない。
+      const registryDir=path.join(root,'registry').split(path.sep).join('/');
+      const env={...process.env, HAJIMU_REGISTRY:registryDir+'/index.json',
+        HAJIMU_REGISTRY_PUBLIC_KEY:registryDir+'/public-key.pem'};
       delete env.HAJIMU_ALLOW_SCRIPTS;
       for (const args of [['pkg','init'],['pkg','add',name]]){
         const r=spawnSync(exe,args,{cwd:tmp,env,encoding:'utf8',timeout:120000});
