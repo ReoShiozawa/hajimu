@@ -303,184 +303,269 @@
       "windows-x64": "725ad128087c202ca6f8d3a5a2a43ffcf8ff83ba5d0d324d06d3a64b6d144608"
     },
     "hajimu_http": {
-      "version": "0.1.0",
-      "commit": "99b086c389793a520804741ebecf5f5b64208cd7",
+      "version": "0.1.1",
+      "commit": "f4bd06f2e0cc0c6f3d65c0234cb55bc9339d2061",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_http",
-      "description": "HTTP通信、セッションとファイル転送 (macOS arm64)",
+      "description": "HTTP通信、セッションとファイル転送",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "5fa17d7dc4047c370c44ca37da00ef837aefd46e95a52282fb01cf507febdc6f"
+      "macos-arm64": "bdfe0326019d6af186fe5b78225ba7e259b02203ffdb5e7f5a50860820bec5d0",
+      "linux-x64": "f75e68da62b3182a9bda3d739242b6a0942e9375320ba5400ffd0ab7e61495f4",
+      "windows-x64": "f161aa7661a9100e1062d63521dbfb5d312076e60c21a1ddedcd1525db39b10a",
+      "linux_runtime": "Ubuntu 24.04: libcurl4t64",
+      "windows_runtime": "MSYS2 UCRT64: curl"
     },
     "hajimu_crypto": {
-      "version": "0.1.0",
-      "commit": "2bd475e82cf0944cd3a69c7d3f32253dac5e7d6c",
+      "version": "0.1.1",
+      "commit": "800a39219080c33a3ab1b8215ff87babd604c582",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_crypto",
-      "description": "ハッシュ・署名・暗号化とパスワード保護 (macOS arm64)",
+      "description": "ハッシュ・署名・暗号化とパスワード保護",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "d3e1d11a6b915efe7d0b309a309507781a5750bdb6ab511416b2022d99b0b636",
-      "macos_runtime": "Homebrew: libsodium"
+      "macos-arm64": "8d41ae4539c9f651a4335b87400af594307537898c5aa3e8221319fc6d7ccb6b",
+      "macos_runtime": "Homebrew: libsodium",
+      "linux-x64": "e54c2f0d80dccb8ae58bffa95d414344f04073e953fd446123f56e591b4288ea",
+      "windows-x64": "3f67e4474cf989ae4b64fddbeed02e6ab399462067075d0d4264ff8e6162f669",
+      "linux_runtime": "Ubuntu 24.04: libsodium23",
+      "windows_runtime": "MSYS2 UCRT64: libsodium"
     },
     "hajimu_datetime": {
-      "version": "0.1.0",
-      "commit": "d2b2a2fd31cbbd944a8399c44bc8a0a75163eed5",
+      "version": "0.1.1",
+      "commit": "832c3920a58365ed9207694b777093c394f1044d",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_datetime",
-      "description": "日時演算、書式とタイムゾーン (macOS arm64)",
+      "description": "日時演算、書式とタイムゾーン",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "38e84fe452f9745b569c04df58a684d64f7b5bfdeb5ef1de824c3d49f11c655e",
-      "macos_runtime": "Homebrew: icu4c@78"
+      "macos-arm64": "205a6b6a7c3f4848fe378686097e48f0a39817212fc15d8c44a36c085fbd84a0",
+      "macos_runtime": "Homebrew: icu4c@78",
+      "linux-x64": "4b1b14def4d4759b183b365a7cb08905cda9887b12662aa58c7314ae3136ae9c",
+      "windows-x64": "d4750056ba8b49f733a4af206710c63ff77583570a1bae60d50e2fbb5b9a75f9",
+      "linux_runtime": "Ubuntu 24.04: libicu74",
+      "windows_runtime": "MSYS2 UCRT64: icu"
     },
     "hajimu_log": {
-      "version": "0.1.0",
-      "commit": "73850197dbf96b832df4973ff2c0bf1d89d8003a",
+      "version": "0.1.1",
+      "commit": "62546f61099921540c09de67bb779a91ab395878",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_log",
-      "description": "構造化ログとファイル管理 (macOS arm64)",
+      "description": "構造化ログとファイル管理",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "cbc55380f8c8e00657b01b9e156d5e6c60cd55926390a8d51bcd0635db9c2c17"
+      "macos-arm64": "912a1a7163870d79ddadf861bc0e1d56fc742cb20f3012222ea8dbdfadaaf9b0",
+      "linux-x64": "19bcd9f5f672ed48a5ee733fd0c298a2aed16d55bb9d849f057a3dca2bb0b82b",
+      "windows-x64": "bcfeab6ccc1266e48f61de5cf1c3c47ac81e51aa94c79a95d5485ac32a555ccd"
     },
     "hajimu_config": {
-      "version": "0.1.0",
-      "commit": "3b15d2b972a7e21ce23dc19b8b554274edb30366",
+      "version": "0.1.1",
+      "commit": "ca5484fb980c1ebc26c2ad53383b1c1f4adb3fdc",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_config",
-      "description": "設定ファイルの読み書き (macOS arm64)",
+      "description": "設定ファイルの読み書き",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "f7ce9b77373458746fa6299bdedf0b5fa92493e99d49bb7e174962163b9d1bf8"
+      "macos-arm64": "9d8c76b44a1f15b6c58ed5c1edc7f2584f28783a33b49f9e8eb92894b02abafa",
+      "linux-x64": "2d420814451788d401a214ec333ade501d951f5f3ef86aeb86120e0acbd4c837",
+      "windows-x64": "76a5cfb820f50ae9d872a5c6d0ceab2ddc9c209100cdcfec493c4429f0c7e1b5",
+      "linux_runtime": "Ubuntu 24.04: libyaml-0-2",
+      "windows_runtime": "MSYS2 UCRT64: libyaml"
     },
     "hajimu_auth": {
-      "version": "0.1.0",
-      "commit": "618358bf92a5ed16718909236f77003fcca8266e",
+      "version": "0.1.1",
+      "commit": "685f323f6c097e2fe5b0a49475e8666b734a47a5",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_auth",
-      "description": "OAuth 2.0、OpenID ConnectとJWT (macOS arm64)",
+      "description": "OAuth 2.0、OpenID ConnectとJWT",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "03485ced36542a37b69eb0d7d1ab66189ab031aa04b91843e0fc49b0be3fc9ae",
-      "macos_runtime": "Homebrew: libsodium openssl@3"
+      "macos-arm64": "c975d057ffec0caa608c3977efd451343e96d3ef71700f7250fdb192f8866d4e",
+      "macos_runtime": "Homebrew: libsodium openssl@3",
+      "linux-x64": "5aa5306ce51d92b02a3f05ba75c4ae8a3cf901673fd168f78b06db3cf2d4a70f",
+      "windows-x64": "4b44a08bbe0dc08e18229a3917489a58f06b32585a50987347eea8a1f46b2b7f",
+      "linux_runtime": "Ubuntu 24.04: libsodium23 libssl3t64 libcurl4t64",
+      "windows_runtime": "MSYS2 UCRT64: libsodium openssl curl"
     },
     "hajimu_html": {
-      "version": "0.1.0",
-      "commit": "a3722fdb487e68de6737d59a967ca20cb2f33b67",
+      "version": "0.1.1",
+      "commit": "d6de9149add2c1cca75cac9de1e82ede730754be",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_html",
-      "description": "HTML解析と要素抽出 (macOS arm64)",
+      "description": "HTML解析と要素抽出",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "08db743f004b41ea980885765bafdf5a9b0058081d050785ff86e40f94bc7d54"
+      "macos-arm64": "7973cb0dbdeb791ae9617bf6f5435e204706593a7212875a7d821476642d102b",
+      "linux-x64": "ddf4a944d32a2473c72e1e453ed94b862918455940fa701facb5c8b371e5bbf8",
+      "windows-x64": "6c9def736bd0f0576a5803a203bc2b8c51bc3919283bfde1d498896475e464ee",
+      "linux_runtime": "Ubuntu 24.04: libxml2",
+      "windows_runtime": "MSYS2 UCRT64: libxml2"
     },
     "hajimu_onnx": {
-      "version": "0.1.0",
-      "commit": "2333f3c8ec093ee308b1f89e14745d79fa214e22",
+      "version": "0.1.1",
+      "commit": "03debea4dcbf346d3277965e918bf2f080e357e5",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_onnx",
-      "description": "ONNXモデルの推論 (macOS arm64)",
+      "description": "ONNXモデルの推論",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "e14be763d59a141e742908f4845f53f6892ef0638e23669ca7170671fb0e1326"
+      "macos-arm64": "4dadf275fdb2719eb3b2adc948109a4298b0bec65755b79964bcb497d0c91cb6",
+      "linux-x64": "944e505612df4e9e3ebbaf62a03f51189df104b021e75ec7906064d6dc2e51bb",
+      "windows-x64": "6abcb0d1f79373505a99a866d5d1376e238424ef9468e73b2c9484851bed787b",
+      "windows_runtime": "Microsoft Visual C++ Redistributable x64"
     },
     "hajimu_science": {
-      "version": "0.1.0",
-      "commit": "d762f5d408aaca6d4fe36ef461055a6da96671ff",
+      "version": "0.1.1",
+      "commit": "ee37b7b1ae18363d21b29e27086fd6ea14e96ef6",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_science",
-      "description": "数値積分、微分、最適化と補間 (macOS arm64)",
+      "description": "数値積分、微分、最適化と補間",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "d01231102b86fac08edba14c4f3d18e8ea3e6042106c3a8cd9280f1c918a1f62"
+      "macos-arm64": "73304c1c93ddef78cc94c11c657dc19426642955fc8b229fe4415da242361832",
+      "linux-x64": "270063cbac621d5810d393f1d455ab4bce0f75359fc131f671acab731cdc85fc",
+      "windows-x64": "8e9624f1010790017d00e16aaa2392b7bbc1994c598ce4fd8114446cd23d86a8"
     },
     "hajimu_japanese": {
-      "version": "0.1.0",
-      "commit": "f2c81a5c52d3f75c1359ff03e3a2369c76704936",
+      "version": "0.1.1",
+      "commit": "0d650e34981a836ff1795a208ca320a4c9d9e5f6",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_japanese",
-      "description": "日本語の表記変換と読み (macOS arm64)",
+      "description": "日本語の表記変換と読み",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "9e702a01dcee630ab03354f82f61e7dd9e1fae6ccf04f79aff26dbc5f232f87f",
-      "macos_runtime": "Homebrew: icu4c@78"
+      "macos-arm64": "07e3fa78d586dcddd601d493fafa9103716d8b4ad2eb981ec690ae6cb4655d37",
+      "macos_runtime": "Homebrew: icu4c@78",
+      "linux-x64": "4475b28566be600a4252da06ad607bcabb16cb1d217c15ec358af29d9967fb75",
+      "windows-x64": "cc663993b184713880ce67922a9c483b238f7ba75511012b0831b192e40dd67c",
+      "linux_runtime": "Ubuntu 24.04: libicu74",
+      "windows_runtime": "MSYS2 UCRT64: icu"
     },
     "hajimu_stats": {
-      "version": "0.1.0",
-      "commit": "468b2a3ce5d4682366e87e811b96714eed2f1a66",
+      "version": "0.1.1",
+      "commit": "a8c9fefe0c1afd97f097f3c3680b4d26b8daab10",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_stats",
-      "description": "統計検定、分布と区間推定 (macOS arm64)",
+      "description": "統計検定、分布と区間推定",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "67072e92da6a3168c2b00b5728015b58920e4a693dd2233839e54d44b1080dff"
+      "macos-arm64": "172334f0b8d00ffcc4149698319be0458b87bf9a3f81e8bf4d96d87588e6b6f5",
+      "linux-x64": "500bdc9d84ab90d3bcf5b9d6ab184d162459b2e829e6999ca3f43b5c6e66763e",
+      "windows-x64": "2dc91259e4df9a251e2969c245d4bec435c6a78aaf5ceb3fc38af1b3c8571f38"
     },
     "hajimu_linalg": {
-      "version": "0.1.0",
-      "commit": "cff8bfe957683b0025bc70b3111a7575a7c6578a",
+      "version": "0.1.1",
+      "commit": "2fc9bebdc85de26802a942df21b9eac4d1405d55",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_linalg",
-      "description": "行列分解と最小二乗法 (macOS arm64)",
+      "description": "行列分解と最小二乗法",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "dd5202afc502fe4a52f362ca5422c2852a7313f8cb8278314ae0ba7286f4ebfd"
+      "macos-arm64": "5d34131c2553411eb841769995dce7d8ce4d298f7141d6c18a8c2d5e23648436",
+      "linux-x64": "d775fbaeb887d1c254395e6841fa51a44473a3719f0d3db242812908376dfacf",
+      "windows-x64": "df64aa91066a8f59e3f2de7cbff3ccc53f89159115eca0821d899cefa3e50913",
+      "linux_runtime": "Ubuntu 24.04: libopenblas0",
+      "windows_runtime": "MSYS2 UCRT64: openblas"
     },
     "hajimu_nn": {
-      "version": "0.1.0",
-      "commit": "b2042997fbd4628f4d0eb73f4b7b629fac96f0c6",
+      "version": "0.1.1",
+      "commit": "209a7afbcd9f76486d9c80f4ed159f98123df02f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_nn",
-      "description": "多層ニューラルネットワークの学習・評価・保存 (macOS arm64)",
+      "description": "多層ニューラルネットワークの学習・評価・保存",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "ab81c962bd89652c3bbf0c766b138fa2f65d0d6ee11e3b59797a30988442bf11"
+      "macos-arm64": "38d26a489a388d2a5e122ff62dab51b271da37a4de415a35d374ed8cd7d7254b",
+      "linux-x64": "9b31b056223c618bc4b634833303126e47fad314faf279fbc0d99fdfde93e608",
+      "windows-x64": "425a735c79e6de05c407c92d816572d44ff42ad4947fe66345c49f05804e7609",
+      "linux_runtime": "Ubuntu 24.04: libopenblas0",
+      "windows_runtime": "MSYS2 UCRT64: openblas"
     },
     "hajimu_chemistry": {
-      "version": "0.1.0",
-      "commit": "30c7f5b56fd8ef6c1062b2f4717022fc9a542d5a",
+      "version": "0.1.1",
+      "commit": "384c5eeaf1a61ebc4294f14040091d3aaba89765",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_chemistry",
-      "description": "化学式、化学量論と分子構造データの解析 (macOS arm64)",
+      "description": "化学式、化学量論と分子構造データの解析",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "7099765bbee285caf88d4d68c5b799decb0a91a525a4f0e1e43d648e3df00bea"
+      "macos-arm64": "2813305f4dea00c2c4d90a0035d4d28252bba303e0b4481029398790b66ddd3d",
+      "linux-x64": "d563daa082a1db309aae8f784e40bd806b10d6b7474bfb2097ed790fa4876ce7",
+      "windows-x64": "badc8300eee6b3fdd9746e49cf77984093021336dd6fdd9386dc785b1cd3e062"
     },
     "hajimu_features": {
-      "version": "0.1.0",
-      "commit": "bc96ce06cfe6d7511cd5f0aa11775151575ca899",
+      "version": "0.1.1",
+      "commit": "f7babf5aca857858ebc0553c676935de5abc6dc9",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_features",
-      "description": "訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存 (macOS arm64)",
+      "description": "訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "287fd723c88fdd2c9ed2db66eb5103fa4b57511f467ec3d26d12f4f5f6e99f8e"
+      "macos-arm64": "f973d0348b96e975dd1aef53f2f2be6ac85c131c3049d4d7fce3cb552bb6bc31",
+      "linux-x64": "c7fbf933f0aab2e36acf6256863b3c4b4bdae03041c9e54cfad48a3bf2d42215",
+      "windows-x64": "ad9cebe1859e77f2b44f9cc12a2aa8dc7c776db93162130ccfab6a7768141c24"
     },
     "hajimu_signal": {
-      "version": "0.1.0",
-      "commit": "325cfb5f7add284a66ab138ccac602b7c6ce9469",
+      "version": "0.1.1",
+      "commit": "8415bf24e58bbae42c3e36e3d0dc798e6687c2ff",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_signal",
-      "description": "化学スペクトル・時系列の周波数解析、補正とピーク定量 (macOS arm64)",
+      "description": "化学スペクトル・時系列の周波数解析、補正とピーク定量",
       "targets": [
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64",
+        "windows-x64"
       ],
-      "macos-arm64": "6708dd5c18e6401201d045b7b18926f396e25132dc2c9f630401b73960ba22b6"
+      "macos-arm64": "c4bb564adaf08312c60290b8ee702a58ecb16567693a7fb2159b29b3bc1ab52a",
+      "linux-x64": "f91097de9285ca7bf7d51a471ce6f3aee2f7318731b9f029931bac3e452aac19",
+      "windows-x64": "e655356ef1f9bb7447bbe99e5e03ee337eaa128b4b97cf13bcc9dfcd78be7a81",
+      "linux_runtime": "Ubuntu 24.04: libopenblas0",
+      "windows_runtime": "MSYS2 UCRT64: openblas"
     }
   }
 }

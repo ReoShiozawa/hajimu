@@ -21,6 +21,8 @@ for(const target of ['darwin','linux','win32']){
   if(target!==process.platform) run(runtime,[flag,'hajimu_pdf','--install'],false);
 }
 run(runtime,['invalid'],false);
+assert.equal(run(runtime,['--platform=linux','hajimu_nn','hajimu_linalg']),'apt-get install libopenblas0');
+assert.match(run(runtime,['--platform=win32','hajimu_datetime']),/mingw-w64-ucrt-x86_64-icu/);
 run(runtime,['--install'],false);
 run('package-release',['hajimu_ml','--invalid'],false);
 run('package-release',['unknown'],false);

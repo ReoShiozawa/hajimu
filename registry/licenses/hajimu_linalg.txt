@@ -25,3 +25,9 @@ https://developer.apple.com/accelerate/
 Copyright Apple Inc. and its contributors.
 Dynamically linked from macOS. No framework files are redistributed.
 Use of the system framework is subject to the applicable Apple software license.
+
+Windows and Linux: OpenBLAS (BSD 3-Clause), https://www.openblas.net/
+BLAS/LAPACK interfaces: Reference LAPACK, https://www.netlib.org/lapack/
+These libraries are linked dynamically and supplied by the system or MSYS2.
+When redistributing their binaries, include their respective copyright,
+license and disclaimer notices and those of any bundled runtime libraries.

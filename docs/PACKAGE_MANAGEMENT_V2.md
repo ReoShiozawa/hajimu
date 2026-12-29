@@ -24,9 +24,9 @@ hajimu pkg audit
 ```
 
 「ビルド不要」の場合は Git でソースを取得した後、対象OS・CPUの配布物を検証して使用します。
-macOS（Apple Silicon）は41件、Linux x64・Windows x64は各25件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
+macOS（Apple Silicon）、Ubuntu 24.04 x64、Windows x64 の各41件が対象です。コンパイラは不要ですが、Git・署名検証用の openssl コマンド、各プラグインの実行時ライブラリが必要です。`pkg info` で確認してください。
 
-追加の16件（v0.1.0、はじむ v1.6.0 で確認）は macOS arm64 専用です。[公式API一覧](API_INDEX.md) から各リポジトリのREADMEを参照できます。
+追加の16件は v0.1.1 から3環境に対応します。はじむ v1.6.0 を使い、[公式API一覧](API_INDEX.md) から各リポジトリのREADMEを参照できます。
 
 |用途|パッケージ|
 |---|---|
@@ -35,7 +35,19 @@ macOS（Apple Silicon）は41件、Linux x64・Windows x64は各25件が対象�
 |機械学習・統計|`hajimu_features`、`hajimu_nn`、`hajimu_onnx`、`hajimu_stats`|
 |科学計算|`hajimu_science`、`hajimu_linalg`、`hajimu_chemistry`、`hajimu_signal`|
 
-ONNX Runtime は固定コミットに同梱しているため `.hjp` 単体ではなく `hajimu pkg add hajimu_onnx` で導入します。認証・暗号には libsodium、認証にはさらに openssl@3、日時・日本語には icu4c@78 が必要です。新規パッケージを検索できない場合は、下記の `HAJIMU_REGISTRY` とインストール済みの公開鍵を指定する手順を使ってください。
+ONNX Runtime は固定コミットに同梱しているため `.hjp` 単体ではなく `hajimu pkg add hajimu_onnx` で導入します。新規パッケージを検索できない場合は、下記の `HAJIMU_REGISTRY` とインストール済みの公開鍵を指定する手順を使ってください。
+
+既存の v1.6.0 配布物では新規ライブラリが同梱されていない場合があります。必要なものだけ導入し、Windows は MSYS2 UCRT64 の bin を PATH に追加してください。
+
+| パッケージ | macOS | Ubuntu 24.04 | Windows UCRT64（mingw-w64-ucrt-x86_64- 以下） |
+|---|---|---|---|
+| auth / crypto | libsodium、auth は openssl@3 も使用 | libsodium23、auth は libssl3t64 と libcurl4t64 も使用 | libsodium、auth は openssl、curl も使用 |
+| datetime / japanese | icu4c@78 | libicu74 | icu |
+| linalg / nn / signal | Accelerate | libopenblas0 | openblas |
+| http / html | OS標準 | libcurl4t64 / libxml2 | curl / libxml2 |
+| config | 静的リンク | libyaml-0-2 | libyaml |
+
+日本語の読みは macOS ではシステム辞書、Windows・Linux では同梱の基本語彙とユーザー辞書を利用します。
 
 Windows の公式インストーラーとポータブルZIPには openssl とプラグインが使用する UCRT64 の DLL を同梱しています。Git for Windows は別途必要です。ポータブル版では展開先を PATH に追加してください。Linux は Ubuntu 24.04 で確認したため、古い glibc や musl の環境では動作を保証しません。
 「要ビルド」の場合はコンパイラ、make、パッケージによっては CMake や外部ライブラリが必要です。

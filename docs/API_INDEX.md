@@ -970,9 +970,9 @@ PNGと表の埋め込み、改ページ、用紙・フォント設定、座標�
 | `エラー情報` | `error_info` | `()` |
 | `エラー` | `last_error` | `()` |
 
-### [hajimu_http v0.1.0](https://github.com/ReoShiozawa/hajimu_http/tree/99b086c389793a520804741ebecf5f5b64208cd7)
+### [hajimu_http v0.1.1](https://github.com/ReoShiozawa/hajimu_http/tree/f4bd06f2e0cc0c6f3d65c0234cb55bc9339d2061)
 
-HTTP通信、セッションとファイル転送 (macOS arm64) (68)
+HTTP通信、セッションとファイル転送 (68)
 
 - `URL符号化`, `add_cookie`, `attempts`, `auth`, `body`, `bytes`, `clear_cookies`, `close`
 - `cookies`, `download`, `download_new`, `effective_url`, `error_info`, `follow`, `form`, `get`
@@ -984,9 +984,9 @@ HTTP通信、セッションとファイル転送 (macOS arm64) (68)
 - `受信量`, `新規ダウンロード`, `最終URL`, `本文`, `状態`, `複合送信`, `要求`, `試行回数`
 - `認証`, `転送追従`, `送信`, `閉じる`
 
-### [hajimu_crypto v0.1.0](https://github.com/ReoShiozawa/hajimu_crypto/tree/2bd475e82cf0944cd3a69c7d3f32253dac5e7d6c)
+### [hajimu_crypto v0.1.1](https://github.com/ReoShiozawa/hajimu_crypto/tree/800a39219080c33a3ab1b8215ff87babd604c582)
 
-ハッシュ・署名・暗号化とパスワード保護 (macOS arm64) (36)
+ハッシュ・署名・暗号化とパスワード保護 (36)
 
 - `create_key_file`, `create_signing_key_file`, `decrypt`, `decrypt_with_key_file`, `encrypt`, `encrypt_with_key_file`, `error_info`, `generate_key`
 - `last_error`, `password_hash`, `password_verify`, `public_key`, `public_key_from_file`, `random_hex`, `sha256`, `sign`
@@ -994,18 +994,18 @@ HTTP通信、セッションとファイル転送 (macOS arm64) (68)
 - `保存鍵公開鍵`, `保存鍵復号`, `保存鍵暗号化`, `保存鍵署名`, `公開鍵`, `復号`, `暗号化`, `署名`
 - `署名検証`, `署名鍵ファイル作成`, `鍵ファイル作成`, `鍵生成`
 
-### [hajimu_datetime v0.1.0](https://github.com/ReoShiozawa/hajimu_datetime/tree/d2b2a2fd31cbbd944a8399c44bc8a0a75163eed5)
+### [hajimu_datetime v0.1.1](https://github.com/ReoShiozawa/hajimu_datetime/tree/832c3920a58365ed9207694b777093c394f1044d)
 
-日時演算、書式とタイムゾーン (macOS arm64) (32)
+日時演算、書式とタイムゾーン (32)
 
 - `ISO表記`, `ISO解析`, `add`, `day_bounds`, `diff`, `error_info`, `format`, `is_dst`
 - `iso`, `last_error`, `next_transition`, `now`, `offset_seconds`, `parse`, `parse_fold`, `parse_iso`
 - `parts`, `zones`, `エラー`, `エラー情報`, `分解`, `加算`, `夏時間`, `差分`
 - `日範囲`, `時差秒`, `時間帯一覧`, `書式`, `次の遷移`, `現在`, `解析`, `重複解析`
 
-### [hajimu_log v0.1.0](https://github.com/ReoShiozawa/hajimu_log/tree/73850197dbf96b832df4973ff2c0bf1d89d8003a)
+### [hajimu_log v0.1.1](https://github.com/ReoShiozawa/hajimu_log/tree/62546f61099921540c09de67bb779a91ab395878)
 
-構造化ログとファイル管理 (macOS arm64) (34)
+構造化ログとファイル管理 (34)
 
 - `close`, `debug`, `enabled`, `error`, `error_info`, `fatal`, `info`, `last_error`
 - `open`, `rotate`, `set_context`, `set_level`, `set_redaction`, `set_rotation`, `trace`, `warn`
@@ -1013,17 +1013,17 @@ HTTP通信、セッションとファイル転送 (macOS arm64) (68)
 - `回転設定`, `情報`, `有効`, `致命`, `記録`, `警告`, `追跡`, `閉じる`
 - `開く`, `障害`
 
-### [hajimu_config v0.1.0](https://github.com/ReoShiozawa/hajimu_config/tree/3b15d2b972a7e21ce23dc19b8b554274edb30366)
+### [hajimu_config v0.1.1](https://github.com/ReoShiozawa/hajimu_config/tree/ca5484fb980c1ebc26c2ad53383b1c1f4adb3fdc)
 
-設定ファイルの読み書き (macOS arm64) (20)
+設定ファイルの読み書き (20)
 
 - `error_info`, `last_error`, `load`, `parse`, `read`, `save`, `save_new`, `stringify`
 - `write`, `write_new`, `エラー`, `エラー情報`, `保存`, `形式保存`, `形式新規保存`, `形式読込`
 - `文字列化`, `新規保存`, `解析`, `読む`
 
-### [hajimu_auth v0.1.0](https://github.com/ReoShiozawa/hajimu_auth/tree/618358bf92a5ed16718909236f77003fcca8266e)
+### [hajimu_auth v0.1.1](https://github.com/ReoShiozawa/hajimu_auth/tree/685f323f6c097e2fe5b0a49475e8666b734a47a5)
 
-OAuth 2.0、OpenID ConnectとJWT (macOS arm64) (50)
+OAuth 2.0、OpenID ConnectとJWT (50)
 
 - `CA指定コード交換`, `CA指定発行者登録`, `IDトークン検証`, `JWT検証`, `authorization_url`, `error_info`, `exchange_code`, `exchange_code_with_ca`
 - `json_string`, `jwks_refresh`, `last_error`, `oidc_authorization_url`, `oidc_close`, `oidc_discover`, `oidc_discover_with_ca`, `oidc_exchange`
@@ -1033,9 +1033,9 @@ OAuth 2.0、OpenID ConnectとJWT (macOS arm64) (50)
 - `検証子生成`, `状態照合`, `発行者コード交換`, `発行者情報`, `発行者検証`, `発行者登録`, `発行者解除`, `認可URL`
 - `認証乱数`, `認証時刻検証`
 
-### [hajimu_html v0.1.0](https://github.com/ReoShiozawa/hajimu_html/tree/a3722fdb487e68de6737d59a967ca20cb2f33b67)
+### [hajimu_html v0.1.1](https://github.com/ReoShiozawa/hajimu_html/tree/d6de9149add2c1cca75cac9de1e82ede730754be)
 
-HTML解析と要素抽出 (macOS arm64) (46)
+HTML解析と要素抽出 (46)
 
 - `URL解決`, `attr`, `attributes`, `children`, `clean_text`, `close`, `error_info`, `find`
 - `find_first`, `first`, `inner_html`, `last_error`, `matches`, `next`, `outer_html`, `parent`
@@ -1044,35 +1044,35 @@ HTML解析と要素抽出 (macOS arm64) (46)
 - `制限付き解析`, `前`, `外部HTML`, `子孫先頭`, `子孫検索`, `子要素`, `属性`, `属性一覧`
 - `整形テキスト`, `検索`, `次`, `親`, `解析`, `閉じる`
 
-### [hajimu_onnx v0.1.0](https://github.com/ReoShiozawa/hajimu_onnx/tree/2333f3c8ec093ee308b1f89e14745d79fa214e22)
+### [hajimu_onnx v0.1.1](https://github.com/ReoShiozawa/hajimu_onnx/tree/03debea4dcbf346d3277965e918bf2f080e357e5)
 
-ONNXモデルの推論 (macOS arm64) (22)
+ONNXモデルの推論 (22)
 
 - `close`, `error_info`, `inputs`, `last_error`, `load_bytes`, `load_model`, `outputs`, `run`
 - `run_selected`, `runtime_version`, `validate_inputs`, `エラー`, `エラー情報`, `バイト読込`, `モデル読込`, `ランタイム版`
 - `入力情報`, `入力検証`, `出力情報`, `指定推論`, `推論`, `解放`
 
-### [hajimu_science v0.1.0](https://github.com/ReoShiozawa/hajimu_science/tree/d762f5d408aaca6d4fe36ef461055a6da96671ff)
+### [hajimu_science v0.1.1](https://github.com/ReoShiozawa/hajimu_science/tree/ee37b7b1ae18363d21b29e27086fd6ea14e96ef6)
 
-数値積分、微分、最適化と補間 (macOS arm64) (32)
+数値積分、微分、最適化と補間 (32)
 
 - `cubic_spline`, `derivative`, `error_info`, `gradient`, `integrate`, `last_error`, `linear_interp`, `maximize`
 - `maximize_nd`, `minimize`, `minimize_nd`, `rk4`, `rk_adaptive`, `root`, `second_derivative`, `trapezoid`
 - `エラー`, `エラー情報`, `スプライン補間`, `二階微分`, `勾配`, `台形積分`, `多変数最大化`, `多変数最小化`
 - `常微分方程式`, `微分`, `最大化`, `最小化`, `求根`, `積分`, `線形補間`, `適応常微分方程式`
 
-### [hajimu_japanese v0.1.0](https://github.com/ReoShiozawa/hajimu_japanese/tree/f2c81a5c52d3f75c1359ff03e3a2369c76704936)
+### [hajimu_japanese v0.1.1](https://github.com/ReoShiozawa/hajimu_japanese/tree/0d650e34981a836ff1795a208ca320a4c9d9e5f6)
 
-日本語の表記変換と読み (macOS arm64) (32)
+日本語の表記変換と読み (32)
 
 - `error_info`, `from_romaji`, `fullwidth`, `furigana`, `furigana_with`, `halfwidth`, `hiragana`, `katakana`
 - `last_error`, `reading`, `reading_with`, `romaji`, `ruby`, `ruby_with`, `segments`, `segments_with`
 - `ひらがな`, `ふりがな`, `エラー`, `エラー情報`, `カタカナ`, `ルビ`, `ローマ字`, `ローマ字かな`
 - `全角`, `半角`, `読み`, `読み分割`, `辞書ふりがな`, `辞書ルビ`, `辞書分割`, `辞書読み`
 
-### [hajimu_stats v0.1.0](https://github.com/ReoShiozawa/hajimu_stats/tree/468b2a3ce5d4682366e87e811b96714eed2f1a66)
+### [hajimu_stats v0.1.1](https://github.com/ReoShiozawa/hajimu_stats/tree/a8c9fefe0c1afd97f097f3c3680b4d26b8daab10)
 
-統計検定、分布と区間推定 (macOS arm64) (124)
+統計検定、分布と区間推定 (124)
 
 - `F上側`, `F分位点`, `F密度`, `F累積`, `anova`, `bh`, `binomial_cdf`, `binomial_pmf`
 - `binomial_quantile`, `binomial_sf`, `bonferroni`, `bootstrap_mean`, `bootstrap_median`, `chi_square`, `chi_square_cdf`, `chi_square_gof`
@@ -1091,9 +1091,9 @@ ONNXモデルの推論 (macOS arm64) (22)
 - `正規密度`, `正規累積`, `歪度`, `母分散`, `母標準偏差`, `比率信頼区間`, `相関検定`, `符号検定`
 - `要約統計`, `超過尖度`, `適合度検定`, `順位`
 
-### [hajimu_linalg v0.1.0](https://github.com/ReoShiozawa/hajimu_linalg/tree/cff8bfe957683b0025bc70b3111a7575a7c6578a)
+### [hajimu_linalg v0.1.1](https://github.com/ReoShiozawa/hajimu_linalg/tree/2fc9bebdc85de26802a942df21b9eac4d1405d55)
 
-行列分解と最小二乗法 (macOS arm64) (50)
+行列分解と最小二乗法 (50)
 
 - `QR分解`, `bicgstab`, `cg`, `cholesky`, `det`, `eigh`, `eigvals`, `error_info`
 - `inverse`, `last_error`, `least_squares`, `matmul`, `nnz`, `pcg`, `pinv`, `qr`
@@ -1103,9 +1103,9 @@ ONNXモデルの推論 (macOS arm64) (22)
 - `疎行列積`, `疎行列解放`, `疎転置積`, `行列式`, `行列積`, `転置`, `逆行列`, `連立方程式`
 - `階数`, `非零数`
 
-### [hajimu_nn v0.1.0](https://github.com/ReoShiozawa/hajimu_nn/tree/b2042997fbd4628f4d0eb73f4b7b629fac96f0c6)
+### [hajimu_nn v0.1.1](https://github.com/ReoShiozawa/hajimu_nn/tree/209a7afbcd9f76486d9c80f4ed159f98123df02f)
 
-多層ニューラルネットワークの学習・評価・保存 (macOS arm64) (42)
+多層ニューラルネットワークの学習・評価・保存 (42)
 
 - `ONNX書出`, `best_epoch`, `classes`, `columns`, `error_info`, `evaluate`, `export_onnx`, `fit_classifier`
 - `fit_classifier_valid`, `fit_regressor`, `fit_regressor_valid`, `group_kfold`, `history`, `last_error`, `load`, `predict`
@@ -1114,9 +1114,9 @@ ONNXモデルの推論 (macOS arm64) (22)
 - `層化分割`, `最良反復`, `検証付分類学習`, `検証付回帰学習`, `確率予測`, `群別交差分割`, `行抽出`, `解放`
 - `評価`, `読込`
 
-### [hajimu_chemistry v0.1.0](https://github.com/ReoShiozawa/hajimu_chemistry/tree/30c7f5b56fd8ef6c1062b2f4717022fc9a542d5a)
+### [hajimu_chemistry v0.1.1](https://github.com/ReoShiozawa/hajimu_chemistry/tree/384c5eeaf1a61ebc4294f14040091d3aaba89765)
 
-化学式、化学量論と分子構造データの解析 (macOS arm64) (44)
+化学式、化学量論と分子構造データの解析 (44)
 
 - `angle`, `balance`, `center_of_mass`, `composition`, `descriptors`, `dihedral`, `distance`, `element`
 - `error_info`, `grams`, `hill_formula`, `last_error`, `mass_percent`, `molar_mass`, `moles`, `periodic_distance`
@@ -1125,18 +1125,18 @@ ONNXモデルの推論 (macOS arm64) (22)
 - `周期距離`, `座標保存`, `座標読込`, `慣性半径`, `物質量`, `組成式`, `結合角`, `質量`
 - `質量百分率`, `軌跡保存`, `軌跡読込`, `重心`
 
-### [hajimu_features v0.1.0](https://github.com/ReoShiozawa/hajimu_features/tree/bc96ce06cfe6d7511cd5f0aa11775151575ca899)
+### [hajimu_features v0.1.1](https://github.com/ReoShiozawa/hajimu_features/tree/f7babf5aca857858ebc0553c676935de5abc6dc9)
 
-訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存 (macOS arm64) (26)
+訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存 (26)
 
 - `error_info`, `feature_names`, `fit`, `fit_with`, `input_report`, `last_error`, `load`, `numeric_stats`
 - `release`, `save`, `schema`, `transform`, `validate`, `エラー`, `エラー情報`, `保存`
 - `入力列`, `入力診断`, `変換`, `学習`, `指定学習`, `数値統計`, `検証`, `特徴量名`
 - `解放`, `読込`
 
-### [hajimu_signal v0.1.0](https://github.com/ReoShiozawa/hajimu_signal/tree/325cfb5f7add284a66ab138ccac602b7c6ce9469)
+### [hajimu_signal v0.1.1](https://github.com/ReoShiozawa/hajimu_signal/tree/8415bf24e58bbae42c3e36e3d0dc798e6687c2ff)
 
-化学スペクトル・時系列の周波数解析、補正とピーク定量 (macOS arm64) (44)
+化学スペクトル・時系列の周波数解析、補正とピーク定量 (44)
 
 - `amplitude`, `area`, `area_range`, `baseline`, `baseline_correct`, `detrend`, `error_info`, `fft`
 - `fft_complex`, `fftfreq`, `find_peaks`, `gradient`, `ifft`, `ifft_complex`, `last_error`, `moving_average`

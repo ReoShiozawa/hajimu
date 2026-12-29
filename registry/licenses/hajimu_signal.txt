@@ -27,3 +27,9 @@ Framework documentation: https://developer.apple.com/accelerate/
 
 The bundled Hajimu SDK headers and shared package helpers are from the
 Hajimu project. See LICENSE for the MIT license and copyright notice.
+
+Windows and Linux: OpenBLAS (BSD 3-Clause), https://www.openblas.net/
+BLAS/LAPACK interfaces: Reference LAPACK, https://www.netlib.org/lapack/
+These libraries are linked dynamically and supplied by the system or MSYS2.
+When redistributing their binaries, include their respective copyright,
+license and disclaimer notices and those of any bundled runtime libraries.

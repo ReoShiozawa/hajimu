@@ -76,10 +76,12 @@ jobs:
       - name: バイナリをリネーム
         run: |
           if [ '${{ matrix.suffix }}' = macos-arm64 ] && [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            brew install cairo json-c sdl2-compat imagemagick libpq libarchive python@3.13 opus libsodium openssl@3 icu4c@78
+            brew install cairo json-c sdl2-compat imagemagick pango libpq libarchive python@3.13 opus libsodium openssl@3 icu4c@78
+            # 旧プラグインに記録された PostgreSQL 14 の絶対パスがない場合は libpq.5 を使う。
+            export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix libpq)/lib:/usr/local/lib:/usr/lib"
             node scripts/test-package-values.cjs ./nihongo
             node tests/local_notes.test.cjs --soak
-            bash scripts/test-installed-packages.sh macos-arm64
+            (source scripts/test-installed-packages.sh macos-arm64)
           fi
           cp nihongo nihongo-${{ matrix.suffix }}
           make test-embed
@@ -173,6 +175,7 @@ jobs:
             mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-sdl3
             mingw-w64-ucrt-x86_64-libsodium mingw-w64-ucrt-x86_64-opus
             mingw-w64-ucrt-x86_64-openssl mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-icu mingw-w64-ucrt-x86_64-libxml2 mingw-w64-ucrt-x86_64-openblas mingw-w64-ucrt-x86_64-libyaml
             mingw-w64-ucrt-x86_64-libwinpthread
       - shell: msys2 {0}
         run: bash win/collect-runtime.sh

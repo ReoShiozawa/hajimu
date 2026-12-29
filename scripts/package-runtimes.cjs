@@ -2,10 +2,16 @@
 const {execFileSync} = require('node:child_process');
 const registry = require('../registry/index.json').packages;
 const deps = {
-  hajimu_auth:['libsodium openssl@3','',''],
-  hajimu_crypto:['libsodium','',''],
-  hajimu_datetime:['icu4c@78','',''],
-  hajimu_japanese:['icu4c@78','',''],
+  hajimu_auth:['libsodium openssl@3','libsodium23 libssl3t64 libcurl4t64','libsodium openssl curl'],
+  hajimu_crypto:['libsodium','libsodium23','libsodium'],
+  hajimu_datetime:['icu4c@78','libicu74','icu'],
+  hajimu_japanese:['icu4c@78','libicu74','icu'],
+  hajimu_http:['','libcurl4t64','curl'],
+  hajimu_html:['','libxml2','libxml2'],
+  hajimu_config:['','libyaml-0-2','libyaml'],
+  hajimu_linalg:['','libopenblas0','openblas'],
+  hajimu_nn:['','libopenblas0','openblas'],
+  hajimu_signal:['','libopenblas0','openblas'],
   jp_cel:['','zlib1g','zlib'],
   engine_core:['','','libwinpthread'],
   engine_render:['sdl2-compat','libsdl2-2.0-0 libgl1','SDL2'],

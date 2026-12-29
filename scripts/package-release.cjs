@@ -39,7 +39,9 @@ try {
     const tags=gh('api','repos/'+pkg.source+'/git/matching-refs/tags/'+tag,'--jq','.[].ref').split('\n');
     if(tags.includes('refs/tags/'+tag)) throw Error('既存タグは上書きしません');
     console.log(gh('release','create',tag,'--repo',pkg.source,'--target',commit,
-      '--title',name+' '+tag,'--notes',[pkg.description,pkg.macos_runtime,
+      '--title',name+' '+tag,'--notes',[pkg.description,
+      '配布対象: '+require('./package-targets.cjs').targets(pkg).join(', '),
+      pkg.macos_runtime,pkg.linux_runtime,pkg.windows_runtime,
       '導入: `nihongo pkg add '+name+'`',
       name==='hajimu_onnx'?'ONNX Runtime はリポジトリに同梱しています。単体の .hjp のみでは動作しません。':'',
       '### SHA-256\n```\n'+sums.join('\n')+'\n```'].filter(Boolean).join('\n\n'),...assets));

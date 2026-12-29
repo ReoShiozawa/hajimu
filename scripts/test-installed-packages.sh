@@ -43,5 +43,5 @@ while read -r name; do
   count=$((count+1))
 done <<< "$packages"
 test "$count" -eq "$(wc -l <<< "$packages")"
-test "$count" -ge 25
+test "$count" -ge 41
 echo "$target: $count packages passed"

@@ -11411,8 +11411,8 @@
       }
     },
     "hajimu_http": {
-      "version": "0.1.0",
-      "description": "HTTP通信、セッションとファイル転送 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "HTTP通信、セッションとファイル転送",
       "names": [
         "URL符号化",
         "add_cookie",
@@ -11486,8 +11486,8 @@
       "functions": {}
     },
     "hajimu_crypto": {
-      "version": "0.1.0",
-      "description": "ハッシュ・署名・暗号化とパスワード保護 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "ハッシュ・署名・暗号化とパスワード保護",
       "names": [
         "create_key_file",
         "create_signing_key_file",
@@ -11529,8 +11529,8 @@
       "functions": {}
     },
     "hajimu_datetime": {
-      "version": "0.1.0",
-      "description": "日時演算、書式とタイムゾーン (macOS arm64)",
+      "version": "0.1.1",
+      "description": "日時演算、書式とタイムゾーン",
       "names": [
         "ISO表記",
         "ISO解析",
@@ -11568,8 +11568,8 @@
       "functions": {}
     },
     "hajimu_log": {
-      "version": "0.1.0",
-      "description": "構造化ログとファイル管理 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "構造化ログとファイル管理",
       "names": [
         "close",
         "debug",
@@ -11609,8 +11609,8 @@
       "functions": {}
     },
     "hajimu_config": {
-      "version": "0.1.0",
-      "description": "設定ファイルの読み書き (macOS arm64)",
+      "version": "0.1.1",
+      "description": "設定ファイルの読み書き",
       "names": [
         "error_info",
         "last_error",
@@ -11636,8 +11636,8 @@
       "functions": {}
     },
     "hajimu_auth": {
-      "version": "0.1.0",
-      "description": "OAuth 2.0、OpenID ConnectとJWT (macOS arm64)",
+      "version": "0.1.1",
+      "description": "OAuth 2.0、OpenID ConnectとJWT",
       "names": [
         "CA指定コード交換",
         "CA指定発行者登録",
@@ -11693,8 +11693,8 @@
       "functions": {}
     },
     "hajimu_html": {
-      "version": "0.1.0",
-      "description": "HTML解析と要素抽出 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "HTML解析と要素抽出",
       "names": [
         "URL解決",
         "attr",
@@ -11746,8 +11746,8 @@
       "functions": {}
     },
     "hajimu_onnx": {
-      "version": "0.1.0",
-      "description": "ONNXモデルの推論 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "ONNXモデルの推論",
       "names": [
         "close",
         "error_info",
@@ -11775,8 +11775,8 @@
       "functions": {}
     },
     "hajimu_science": {
-      "version": "0.1.0",
-      "description": "数値積分、微分、最適化と補間 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "数値積分、微分、最適化と補間",
       "names": [
         "cubic_spline",
         "derivative",
@@ -11814,8 +11814,8 @@
       "functions": {}
     },
     "hajimu_japanese": {
-      "version": "0.1.0",
-      "description": "日本語の表記変換と読み (macOS arm64)",
+      "version": "0.1.1",
+      "description": "日本語の表記変換と読み",
       "names": [
         "error_info",
         "from_romaji",
@@ -11853,8 +11853,8 @@
       "functions": {}
     },
     "hajimu_stats": {
-      "version": "0.1.0",
-      "description": "統計検定、分布と区間推定 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "統計検定、分布と区間推定",
       "names": [
         "F上側",
         "F分位点",
@@ -11984,8 +11984,8 @@
       "functions": {}
     },
     "hajimu_linalg": {
-      "version": "0.1.0",
-      "description": "行列分解と最小二乗法 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "行列分解と最小二乗法",
       "names": [
         "QR分解",
         "bicgstab",
@@ -12041,8 +12041,8 @@
       "functions": {}
     },
     "hajimu_nn": {
-      "version": "0.1.0",
-      "description": "多層ニューラルネットワークの学習・評価・保存 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "多層ニューラルネットワークの学習・評価・保存",
       "names": [
         "ONNX書出",
         "best_epoch",
@@ -12090,8 +12090,8 @@
       "functions": {}
     },
     "hajimu_chemistry": {
-      "version": "0.1.0",
-      "description": "化学式、化学量論と分子構造データの解析 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "化学式、化学量論と分子構造データの解析",
       "names": [
         "angle",
         "balance",
@@ -12141,8 +12141,8 @@
       "functions": {}
     },
     "hajimu_features": {
-      "version": "0.1.0",
-      "description": "訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "訓練表で学習した数値補完・標準化・One-hot変換と前処理モデルの保存",
       "names": [
         "error_info",
         "feature_names",
@@ -12174,8 +12174,8 @@
       "functions": {}
     },
     "hajimu_signal": {
-      "version": "0.1.0",
-      "description": "化学スペクトル・時系列の周波数解析、補正とピーク定量 (macOS arm64)",
+      "version": "0.1.1",
+      "description": "化学スペクトル・時系列の周波数解析、補正とピーク定量",
       "names": [
         "amplitude",
         "area",

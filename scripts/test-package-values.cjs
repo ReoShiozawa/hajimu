@@ -48,7 +48,27 @@ const calls = {
   hajimu_plot:'last_error', hajimu_python:'version',
   hajimu_postgres:'last_error', hajimu_zip:'last_error',
 };
+// 追加16本では、ライブラリの読み込みだけでなく実際の戻り値を反復利用する。
+const nativeChecks = {
+  hajimu_http:'P["url_encode"]("a b")',
+  hajimu_crypto:'P["sha256"]("abc")',
+  hajimu_datetime:'P["parse_iso"]("1970-01-01T09:00:00+09:00")',
+  hajimu_log:'P["enabled"](logger,"info")',
+  hajimu_config:'P["parse"]("yaml","a: 1")',
+  hajimu_auth:'P["state_matches"]("abcdef","abcdef")',
+  hajimu_html:'P["first"](doc,"main")',
+  hajimu_onnx:'P["runtime_version"]()',
+  hajimu_science:'P["cubic_spline"]([0,1,2],[0,1,0],0.5)',
+  hajimu_japanese:'P["romaji"]("がっこう")',
+  hajimu_stats:'P["mean"]([1,2,3])',
+  hajimu_linalg:'P["inverse"]([[2,0],[0,3]])',
+  hajimu_nn:'P["take"]([[1],[2]],[1,0])',
+  hajimu_chemistry:'P["molar_mass"]("H2O")',
+  hajimu_features:'P["feature_names"](prep)',
+  hajimu_signal:'P["fft"]([0,1,0,-1])',
+};
 const expressions = {
+  ...nativeChecks,
   hajimu_ml:'P["linear_fit"]([1,2,3],[3,5,7])',
   hajimu_pdf:'P["write"]("out.pdf",["Test"])',
   hajimu_serial:'P["open"]("invalid",9600)',
@@ -59,6 +79,9 @@ const expressions = {
   hajimu_image:'P["pixel"](pic, 0, 0)',
 };
 const setup = {
+  hajimu_log:'var logger = P["open"]("app.jsonl","info")',
+  hajimu_html:'var doc = P["parse"]("<main>Test</main>")',
+  hajimu_features:'var prep = P["fit"]([["age","city"],[20,"A"],[40,"B"]],["age"],["city"])',
   hajimu_python:`
 if is_null(P["call"]("math","sqrt",[-1])) == false or P["last_error"]() == "":
     throw "Python error was not propagated"
@@ -76,7 +99,10 @@ end`,
   hajimu_postgres:'P["close"](0)',
   hajimu_zip:'P["list"]("missing.zip")',
 };
-const end = {hajimu_sqlite:'P["close"](db)',hajimu_image:'P["close"](pic)'};
+const end = {
+  hajimu_sqlite:'P["close"](db)',hajimu_image:'P["close"](pic)',
+  hajimu_log:'P["close"](logger)',hajimu_html:'P["close"](doc)',hajimu_features:'P["release"](prep)'
+};
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-values-'));
 try {
   for (const [name,p] of Object.entries(registry)) {
@@ -96,8 +122,7 @@ try {
     }
     if (crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==hash)
       throw Error(name+': SHA-256 mismatch');
-    const expr=expressions[name] || (calls[name] && 'P["'+calls[name]+'"]()')
-      || (p.targets && expected[name]?.includes('error_info') && 'P["error_info"]()');
+    const expr=expressions[name] || (calls[name] && 'P["'+calls[name]+'"]()');
     if (!expr) throw Error(name+': missing test');
     const code=[
       '取り込む "'+file.split(path.sep).join('/')+'" として P',
@@ -107,7 +132,10 @@ try {
       '    print("api:" + api_keys[offset_idx])', '    offset_idx += 1','end',
       ...probes(name), setup[name] || '',
       'var idx = 0','while idx < 50:', '    var data_result = '+expr,
-      '    var retained = data_result', '    idx += 1', 'end',
+      '    var retained = data_result',
+      ...(nativeChecks[name] ? ['    assert(is_null(retained)==false,"native result")',
+        '    assert(P["last_error"]()=="","native error")'] : []),
+      '    idx += 1', 'end',
       end[name] || '', 'print("values-ok")'
     ].join('\n')+'\n';
     fs.writeFileSync(path.join(tmp,'values.jp'),code);
