@@ -6,7 +6,7 @@
 
 このディレクトリの `main.jp` と `measurements.csv` を空のプロジェクトに置いて実行します。既存の `summary.pdf` と `comparison.svg` は置き換えられます。
 
-必要なものは、公式一覧の hajimu_dataframe と hajimu_plot 0.3.1、hajimu_ml と hajimu_pdf 0.2.0、ImageMagick、Cairo、日本語フォントです。[導入手順](../../docs/PACKAGE_MANAGEMENT_V2.md)を参照してください。v1.5.2同梱の一覧は古いため、最新の署名付き一覧を指定します。
+必要なものは、公式一覧の hajimu_dataframe と hajimu_plot 0.4.0、hajimu_ml と hajimu_pdf 0.3.0、SQLite 3、ImageMagick、Cairo、日本語フォントです。[導入手順](../../docs/PACKAGE_MANAGEMENT_V2.md)を参照してください。v1.5.2同梱の一覧は古いため、最新の署名付き一覧を指定します。
 
 ```sh
 hajimu pkg init

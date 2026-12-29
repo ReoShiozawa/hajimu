@@ -5,6 +5,6 @@
   "entry": "notes.jp",
   "dependencies": {
     "hajimu_web": {"version": "^5.4.3"},
-    "hajimu_sqlite": {"version": "^0.3.2"}
+    "hajimu_sqlite": {"version": "^0.4.0"}
   }
 }
