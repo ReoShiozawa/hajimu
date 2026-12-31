@@ -7,11 +7,11 @@
       "commit": "09e64350a26416136c0055d2f867018731e6a863",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_cel",
-      "windows_runtime": "Visual C++ Redistributable x64: MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll (UCRT; static zlib)",
+      "windows_runtime": "Windows system MSVCRT (static zlib)",
       "description": "xlsx、CSV、セル、範囲を扱う表計算パッケージ",
       "macos-arm64": "a8693c082ed17329657be49c82e6c3952080da06245d85c91baa48379e3e7abd",
       "linux-x64": "ca770bba8b42eac714c53c7cbd07fb0ebf55fda63259158b95055b2037d98ae4",
-      "windows-x64": "674ca7f317a5ccad78c01f7eac9f6ed639fc7ad426d3ef2a5085c594574f6b4d",
+      "windows-x64": "b760ea070bd0271797ef9a0ff9039860e5a6e787b3e4bb19c8d8bbf1523d72b1",
       "security_minimum": "0.2.2"
     },
     "engine_2d": {
@@ -53,11 +53,11 @@
       "commit": "b8b3939701bcbe549b30d47a9c1829e1e77b0bd7",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_core",
-      "windows_runtime": "UCRT64: libwinpthread-1.dll",
+      "windows_runtime": "Windows system MSVCRT",
       "description": "ECS、RenderGraph、VFS、入力、タスク実行基盤",
       "macos-arm64": "aa3433eca802d3d02ba1ae0556c45ae554810b8ad37812f91219cc77b5e91e7f",
-      "linux-x64": "9a4aba75a9a5883f94df24e556cf6a058d0dbce7655f2c36cd904dd0d99c4bb3",
-      "windows-x64": "c5f3f584b20f905ccaf419619c83ab2f39f0f6856e1ef03905907f4ee29b1571",
+      "linux-x64": "34bc12699518da5f2a5a59961ba7f79f0e92d1eeb4ba73a7e8b7b0a104373e5d",
+      "windows-x64": "23e4f92c2884816097bc3fd05d2ebca502bfbc53d467555abf87ef5dd070d0bd",
       "security_minimum": "1.1.2"
     },
     "engine_physics": {
@@ -67,7 +67,7 @@
       "source": "ReoShiozawa/hajimu_engine_physics",
       "description": "剛体、コライダー、ジョイントを扱う物理エンジン",
       "macos-arm64": "f1772c0ed17ea2b60cee45f20bb36738b66175709e9ba61d614526680b9b5d11",
-      "linux-x64": "c27dcf117271f57549b7130e77e967ac627529bd3a2ca35fba193d60e6de598b",
+      "linux-x64": "d2cc984ca272072f07f8174f88c6a8ff2e86455255a7e65253f385a014cb6f3d",
       "windows-x64": "e021a98894f3593c6a4638ad0fb382003356ab0383359c9e0d000cdb2cd5b96c"
     },
     "engine_render": {
@@ -80,7 +80,7 @@
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "SDL2とOpenGLによる2D描画エンジン",
       "macos-arm64": "1913dafdd8b79ced4775ed8038a52e08fdcffbd674f0c344d7981b890b223eea",
-      "linux-x64": "920ad50b4d673dcc8f77ad0c1378c9696cb8f6e87a732d8580723f49bc4f4f17",
+      "linux-x64": "a16c45869492b9c5932bf2b2b495c47230ec7e3d41023a5f7f4fe1f5d57bb075",
       "windows-x64": "abec3bf9ce5da82c1d242ce748f1adbe05bfbf470aa80eb62b246cd15b15d888"
     },
     "engine_rpg": {
