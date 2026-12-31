@@ -55,3 +55,28 @@ UTF-8の応答の `ok`、`value`、`diagnostics` を読み取り、失敗時も�
 ```
 
 例外が発生した場合は `P["last_error"]()` を次の呼び出し前に確認します。利用者入力をそのままモジュール名や関数名に渡さないでください。
+
+
+## 長さ付きUTF-8のホスト境界
+
+C側の `hajimu_embed_run_utf8(source, length, filename)` とWebAssembly側の `_hajimu_run_source_utf8(ptr, length)` を使うと、NUL終端文字列に変換せずUTF-8ソースの長さを指定できます。最大16MiB。不正UTF-8・過長形式・孤立surrogate・埋込NULを実行前に拒否し、受け取ったソースは実行側でコピーします。ネイティブAPIでは無効な引数/使用中の場合NULL（返値の所有権は従来のembed_freeで解放）、WASMでは終了コード2がホスト入力の不正/確保失敗、1が解析/実行エラー、0が成功です。
+
+ヘッダー同様、ネイティブ呼出側はlengthの領域が本当に割り当て済みであることを保証してください。WASMでは線形メモリ全体の範囲外を拒否しますが、個別のmalloc領域を認証する機能ではありません。ホストは自分が確保した領域だけを渡してください。
+
+```js
+const data = new TextEncoder().encode('表示("Hello")');
+if (runtime._hajimu_wasm_utf8_abi_version() !== 1) throw Error('ABI mismatch');
+const ptr = runtime._malloc(Math.max(1, data.length));
+if (!ptr) throw Error('allocation failed');
+try {
+  // mallocその他の実行でWebAssembly memory.growが起きうる。
+  // 過去に保持したTypedArrayを再利用せず毎回runtime.HEAPU8を取り直す。
+  runtime.HEAPU8.set(data, ptr);
+  const status = runtime._hajimu_run_source_utf8(ptr, data.length);
+  if (status !== 0) throw Error('run failed: '+status);
+} finally {
+  runtime._free(ptr);
+}
+```
+
+WebAssemblyインスタンスを呼ぶJavaScriptとは別に、Worker境界で実行を隔離し、長時間処理はWorkerを終了する方式も選択できます。このABI自体は非同期import、native Cプラグインの実行、WebGL/DOMブリッジ、Workerのライフサイクルを提供しません。

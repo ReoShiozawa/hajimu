@@ -356,8 +356,8 @@ WASM_LDFLAGS = -lm \
 	-sENVIRONMENT=web \
 	-sALLOW_MEMORY_GROWTH=1 \
 	-sEXIT_RUNTIME=0 \
-	-sEXPORTED_FUNCTIONS='["_hajimu_run_source","_hajimu_version","_malloc","_free"]' \
-	-sEXPORTED_RUNTIME_METHODS='["ccall","UTF8ToString"]'
+	-sEXPORTED_FUNCTIONS='["_hajimu_run_source","_hajimu_run_source_utf8","_hajimu_wasm_utf8_abi_version","_hajimu_version","_malloc","_free"]' \
+	-sEXPORTED_RUNTIME_METHODS='["ccall","UTF8ToString","HEAPU8"]'
 
 wasm: $(WASM_OUT_DIR) $(WASM_TARGET_JS)
 	@echo "WebAssembly ビルド完了: $(WASM_TARGET_JS) $(WASM_TARGET_WASM)"
@@ -365,7 +365,7 @@ wasm: $(WASM_OUT_DIR) $(WASM_TARGET_JS)
 $(WASM_OUT_DIR):
 	mkdir -p $(WASM_OUT_DIR)
 
-$(WASM_TARGET_JS): $(WASM_SOURCES)
+$(WASM_TARGET_JS): $(WASM_SOURCES) $(SRC_DIR)/source_bytes.h
 	$(EMCC) $(WASM_CFLAGS) $(WASM_SOURCES) -o $@ $(WASM_LDFLAGS)
 
 clean-wasm:

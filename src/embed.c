@@ -4,6 +4,7 @@
 #include "evaluator.h"
 #include "parser.h"
 #include "diag.h"
+#include "source_bytes.h"
 #include <math.h>
 #include <stdatomic.h>
 #include <stdlib.h>
@@ -117,4 +118,16 @@ char *hajimu_embed_run(const char *source,const char *filename) {
 
 char *hajimu_embed_run_json(const char *source,const char *filename,const char *input_json) {
     return input_json ? run(source,filename,input_json) : NULL;
+}
+
+
+char *hajimu_embed_run_utf8(const unsigned char *source,size_t length,const char *filename) {
+    if (!source || length>HAJIMU_HOST_SOURCE_MAX_BYTES) return NULL;
+    char *copy=malloc(length+1);
+    if (!copy) return NULL;
+    memcpy(copy,source,length);copy[length]='\0';
+    if (!valid_source_bytes((const unsigned char*)copy,length)) {free(copy);return NULL;}
+    char *result=hajimu_embed_run(copy,filename);
+    free(copy);
+    return result;
 }
