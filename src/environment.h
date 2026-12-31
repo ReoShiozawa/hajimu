@@ -37,6 +37,7 @@ typedef struct Environment {
     EnvEntry *table[ENV_HASH_SIZE];  // ハッシュテーブル
     struct Environment *parent;       // 親スコープ
     int depth;                        // ネスト深度
+    uint64_t import_scope_id;          // 環境境界の再利用されない識別子
     int ref_count;                    // 参照カウント
 } Environment;
 

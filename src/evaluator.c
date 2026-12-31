@@ -153,8 +153,6 @@ static Value evaluate_for(Evaluator *eval, ASTNode *node);
 static Value evaluate_import(Evaluator *eval, ASTNode *node);
 static Value evaluate_import_plugin(Evaluator *eval, ASTNode *node,
                                      const char *resolved_path);
-static Value evaluate_import_hjpb(Evaluator *eval, ASTNode *node,
-                                   const char *hjp_path);
 static Value evaluate_source_as_module(Evaluator *eval, ASTNode *node,
                                        const char *source, const char *source_path,
                                        const char *alias);
@@ -556,6 +554,8 @@ void evaluator_free(Evaluator *eval) {
     
     // インポートされたモジュールを解放
     for (int i = 0; i < eval->imported_count; i++) {
+        value_free(&eval->imported_modules[i].exports);
+        free(eval->imported_modules[i].path);
         free(eval->imported_modules[i].source);
         node_free(eval->imported_modules[i].ast);
     }
@@ -567,6 +567,9 @@ void evaluator_free(Evaluator *eval) {
     }
     free(eval->imported_paths);
     free(eval->imported_path_entries);
+    free(eval->entry_import_path);
+    for (int i=0;i<eval->imported_binding_count;i++) free(eval->imported_bindings[i].alias);
+    free(eval->imported_bindings);
     
     // プラグインマネージャを解放
     plugin_manager_free(&eval->plugin_manager);
@@ -1727,6 +1730,8 @@ Value evaluator_run(Evaluator *eval, ASTNode *program) {
     }
     
     g_eval = eval;
+    if (!eval->entry_import_path && eval->current_file)
+        eval->entry_import_path=realpath(eval->current_file,NULL);
     
     Value result = value_null();
     
@@ -3133,6 +3138,7 @@ static void import_path_set_insert(Evaluator *eval, const char *path) {
         import_path_set_grow(eval);
     }
 
+    if (eval->imported_path_entry_capacity==0) return;
     uint32_t index = import_path_hash(path) & (uint32_t)(eval->imported_path_entry_capacity - 1);
     for (int probe = 0; probe < eval->imported_path_entry_capacity; probe++) {
         ImportedPathEntry *entry = &eval->imported_path_entries[index];
@@ -3150,7 +3156,10 @@ static void import_path_set_insert(Evaluator *eval, const char *path) {
 }
 
 static bool is_already_imported(Evaluator *eval, const char *path) {
-    if (eval->imported_path_entry_capacity == 0) return false;
+    if (eval->imported_path_entry_capacity == 0) {
+        for (int i=0;i<eval->imported_path_count;i++) if (!strcmp(eval->imported_paths[i],path)) return true;
+        return false;
+    }
 
     uint32_t index = import_path_hash(path) & (uint32_t)(eval->imported_path_entry_capacity - 1);
     for (int probe = 0; probe < eval->imported_path_entry_capacity; probe++) {
@@ -3167,31 +3176,16 @@ static bool is_already_imported(Evaluator *eval, const char *path) {
  */
 static void add_imported_path(Evaluator *eval, const char *path) {
     if (eval->imported_path_count >= eval->imported_path_capacity) {
-        eval->imported_path_capacity = eval->imported_path_capacity == 0
-            ? EVALUATOR_INITIAL_IMPORT_CAPACITY
-            : eval->imported_path_capacity * 2;
-        eval->imported_paths = realloc(eval->imported_paths,
-                                       eval->imported_path_capacity * sizeof(char *));
+        int capacity=eval->imported_path_capacity==0?EVALUATOR_INITIAL_IMPORT_CAPACITY:
+                     eval->imported_path_capacity*2;
+        char **next=realloc(eval->imported_paths,(size_t)capacity*sizeof(*next));
+        if (!next) return;
+        eval->imported_paths=next;eval->imported_path_capacity=capacity;
     }
     char *stored_path = strdup(path);
     if (stored_path == NULL) return;
     eval->imported_paths[eval->imported_path_count++] = stored_path;
     import_path_set_insert(eval, stored_path);
-}
-
-/**
- * realpath でパスを正規化（循環検出と重複防止用）
- */
-static bool normalize_path(const char *path, char *out, int max_len) {
-    char *rp = realpath(path, NULL);
-    if (rp) {
-        snprintf(out, max_len, "%s", rp);
-        free(rp);
-        return true;
-    }
-    // realpath 失敗時はそのまま
-    snprintf(out, max_len, "%.*s", (int)(max_len - 1), path);
-    return false;
 }
 
 static bool path_has_suffix(const char *path, const char *suffix) {
@@ -3268,106 +3262,198 @@ static bool resolve_source_import_path(Evaluator *eval, const char *module_path,
 // .jp スクリプトインポートと HJPB バイトコードインポートの共通基盤
 // =============================================================================
 
+static bool bind_module_namespace(Evaluator *eval,ASTNode *node,const char *alias,Value exports,int module_index) {
+    uint64_t scope=eval->current->import_scope_id;
+    for (int i=0;i<eval->imported_binding_count;i++) {
+        ImportedBinding *binding=&eval->imported_bindings[i];
+        if (binding->scope_id==scope && strcmp(binding->alias,alias)==0) {
+            if (binding->module_index==module_index) return true;
+            runtime_error(eval,node->location.line,node->location.column,"モジュール名 '%s' の重複",alias);
+            return false;
+        }
+    }
+    if (eval->imported_binding_count==eval->imported_binding_capacity) {
+        int cap=eval->imported_binding_capacity?eval->imported_binding_capacity*2:8;
+        ImportedBinding *next=realloc(eval->imported_bindings,(size_t)cap*sizeof(*next));
+        if (!next) goto memory_error;
+        eval->imported_bindings=next;eval->imported_binding_capacity=cap;
+    }
+    char *name=strdup(alias);
+    if (!name) goto memory_error;
+    Value copy=value_copy(exports);
+    if (copy.type!=VALUE_DICT) {free(name);goto memory_error;}
+    if (!env_define(eval->current,alias,copy,true)) {
+        free(name);value_free(&copy);
+        runtime_error(eval,node->location.line,node->location.column,"モジュール名 '%s' の重複",alias);
+        return false;
+    }
+    eval->imported_bindings[eval->imported_binding_count++]=(ImportedBinding){scope,name,module_index};
+    return true;
+memory_error:
+    runtime_error(eval,node->location.line,node->location.column,"モジュール名前空間用メモリを確保できません");
+    return false;
+}
+
+static bool cached_source_module(Evaluator *eval,ASTNode *node,const char *path) {
+    if (!is_already_imported(eval,path)) return false;
+    const char *alias=node->import_stmt.alias;
+    for (int i=0;i<eval->imported_count;i++) {
+        ImportedModule *m=&eval->imported_modules[i];
+        if (!m->ready || strcmp(m->path,path)!=0) continue;
+        if (alias && m->namespaced) {
+            (void)bind_module_namespace(eval,node,alias,m->exports,i);
+            return true;
+        }
+        if (!alias && !m->namespaced && m->scope_id==eval->current->import_scope_id) return true;
+    }
+    return false;
+}
+
+// 評価途中のパスと評価完了済みを分離する。例外やパース失敗をキャッシュしない。
+static bool begin_source_import(Evaluator *eval,ASTNode *node,const char *path) {
+    if (eval->active_import_depth>=128) {
+        runtime_error(eval,node->location.line,node->location.column,"モジュールの入れ子が深すぎます");
+        return false;
+    }
+    int cycle=eval->entry_import_path && strcmp(path,eval->entry_import_path)==0?0:-1;
+    for (int i=0;i<eval->active_import_depth;i++)
+        if (strcmp(path,eval->active_import_paths[i])==0) {cycle=i;break;}
+    if (cycle<0 && eval->active_import_depth==0 && eval->current_file) {
+        char *root=realpath(eval->current_file,NULL);
+        if (root && strcmp(root,path)==0) cycle=0;
+        free(root);
+    }
+    if (cycle>=0) {
+        char chain[420]={0};
+        size_t used=0;
+        if (eval->entry_import_path && strcmp(path,eval->entry_import_path)==0) {
+            const char *name=strrchr(path,'/');
+            int n=snprintf(chain,sizeof(chain),"%s → ",name?name+1:path);
+            if (n>0 && (size_t)n<sizeof(chain)) used=(size_t)n;
+        }
+        for (int i=cycle;i<eval->active_import_depth;i++) {
+            const char *step=eval->active_import_paths[i];
+            const char *name=strrchr(step,'/');
+            int n=snprintf(chain+used,sizeof(chain)-used,"%s → ",name?name+1:step);
+            if (n<0 || (size_t)n>=sizeof(chain)-used) break;
+            used+=(size_t)n;
+        }
+        const char *name=strrchr(path,'/');
+        snprintf(chain+used,sizeof(chain)-used,"%s",name?name+1:path);
+        runtime_error(eval,node->location.line,node->location.column,"モジュールの循環インポート: %s",chain);
+        return false;
+    }
+    eval->active_import_paths[eval->active_import_depth++]=path;
+    return true;
+}
+
 static Value evaluate_source_as_module(Evaluator *eval, ASTNode *node,
                                        const char *source, const char *source_path,
                                        const char *alias) {
-    /* ソースを strdup してモジュールとして保存（AST / ソースの寿命を evaluator に渡す）*/
-    char *src_copy = strdup(source);
-    if (!src_copy) return value_null();
-
+    char *src_copy=strdup(source),*path_copy=strdup(source_path);
+    if (!src_copy || !path_copy) {
+        free(src_copy);free(path_copy);
+        runtime_error(eval,node->location.line,node->location.column,"モジュール用メモリを確保できません");
+        return value_null();
+    }
     Parser parser;
-    parser_init(&parser, src_copy, source_path ? source_path : "<module>");
-    ASTNode *program = parse_program(&parser);
-
+    parser_init(&parser,src_copy,path_copy);
+    ASTNode *program=parse_program(&parser);
     if (parser.had_error) {
-        node_free(program);
-        free(src_copy);
-        parser_free(&parser);
-        runtime_error(eval, node->location.line, node->location.column,
-                     "モジュール '%s' のパースに失敗しました",
-                     source_path ? source_path : "<module>");
+        parser_free(&parser);node_free(program);free(src_copy);free(path_copy);
+        runtime_error(eval,node->location.line,node->location.column,"モジュール '%s' のパースに失敗しました",source_path);
         return value_null();
     }
     parser_free(&parser);
 
-    /* import 済みモジュールリストに追加 (AST と source の寿命を evaluator に委譲) */
-    if (eval->imported_count >= eval->imported_capacity) {
-        eval->imported_capacity = eval->imported_capacity == 0 ? 4 : eval->imported_capacity * 2;
-        eval->imported_modules = realloc(eval->imported_modules,
-                                         eval->imported_capacity * sizeof(ImportedModule));
+    if (eval->imported_count>=eval->imported_capacity) {
+        int capacity=eval->imported_capacity==0?4:eval->imported_capacity*2;
+        ImportedModule *next=realloc(eval->imported_modules,(size_t)capacity*sizeof(*next));
+        if (!next) {
+            node_free(program);free(src_copy);free(path_copy);
+            runtime_error(eval,node->location.line,node->location.column,"モジュール用メモリを確保できません");
+            return value_null();
+        }
+        eval->imported_modules=next;eval->imported_capacity=capacity;
     }
-    eval->imported_modules[eval->imported_count].source = src_copy;
-    eval->imported_modules[eval->imported_count].ast    = program;
-    eval->imported_count++;
+    // 評価中に別のimportでreallocされても、indexなら有効。
+    int index=eval->imported_count++;
+    eval->imported_modules[index]=(ImportedModule){.source=src_copy,.ast=program,.path=path_copy,
+        .namespaced=alias!=NULL,.exports=value_null()};
 
-    /* current_file を一時的に切り替え（ネストしたインポートの相対パス解決用）*/
-    const char *prev_file = eval->current_file;
-    if (source_path) eval->current_file = source_path;
-
-    if (alias != NULL) {
-        /* 名前空間付きインポート: 新しいスコープでモジュールを評価 → 辞書に変換 */
-        Environment *module_env = env_new(eval->global);
-        Environment *prev = eval->current;
-        eval->current = module_env;
-
-        for (int i = 0; i < program->block.count; i++) {
-            Value discarded = evaluate(eval, program->block.statements[i]);
-            value_free(&discarded);
-            if (eval->had_error) {
-                eval->current = prev;
-                eval->current_file = prev_file;
-                env_release(module_env);
-                return value_null();
-            }
-        }
-
-        eval->current = prev;
-
-        /* モジュール環境の定義を辞書に変換 */
-        Value ns = value_dict();
-        for (int i = 0; i < ENV_HASH_SIZE; i++) {
-            EnvEntry *entry = module_env->table[i];
-            while (entry != NULL) {
-                dict_set(&ns, entry->name, entry->value);
-                entry = entry->next;
-            }
-        }
-        env_release(module_env);
-        if (!env_define(eval->current, alias, ns, true)) value_free(&ns);
-    } else {
-        /* 直接インポート: 現在の環境で実行 */
-        for (int i = 0; i < program->block.count; i++) {
-            Value discarded = evaluate(eval, program->block.statements[i]);
-            value_free(&discarded);
-            if (eval->had_error) break;
-        }
+    const char *prev_file=eval->current_file,*prev_source=eval->source_code;
+    Environment *prev=eval->current;
+    eval->current_file=path_copy;eval->source_code=src_copy;
+    Environment *module_env=alias?env_new(eval->global):prev;
+    eval->current=module_env;
+    for (int i=0;i<program->block.count;i++) {
+        Value discarded=evaluate(eval,program->block.statements[i]);value_free(&discarded);
+        if (eval->had_error || eval->throwing) break;
     }
-
-    eval->current_file = prev_file;
+    eval->current=prev;eval->current_file=prev_file;eval->source_code=prev_source;
+    if (!eval->had_error && !eval->throwing) {
+        if (alias) {
+            Value ns=value_dict();
+            for (int i=0;i<ENV_HASH_SIZE;i++)
+                for (EnvEntry *e=module_env->table[i];e;e=e->next) dict_set(&ns,e->name,e->value);
+            if (bind_module_namespace(eval,node,alias,ns,index)) {
+                eval->imported_modules[index].exports=ns;
+                eval->imported_modules[index].ready=true;
+            } else value_free(&ns);
+        } else {
+            eval->imported_modules[index].scope_id=prev->import_scope_id;
+            eval->imported_modules[index].ready=true;
+        }
+        if (eval->imported_modules[index].ready && !is_already_imported(eval,source_path))
+            add_imported_path(eval,source_path);
+    }
+    if (alias) env_release(module_env);
     return value_null();
 }
 
-// =============================================================================
-// HJPB バイトコード .hjp のインポート (クロスプラットフォーム)
-// =============================================================================
-
-static Value evaluate_import_hjpb(Evaluator *eval, ASTNode *node,
-                                   const char *hjp_path) {
-    const char *alias = node->import_stmt.alias;
-
-    HjpbMeta meta  = {0};
-    char    *source = NULL;
-    size_t   src_len = 0;
-
-    if (!hjpb_decode(hjp_path, &meta, &source, &src_len)) {
-        runtime_error(eval, node->location.line, node->location.column,
-                     "バイトコード '%s' の読み込みに失敗しました", hjp_path);
+// ファイル形式が違っても同じ循環・成功キャッシュ・ソース評価を通す。
+static Value evaluate_path_module(Evaluator *eval,ASTNode *node,const char *resolved,bool bytecode) {
+    char *path=realpath(resolved,NULL);
+    if (!path) {
+        runtime_error(eval,node->location.line,node->location.column,"モジュール '%s' の実パスを解決できません",resolved);
         return value_null();
     }
-
-    Value result = evaluate_source_as_module(eval, node, source, hjp_path, alias);
+    if (cached_source_module(eval,node,path) || !begin_source_import(eval,node,path)) {
+        free(path);return value_null();
+    }
+    char *source=NULL;
+    size_t size=0;
+    if (bytecode) {
+        HjpbMeta meta={0};
+        if (!hjpb_decode(path,&meta,&source,&size)) {
+            runtime_error(eval,node->location.line,node->location.column,"バイトコード '%s' の読み込みに失敗しました",resolved);
+        }
+    } else {
+        FILE *file=fopen(path,"rb");
+        if (file) {
+            long n=-1;
+            if (fseek(file,0,SEEK_END)==0) n=ftell(file);
+            if (n>=0 && n<=64*1024*1024L && fseek(file,0,SEEK_SET)==0) {
+                source=malloc((size_t)n+1);
+                if (source) {
+                    size=fread(source,1,(size_t)n,file);
+                    if (size!=(size_t)n || fgetc(file)!=EOF || ferror(file)) {free(source);source=NULL;}
+                    else source[size]='\0';
+                }
+            }
+            fclose(file);
+        }
+        if (!source) runtime_error(eval,node->location.line,node->location.column,"モジュール '%s' を読み込めません（最大64MiB）",resolved);
+    }
+    if (source && !eval->had_error) {
+        if (memchr(source,0,size)!=NULL)
+            runtime_error(eval,node->location.line,node->location.column,"モジュールのソースにNULがあります");
+        else evaluate_source_as_module(eval,node,source,path,node->import_stmt.alias);
+    }
     free(source);
-    return result;
+    eval->active_import_paths[--eval->active_import_depth]=NULL;
+    free(path);
+    return value_null();
 }
 
 // =============================================================================
@@ -3376,13 +3462,13 @@ static Value evaluate_import_hjpb(Evaluator *eval, ASTNode *node,
 
 /**
  * 解決済み .hjp パスに対して適切なローダーを呼び出す。
- *  - HJPB マジックバイト "HJPB" → バイトコード → evaluate_import_hjpb
+ *  - HJPB マジックバイト "HJPB" → バイトコード → evaluate_path_module
  *  - それ以外                   → ネイティブ C プラグイン → evaluate_import_plugin
  */
 static Value dispatch_hjp_import(Evaluator *eval, ASTNode *node,
                                   const char *resolved_path) {
     if (hjpb_is_bytecode_file(resolved_path)) {
-        return evaluate_import_hjpb(eval, node, resolved_path);
+        return evaluate_path_module(eval,node,resolved_path,true);
     }
     return evaluate_import_plugin(eval, node, resolved_path);
 }
@@ -3456,7 +3542,6 @@ static Value evaluate_import_plugin(Evaluator *eval, ASTNode *node,
 
 static Value evaluate_import(Evaluator *eval, ASTNode *node) {
     const char *module_path = node->import_stmt.module_path;
-    const char *alias = node->import_stmt.alias;
     
     // ============================================================
     // 1. 明示的 .hjp 指定 → バイトコードまたはネイティブプラグインとして読み込み
@@ -3521,40 +3606,7 @@ static Value evaluate_import(Evaluator *eval, ASTNode *node) {
         return value_null();
     }
     
-    // パスを正規化（重複防止・循環検出用）
-    char canonical_path[EVALUATOR_PATH_BUFFER_SIZE];
-    normalize_path(resolved_path, canonical_path, sizeof(canonical_path));
-    
-    // 重複インポート防止: 既にインポート済みなら何もしない
-    if (is_already_imported(eval, canonical_path)) {
-        return value_null();
-    }
-    
-    // インポート済みとしてマーク（循環参照防止のため読み込み前に登録）
-    add_imported_path(eval, canonical_path);
-    
-    // ファイルを読み込む
-    FILE *file = fopen(resolved_path, "rb");
-    if (file == NULL) {
-        runtime_error(eval, node->location.line, node->location.column,
-                     "モジュール '%s' を読み込めません", resolved_path);
-        return value_null();
-    }
-    
-    fseek(file, 0, SEEK_END);
-    long size = ftell(file);
-    fseek(file, 0, SEEK_SET);
-    
-    char *source = malloc(size + 1);
-    size_t nread = fread(source, 1, size, file);
-    source[nread] = '\0';
-    fclose(file);
-    
-    // evaluate_source_as_module が strdup してモジュールリストを管理するため
-    // ここでの source はローカルバッファとして扱い最後に解放する
-    Value result = evaluate_source_as_module(eval, node, source, resolved_path, alias);
-    free(source);
-    return result;
+    return evaluate_path_module(eval,node,resolved_path,false);
 }
 
 static Value evaluate_class_def(Evaluator *eval, ASTNode *node) {

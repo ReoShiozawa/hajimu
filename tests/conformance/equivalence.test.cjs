@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+require('./import_lifecycle.test.cjs');
+require('./modeler_semantics.test.cjs');
 const root=path.resolve(__dirname,'../..'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'hajimu-spec-'));
 const pairs=[
  ['変数 値 = 2\n表示(値 * 3 + 1)\n','var 値 = 2\nprint(値 * 3 + 1)\n','7'],
