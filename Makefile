@@ -205,6 +205,7 @@ test-conformance: $(TARGET) test-json
 .PHONY: test-json
 test-json: $(TARGET)
 	node tests/json.test.cjs
+	node tests/json_strict.test.cjs
 
 test-abi: $(TARGET) test-registry
 	node tests/plugin_abi.test.cjs

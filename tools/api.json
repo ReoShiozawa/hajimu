@@ -2510,6 +2510,38 @@
         "JSON解析"
       ]
     },
+    "JSON厳密解析": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "json_decode_strict"
+      ],
+      "args": "text: string, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "json_decode_strict": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "JSON厳密解析"
+      ],
+      "args": "text: string, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "JSON厳密読込": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "read_json_strict"
+      ],
+      "args": "path: string, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "read_json_strict": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "JSON厳密読込"
+      ],
+      "args": "path: string, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
     "HTTP取得": {
       "min": 1,
       "max": 2,

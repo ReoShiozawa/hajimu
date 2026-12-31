@@ -1148,6 +1148,12 @@ Invalid JSON, missing closing delimiters, and trailing extra characters return `
 表示(結果["age"])   // 25
 ```
 
+### `json_decode_strict(text [, maxBytes [, maxValues [, maxDepth]]])`
+
+`read_json_strict(path, ...)` applies the same checks directly to a binary file and reads at most the byte limit plus one. Both return `{ok, value, error, offset}`: valid JSON `null` is a successful parse, not an error. On failure, `value` is null, `error` is a code, and `offset` is a zero-based byte position (0 for invalid arguments or an open failure).
+
+The hard defaults are 8 MiB, 100,000 values (including containers, excluding keys), and 64 containing arrays/objects. Supply smaller nonnegative integer limits as needed. Duplicate decoded keys, malformed UTF-8 or surrogate escapes, NUL in a key, a non-finite numeric result, and invalid syntax are rejected. Numbers remain binary64: encode large exact IDs as strings. This is a bounded whole-document decoder, not a streaming or schema-validation API; the original `json_decode` is unchanged.
+
 ### `read_json_lines(path [, maxLines])`
 
 Reads JSON Lines by parsing each non-empty line as one JSON value and returning an array.

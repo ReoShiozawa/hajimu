@@ -12,6 +12,8 @@ const rows = JSON.parse(execFileSync(process.env.HAJIMU_BIN || path.join(root,'n
 const builtins = Object.create(null);
 const packages = Object.create(null);
 const typed = {
+  read_json_strict:'path: string, maxBytes?: number, maxValues?: number, maxDepth?: number',
+  json_decode_strict:'text: string, maxBytes?: number, maxValues?: number, maxDepth?: number',
   tensor:'data: array | vector | matrix | tensor, shape?: array', reshape:'data, shape: array',
   tensor_get:'data: tensor, indices: array', tensor_sum:'data: tensor, axis?: number',
   tensor_add:'left: tensor | number, right: tensor | number', tensor_mul:'left: tensor | number, right: tensor | number',
