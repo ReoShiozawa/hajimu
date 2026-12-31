@@ -16,12 +16,12 @@ const typed = {
   tensor_get:'data: tensor, indices: array', tensor_sum:'data: tensor, axis?: number',
   tensor_add:'left: tensor | number, right: tensor | number', tensor_mul:'left: tensor | number, right: tensor | number',
   tensor_transpose:'data: tensor, axes?: array',
+  await_task_result:'task: number, timeoutSeconds?: number',
   matmul:'left: matrix | tensor, right: matrix | tensor', transpose:'data: matrix | tensor',
   shape:'data: array | vector | matrix | tensor', dtype:'data: vector | matrix | tensor',
   len:'value: string | array | vector | tensor', typeof:'value: any', to_string:'value: any',
   sqrt:'value: number', abs:'value: number', floor:'value: number', ceil:'value: number',
   test:'name: string, callback: function', expect_error:'callback: function',
-  await_task_result:'task: number, timeoutSeconds?: number',
   sleep:'seconds: number', print:'...values: any'
 };
 const lines = [
