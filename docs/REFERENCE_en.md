@@ -1154,6 +1154,14 @@ Invalid JSON, missing closing delimiters, and trailing extra characters return `
 
 The hard defaults are 8 MiB, 100,000 values (including containers, excluding keys), and 64 containing arrays/objects. Supply smaller nonnegative integer limits as needed. Duplicate decoded keys, malformed UTF-8 or surrogate escapes, NUL in a key, a non-finite numeric result, and invalid syntax are rejected. Numbers remain binary64: encode large exact IDs as strings. This is a bounded whole-document decoder, not a streaming or schema-validation API; the original `json_decode` is unchanged.
 
+### `json_encode_deterministic(value [, maxBytes [, maxValues [, maxDepth]]])`
+
+The strict encoder returns `{ok,value,error,offset}`, sorts keys of every object in UTF-8 byte order, preserves array order and binary64 round trips, and rejects unsupported values, non-finite numbers, malformed UTF-8 and unsafe stored i64 integers. It uses the same limits as strict decoding. On failure the offset is the byte count produced up to failure; no partial JSON is returned. This is deterministic serialization within Hajimu, not an RFC 8785/JCS implementation.
+
+### `read_json_record_strict(path, offset [, maxBytes [, maxValues [, maxDepth]]])`
+
+Read a physical JSON Lines record with the limits applied to that record (newline included in maxBytes), without holding all records in memory. Result fields additionally include `eof` and `next_offset`. Start at 0; continue with the returned position, checking both ok and eof. A valid null record is not EOF. Blank lines are rejected; a final unterminated record is accepted. Offsets are at most 2 GiB−1. The file is reopened on each call, so callers must separately ensure it has not changed.
+
 ### `read_json_lines(path [, maxLines])`
 
 Reads JSON Lines by parsing each non-empty line as one JSON value and returning an array.

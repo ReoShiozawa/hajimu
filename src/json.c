@@ -433,13 +433,35 @@ typedef struct {
     int capacity;
     int depth;
     bool failed;
+    bool strict;
+    int max_bytes, max_depth, remaining_values;
+    const char *reason;
 } StringBuffer;
+
+static void sb_reject(StringBuffer *sb,const char *reason) {
+    if (!sb->failed) sb->reason=reason;
+    sb->failed=true;
+}
+
+static bool sb_count_value(StringBuffer *sb) {
+    if (sb->failed) return false;
+    if (sb->strict && sb->remaining_values-- == 0) {
+        sb_reject(sb,"value_limit");
+        return false;
+    }
+    return true;
+}
 
 static void sb_init(StringBuffer *sb) {
     sb->capacity = 128;
     sb->length = 0;
     sb->depth = 0;
     sb->failed = false;
+    sb->strict = false;
+    sb->max_bytes = INT_MAX-1;
+    sb->max_depth = JSON_MAX_DEPTH;
+    sb->remaining_values=0;
+    sb->reason=NULL;
     sb->data = malloc(sb->capacity);
     if (sb->data == NULL) {
         sb->capacity = 0;
@@ -451,12 +473,12 @@ static void sb_init(StringBuffer *sb) {
 
 static void sb_append(StringBuffer *sb, const char *str, int len) {
     if (sb->failed) return;
-    if (len < 0 || len > INT_MAX - sb->length - 1) {
-        sb->failed = true;
+    if (len < 0 || len > sb->max_bytes - sb->length) {
+        sb_reject(sb,"byte_limit");
         return;
     }
     while (sb->length + len + 1 >= sb->capacity) {
-        ARRAY_GROW(sb->data, sb->length + len + 1, sb->capacity, char, sb->failed = true; return);
+        ARRAY_GROW(sb->data, sb->length + len + 1, sb->capacity, char, sb_reject(sb,"memory"); return);
     }
     memcpy(sb->data + sb->length, str, len);
     sb->length += len;
@@ -475,7 +497,11 @@ static void json_encode_value(StringBuffer *sb, Value v);
 
 // 15桁で往復できない実数に限り17桁を使う。JSONの小数点は常にピリオド。
 static void json_number(StringBuffer *sb,double n) {
-    if (!isfinite(n)) { sb_append_str(sb,"null"); return; }
+    if (!isfinite(n)) {
+        if (sb->strict) sb_reject(sb,"number_range");
+        else sb_append_str(sb,"null");
+        return;
+    }
     char text[64];
     if (trunc(n)==n && fabs(n)<1e15) snprintf(text,sizeof(text),"%.0f",n);
     else {
@@ -496,7 +522,8 @@ static void json_number(StringBuffer *sb,double n) {
 
 static void json_tensor(StringBuffer *sb, const Tensor *t, int axis, int *offset) {
     sb_append_char(sb,'[');
-    for (int i=0; i<t->shape[axis]; i++) {
+    for (int i=0; !sb->failed && i<t->shape[axis]; i++) {
+        if (!sb_count_value(sb)) break;
         if (i) sb_append_char(sb,',');
         if (axis+1<t->rank) json_tensor(sb,t,axis+1,offset);
         else json_number(sb,t->data[(*offset)++]);
@@ -505,9 +532,10 @@ static void json_tensor(StringBuffer *sb, const Tensor *t, int axis, int *offset
 }
 
 static void json_encode_string(StringBuffer *sb, const char *s, int len) {
+    if (sb->strict && json_bad_utf8(s,len) >= 0) { sb_reject(sb,"utf8"); return; }
     sb_append_char(sb, '"');
 
-    for (int i = 0; i < len; i++) {
+    for (int i = 0; !sb->failed && i < len; i++) {
         unsigned char c = (unsigned char)s[i];
         switch (c) {
             case '"':  sb_append_str(sb, "\\\""); break;
@@ -532,13 +560,29 @@ static void json_encode_string(StringBuffer *sb, const char *s, int len) {
     sb_append_char(sb, '"');
 }
 
+typedef struct { const char *key; int index; } JsonKeyIndex;
+static int compare_json_keys(const void *a,const void *b) {
+    return strcmp(((const JsonKeyIndex*)a)->key,((const JsonKeyIndex*)b)->key);
+}
+
+static bool json_safe_stored_integer(StringBuffer *sb,NumericDType dtype,const void *data,int index) {
+    if (!sb->strict || dtype!=NUMERIC_DTYPE_I64) return true;
+    int64_t n=((const int64_t*)data)[index];
+    // JSONはbinary64の受け側と安全に交換できる整数までに限る。
+    if (n < -INT64_C(9007199254740991) || n > INT64_C(9007199254740991)) {
+        sb_reject(sb,"unsafe_integer");
+        return false;
+    }
+    return true;
+}
+
 static void json_encode_value(StringBuffer *sb, Value v) {
-    if (sb->failed) return;
+    if (!sb_count_value(sb)) return;
     bool container = v.type == VALUE_ARRAY || v.type == VALUE_DICT;
     int extra = v.type==VALUE_TENSOR ? v.tensor->rank : v.type==VALUE_MATRIX ? 2 :
                 (container || v.type==VALUE_NUMERIC_ARRAY ? 1 : 0);
-    if (sb->depth + extra > JSON_MAX_DEPTH) {
-        sb->failed = true;
+    if (sb->depth + extra > sb->max_depth) {
+        sb_reject(sb,"depth_limit");
         return;
     }
     if (container) sb->depth++;
@@ -561,7 +605,7 @@ static void json_encode_value(StringBuffer *sb, Value v) {
 
         case VALUE_ARRAY:
             sb_append_char(sb, '[');
-            for (int i = 0; i < v.array.length; i++) {
+            for (int i = 0; !sb->failed && i < v.array.length; i++) {
                 if (i > 0) sb_append_char(sb, ',');
                 json_encode_value(sb, v.array.elements[i]);
             }
@@ -570,7 +614,9 @@ static void json_encode_value(StringBuffer *sb, Value v) {
 
         case VALUE_NUMERIC_ARRAY:
             sb_append_char(sb, '[');
-            for (int i = 0; i < v.numeric_array.length; i++) {
+            for (int i = 0; !sb->failed && i < v.numeric_array.length; i++) {
+                if (!sb_count_value(sb) ||
+                    !json_safe_stored_integer(sb,v.numeric_array.dtype,v.numeric_array.data,i)) break;
                 if (i > 0) sb_append_char(sb, ',');
                 json_number(sb,numeric_array_get(&v,i));
             }
@@ -584,10 +630,14 @@ static void json_encode_value(StringBuffer *sb, Value v) {
         }
         case VALUE_MATRIX:
             sb_append_char(sb, '[');
-            for (int r = 0; r < v.matrix.rows; r++) {
+            for (int r = 0; !sb->failed && r < v.matrix.rows; r++) {
+                if (!sb_count_value(sb)) break;
                 if (r > 0) sb_append_char(sb, ',');
                 sb_append_char(sb, '[');
-                for (int c = 0; c < v.matrix.cols; c++) {
+                for (int c = 0; !sb->failed && c < v.matrix.cols; c++) {
+                    if (!sb_count_value(sb) ||
+                        !json_safe_stored_integer(sb,v.matrix.dtype,v.matrix.data,
+                            v.matrix.offset+r*v.matrix.row_stride+c*v.matrix.col_stride)) break;
                     if (c > 0) sb_append_char(sb, ',');
                     json_number(sb,matrix_get(&v,r,c));
                 }
@@ -596,19 +646,35 @@ static void json_encode_value(StringBuffer *sb, Value v) {
             sb_append_char(sb, ']');
             break;
 
-        case VALUE_DICT:
+        case VALUE_DICT: {
+            JsonKeyIndex *keys=NULL;
+            if (sb->strict && v.dict.length > 0) {
+                // 値の予算を超える巨大な辞書を、ソート用に確保してから拒否しない。
+                if (v.dict.length > sb->remaining_values) { sb_reject(sb,"value_limit"); break; }
+                keys=malloc((size_t)v.dict.length*sizeof(*keys));
+                if (!keys) { sb_reject(sb,"memory"); break; }
+                for (int i=0;i<v.dict.length;i++) keys[i]=(JsonKeyIndex){v.dict.keys[i],i};
+                qsort(keys,(size_t)v.dict.length,sizeof(*keys),compare_json_keys);
+            }
             sb_append_char(sb, '{');
-            for (int i = 0; i < v.dict.length; i++) {
+            for (int i = 0; !sb->failed && i < v.dict.length; i++) {
+                int j=keys?keys[i].index:i;
+                if (keys && i>0 && strcmp(keys[i-1].key,keys[i].key)==0) {
+                    sb_reject(sb,"duplicate_key"); break;
+                }
                 if (i > 0) sb_append_char(sb, ',');
-                json_encode_string(sb, v.dict.keys[i], (int)strlen(v.dict.keys[i]));
+                json_encode_string(sb, v.dict.keys[j], (int)strlen(v.dict.keys[j]));
                 sb_append_char(sb, ':');
-                json_encode_value(sb, v.dict.values[i]);
+                json_encode_value(sb, v.dict.values[j]);
             }
             sb_append_char(sb, '}');
+            free(keys);
             break;
+        }
 
         default:
-            sb_append_str(sb, "null");
+            if (sb->strict) sb_reject(sb,"unsupported_type");
+            else sb_append_str(sb, "null");
             break;
     }
     if (container) sb->depth--;
@@ -691,18 +757,21 @@ static Value strict_result(Value value, const char *error, int offset) {
     return result;
 }
 
-static bool strict_limits(int argc, Value *argv, int limits[3]) {
-    if (argc < 1 || argc > 4 || argv[0].type != VALUE_STRING) return false;
+static bool strict_options(int argc, Value *argv, int first, int limits[3]) {
+    if (argc < first || argc > first+3) return false;
     limits[0] = JSON_STRICT_MAX_BYTES;
     limits[1] = JSON_STRICT_MAX_VALUES;
     limits[2] = JSON_MAX_DEPTH;
-    for (int i = 1; i < argc; i++) {
+    for (int i = first; i < argc; i++) {
         if (argv[i].type != VALUE_NUMBER || !isfinite(argv[i].number) ||
-            argv[i].number < 0 || argv[i].number > limits[i-1] ||
+            argv[i].number < 0 || argv[i].number > limits[i-first] ||
             argv[i].number != floor(argv[i].number)) return false;
-        limits[i-1] = (int)argv[i].number;
+        limits[i-first] = (int)argv[i].number;
     }
     return true;
+}
+static bool strict_limits(int argc,Value *argv,int limits[3]) {
+    return argc>=1 && argv[0].type==VALUE_STRING && strict_options(argc,argv,1,limits);
 }
 
 static Value strict_parse(const char *input, int length, const int limits[3]) {
@@ -759,4 +828,73 @@ Value builtin_read_json_strict(int argc, Value *argv) {
     Value result = error ? strict_result(value_null(), error, used) : strict_parse(buffer, used, limits);
     free(buffer);
     return result;
+}
+
+
+// 決定的なキー順と厳密な値検査を持つ保存用JSON。旧JSON化は互換性のため残す。
+Value builtin_json_encode_deterministic(int argc,Value *argv) {
+    int limits[3];
+    if (!strict_options(argc,argv,1,limits)) return strict_result(value_null(),"argument",0);
+    StringBuffer sb;
+    sb_init(&sb);
+    sb.strict=true;sb.max_bytes=limits[0];sb.remaining_values=limits[1];sb.max_depth=limits[2];
+    json_encode_value(&sb,argv[0]);
+    Value encoded=sb.failed?value_null():value_string_n(sb.data,sb.length);
+    if (!sb.failed && encoded.type!=VALUE_STRING) sb_reject(&sb,"memory");
+    Value result=strict_result(encoded,sb.failed?(sb.reason?sb.reason:"memory"):NULL,sb.length);
+    free(sb.data);value_free(&encoded);
+    return result;
+}
+
+static Value json_record_result(Value base,bool eof,double next) {
+    dict_set(&base,"eof",value_bool(eof));
+    dict_set(&base,"next_offset",next<0?value_null():value_number(next));
+    return base;
+}
+
+// JSON Linesを1レコードずつ読む。利用者が返却された位置を次に渡す。
+// 全レコードをメモリに保持しない。行区切りを含むbyte予算は各呼び出しに適用する。
+Value builtin_read_json_record_strict(int argc,Value *argv) {
+    int limits[3];
+    if (argc<2 || argv[0].type!=VALUE_STRING || argv[1].type!=VALUE_NUMBER ||
+        memchr(argv[0].string.data,0,(size_t)argv[0].string.byte_length) ||
+        !strict_options(argc,argv,2,limits))
+        return json_record_result(strict_result(value_null(),"argument",0),false,-1);
+    double pos=argv[1].number;
+    // fseekが32bit longのターゲットでも安全に動くように範囲を共通化。
+    if (!isfinite(pos)||floor(pos)!=pos||pos<0||pos>2147483647.0)
+        return json_record_result(strict_result(value_null(),"argument",0),false,-1);
+    FILE *f=fopen(argv[0].string.data,"rb");
+    if (!f) return json_record_result(strict_result(value_null(),"io",0),false,-1);
+    if (fseek(f,(long)pos-(pos>0),SEEK_SET)!=0) {
+        fclose(f);
+        return json_record_result(strict_result(value_null(),"io",0),false,-1);
+    }
+    if (pos>0 && fgetc(f)!='\n') {
+        // 最終行に改行がない場合、直後の呼び出しはEOFで成功する。
+        int following=fgetc(f);
+        bool eof=following==EOF && feof(f) && !ferror(f) && ftell(f)==(long)pos;
+        fclose(f);
+        return eof?json_record_result(strict_result(value_null(),NULL,0),true,pos):
+                   json_record_result(strict_result(value_null(),"record_boundary",0),false,-1);
+    }
+    StringBuffer sb;sb_init(&sb);sb.max_bytes=limits[0];
+    int ch=EOF,used=0;
+    while (!sb.failed && (ch=fgetc(f))!=EOF) {
+        if (used==limits[0]) { sb_reject(&sb,"byte_limit"); break; }
+        used++;
+        if (ch=='\n') break;
+        sb_append_char(&sb,(char)ch);
+    }
+    bool io=ferror(f);
+    fclose(f);
+    if (io) sb_reject(&sb,"io");
+    bool eof=!sb.failed && ch==EOF && used==0;
+    if (!sb.failed && pos+used>2147483647.0) sb_reject(&sb,"position_limit");
+    Value base=sb.failed?strict_result(value_null(),sb.reason?sb.reason:"memory",sb.length):
+               eof?strict_result(value_null(),NULL,0):strict_parse(sb.data,sb.length,limits);
+    Value ok=dict_get(&base,"ok");
+    double next=ok.type==VALUE_BOOL && ok.boolean?pos+used:-1;
+    free(sb.data);
+    return json_record_result(base,eof,next);
 }
