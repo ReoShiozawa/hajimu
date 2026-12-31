@@ -22,3 +22,6 @@ try {
  assert.notEqual(spawnSync(path.join(root,'nihongo'),[file]).status,0);
  console.log('Language conformance passed');
 } finally {fs.rmSync(dir,{recursive:true,force:true});}
+
+// 例外の巻き戻しは、ソース・バイトコードとも実行を完了できるか確かめる。
+require('./unwind.test.cjs');

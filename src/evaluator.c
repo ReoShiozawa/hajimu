@@ -1731,12 +1731,12 @@ Value evaluator_run(Evaluator *eval, ASTNode *program) {
     for (int i = 0; i < program->block.count; i++) {
         value_free(&result);
         result = evaluate(eval, program->block.statements[i]);
-        if (eval->had_error) break;
+        if (eval->had_error || eval->throwing) break;
     }
     
     // メイン関数があれば実行
     Value *main_func = env_get(eval->global, "メイン");
-    if (main_func != NULL && main_func->type == VALUE_FUNCTION) {
+    if (!eval->had_error && !eval->throwing && main_func != NULL && main_func->type == VALUE_FUNCTION) {
         value_free(&result);
         // 新しいスコープを作成
         Environment *local = env_new(main_func->function.closure);
@@ -1755,12 +1755,20 @@ Value evaluator_run(Evaluator *eval, ASTNode *program) {
         env_release(local);
     }
     
+    if (eval->throwing && !eval->had_error) {
+        char *message = value_to_string(eval->exception_value);
+        eval->throwing = false;
+        runtime_error(eval, 0, 0, "捕獲されていない例外: %s", message ? message : "例外");
+        free(message);
+        value_free(&eval->exception_value);
+        eval->exception_value = value_null();
+    }
     return result;
 }
 
 Value evaluate(Evaluator *eval, ASTNode *node) {
     if (node == NULL) return value_null();
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // 制御フローのチェック
     if (eval->returning || eval->breaking || eval->continuing) {
@@ -1825,7 +1833,7 @@ Value evaluate(Evaluator *eval, ASTNode *node) {
             result = value_array_with_capacity(node->block.count);
             for (int i = 0; i < node->block.count; i++) {
                 Value elem = evaluate(eval, node->block.statements[i]);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
                     value_free(&elem);
                     break;
                 }
@@ -1839,7 +1847,7 @@ Value evaluate(Evaluator *eval, ASTNode *node) {
             result = value_dict_with_capacity(node->dict.count);
             for (int i = 0; i < node->dict.count; i++) {
                 Value val = evaluate(eval, node->dict.values[i]);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
                     value_free(&val);
                     break;
                 }
@@ -1892,6 +1900,10 @@ Value evaluate(Evaluator *eval, ASTNode *node) {
         case NODE_RETURN:
             if (node->return_stmt.value != NULL) {
                 Value returned = evaluate(eval, node->return_stmt.value);
+                if (eval->had_error || eval->throwing) {
+                    value_free(&returned);
+                    break;
+                }
                 eval->return_value = value_copy(returned);
                 value_free(&returned);
             } else {
@@ -1911,8 +1923,10 @@ Value evaluate(Evaluator *eval, ASTNode *node) {
         case NODE_YIELD:
             if (eval->in_generator && eval->generator_target != NULL) {
                 Value yield_val = evaluate(eval, node->yield_stmt.value);
-                if (!eval->had_error) {
+                if (!eval->had_error && !eval->throwing) {
                     generator_add_value(eval->generator_target, yield_val);
+                } else {
+                    value_free(&yield_val);
                 }
             } else {
                 runtime_error(eval, node->location.line, node->location.column,
@@ -2009,7 +2023,7 @@ static Value evaluate_binary(Evaluator *eval, ASTNode *node) {
     // 短絡評価
     if (node->binary.operator == TOKEN_AND) {
         Value left = evaluate(eval, node->binary.left);
-        if (eval->had_error) { value_free(&left); return value_null(); }
+        if (eval->had_error || eval->throwing) { value_free(&left); return value_null(); }
         bool truthy = value_is_truthy(left);
         value_free(&left);
         if (!truthy) return value_bool(false);
@@ -2021,7 +2035,7 @@ static Value evaluate_binary(Evaluator *eval, ASTNode *node) {
     
     if (node->binary.operator == TOKEN_OR) {
         Value left = evaluate(eval, node->binary.left);
-        if (eval->had_error) return value_null();
+        if (eval->had_error || eval->throwing) return value_null();
         if (value_is_truthy(left)) return left;
         value_free(&left);
         return evaluate(eval, node->binary.right);
@@ -2030,7 +2044,7 @@ static Value evaluate_binary(Evaluator *eval, ASTNode *node) {
     // null合体演算子: 左辺がnullなら右辺を返す
     if (node->binary.operator == TOKEN_NULL_COALESCE) {
         Value left = evaluate(eval, node->binary.left);
-        if (eval->had_error) return value_null();
+        if (eval->had_error || eval->throwing) return value_null();
         if (left.type != VALUE_NULL) return left;
         return evaluate(eval, node->binary.right);
     }
@@ -2038,8 +2052,8 @@ static Value evaluate_binary(Evaluator *eval, ASTNode *node) {
     Value left = evaluate(eval, node->binary.left);
     Value right = value_null();
     Value result = value_null();
-    if (!eval->had_error) right = evaluate(eval, node->binary.right);
-    if (!eval->had_error) result = evaluate_binary_values(eval, node, left, right);
+    if (!eval->had_error && !eval->throwing) right = evaluate(eval, node->binary.right);
+    if (!eval->had_error && !eval->throwing) result = evaluate_binary_values(eval, node, left, right);
     value_free(&left);
     value_free(&right);
     return result;
@@ -2132,7 +2146,7 @@ static Value evaluate_binary_values(Evaluator *eval, ASTNode *node, Value left, 
             bool prev_error = eval->had_error;
             eval->had_error = false;
             Value result = call_instance_operator(&left, method, &right);
-            if (!eval->had_error) {
+            if (!eval->had_error && !eval->throwing) {
                 return result;
             }
             eval->had_error = prev_error;
@@ -2157,7 +2171,7 @@ static Value evaluate_binary_values(Evaluator *eval, ASTNode *node, Value left, 
 
 static Value evaluate_unary(Evaluator *eval, ASTNode *node) {
     Value operand = evaluate(eval, node->unary.operand);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     switch (node->unary.operator) {
         case TOKEN_MINUS:
@@ -2196,7 +2210,7 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
             }
         } else {
             instance = evaluate(eval, node->call.callee->member.object);
-            if (eval->had_error) return value_null();
+            if (eval->had_error || eval->throwing) return value_null();
             if (instance.type == VALUE_INSTANCE) {
                 is_method_call = true;
             } else {
@@ -2208,7 +2222,7 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
     }
     
     Value callee = evaluate(eval, node->call.callee);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // 組み込み関数で配列を変更するもの（追加、削除）は特別に処理
     if (callee.type == VALUE_BUILTIN && 
@@ -2235,7 +2249,7 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
                     Value row = evaluate(eval, node->call.arguments[1]);
                     Value col = evaluate(eval, node->call.arguments[2]);
                     Value element = evaluate(eval, node->call.arguments[3]);
-                    if (eval->had_error) return value_null();
+                    if (eval->had_error || eval->throwing) return value_null();
                     if (row.type != VALUE_NUMBER || col.type != VALUE_NUMBER ||
                         !row.is_integer || !col.is_integer || element.type != VALUE_NUMBER) {
                         runtime_error(eval, node->location.line, node->location.column,
@@ -2260,7 +2274,7 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
                  strcmp(callee.builtin.name, "push") == 0) &&
                 node->call.arg_count == 2) {
                 Value element = evaluate(eval, node->call.arguments[1]);
-                if (eval->had_error) return value_null();
+                if (eval->had_error || eval->throwing) return value_null();
                 array_push(array_ptr, element);
                 value_free(&element);
                 return value_null();
@@ -2270,7 +2284,7 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
                       strcmp(callee.builtin.name, "delete") == 0) &&
                      node->call.arg_count == 2) {
                 Value index = evaluate(eval, node->call.arguments[1]);
-                if (eval->had_error) return value_null();
+                if (eval->had_error || eval->throwing) return value_null();
                 if (index.type != VALUE_NUMBER) {
                     runtime_error(eval, node->location.line, node->location.column,
                                  "インデックスは整数でなければなりません");
@@ -2309,8 +2323,11 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
             // スプレッド演算子: ...配列 → 配列の各要素を展開
             if (arg_node->type == NODE_UNARY && arg_node->unary.operator == TOKEN_SPREAD) {
                 Value spread_val = evaluate(eval, arg_node->unary.operand);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
+                    value_free(&spread_val);
+                    for (int j=0;j<actual_arg_count;j++) value_free(&args[j]);
                     free(args);
+                    value_free(&callee);
                     return value_null();
                 }
                 if (spread_val.type != VALUE_ARRAY) {
@@ -2331,8 +2348,10 @@ static Value evaluate_call(Evaluator *eval, ASTNode *node) {
                     ARRAY_GROW(args, actual_arg_count, args_capacity, Value, free(args); return value_null());
                 }
                 args[actual_arg_count] = evaluate(eval, arg_node);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
+                    for (int j=0;j<=actual_arg_count;j++) value_free(&args[j]);
                     free(args);
+                    value_free(&callee);
                     return value_null();
                 }
                 actual_arg_count++;
@@ -2670,8 +2689,8 @@ static Value evaluate_index(Evaluator *eval, ASTNode *node) {
     Value array = evaluate(eval, node->index.array);
     Value index = value_null();
     Value result = value_null();
-    if (!eval->had_error) index = evaluate(eval, node->index.index);
-    if (!eval->had_error) {
+    if (!eval->had_error && !eval->throwing) index = evaluate(eval, node->index.index);
+    if (!eval->had_error && !eval->throwing) {
         result = evaluate_index_value(eval, node, array, index);
         /* 配列・辞書の要素は借用値なので、レシーバ解放前に独立した値にする。 */
         if (array.type == VALUE_ARRAY || array.type == VALUE_DICT)
@@ -2699,7 +2718,7 @@ static Value evaluate_function_def(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_var_decl(Evaluator *eval, ASTNode *node) {
     Value value = evaluate(eval, node->var_decl.initializer);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // 環境に保存するときはコピーを作成
     Value copy = value_copy(value);
@@ -2720,7 +2739,7 @@ static Value evaluate_var_decl(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_assign(Evaluator *eval, ASTNode *node) {
     Value value = evaluate(eval, node->assign.value);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // 複合代入演算子の処理
     if (node->assign.operator != TOKEN_ASSIGN) {
@@ -2735,7 +2754,7 @@ static Value evaluate_assign(Evaluator *eval, ASTNode *node) {
             current = *ptr;
         } else if (node->assign.target->type == NODE_INDEX) {
             current = evaluate_index(eval, node->assign.target);
-            if (eval->had_error) return value_null();
+            if (eval->had_error || eval->throwing) return value_null();
         } else {
             runtime_error(eval, node->location.line, node->location.column, "不正な代入先");
             return value_null();
@@ -2822,7 +2841,7 @@ static Value evaluate_assign(Evaluator *eval, ASTNode *node) {
         /* 外側から depth-1 回ナビゲート（最後の1レベルは実際に代入） */
         for (int i = chain_depth - 1; i >= 1; i--) {
             Value idx = evaluate(eval, chain_nodes[i]->index.index);
-            if (eval->had_error) return value_null();
+            if (eval->had_error || eval->throwing) return value_null();
             if (ptr->type == VALUE_DICT && idx.type == VALUE_STRING) {
                 bool found = false;
                 for (int j = 0; j < ptr->dict.length; j++) {
@@ -2866,7 +2885,7 @@ static Value evaluate_assign(Evaluator *eval, ASTNode *node) {
         }
         /* 最終インデックスへ代入 */
         Value index = evaluate(eval, chain_nodes[0]->index.index);
-        if (eval->had_error) return value_null();
+        if (eval->had_error || eval->throwing) return value_null();
         if (ptr->type == VALUE_ARRAY) {
             if (!require_integer_index(eval, node, index, "配列")) {
                 return value_null();
@@ -2913,7 +2932,7 @@ static Value evaluate_assign(Evaluator *eval, ASTNode *node) {
         // メンバーへの代入（インスタンスフィールド）
         ASTNode *member_node = node->assign.target;
         Value object = evaluate(eval, member_node->member.object);
-        if (eval->had_error) return value_null();
+        if (eval->had_error || eval->throwing) return value_null();
         
         if (object.type == VALUE_INSTANCE) {
             // アクセス修飾子: _で始まるフィールドは非公開
@@ -2959,7 +2978,7 @@ static Value evaluate_if(Evaluator *eval, ASTNode *node) {
     Value condition = evaluate(eval, node->if_stmt.condition);
     bool truthy = value_is_truthy(condition);
     value_free(&condition);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
 
     if (truthy) {
         return evaluate(eval, node->if_stmt.then_branch);
@@ -2977,12 +2996,12 @@ static Value evaluate_while(Evaluator *eval, ASTNode *node) {
         Value condition = evaluate(eval, node->while_stmt.condition);
         bool truthy = value_is_truthy(condition);
         value_free(&condition);
-        if (eval->had_error || !truthy) break;
+        if (eval->had_error || eval->throwing || !truthy) break;
         
         value_free(&result);
         result = evaluate(eval, node->while_stmt.body);
         
-        if (eval->returning) break;
+        if (eval->returning || eval->had_error || eval->throwing) break;
         
         if (eval->breaking) {
             eval->breaking = false;
@@ -3000,10 +3019,10 @@ static Value evaluate_while(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_for(Evaluator *eval, ASTNode *node) {
     Value start = evaluate(eval, node->for_stmt.start);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     Value end = evaluate(eval, node->for_stmt.end);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     if (start.type != VALUE_NUMBER || end.type != VALUE_NUMBER) {
         runtime_error(eval, node->location.line, node->location.column,
@@ -3017,7 +3036,7 @@ static Value evaluate_for(Evaluator *eval, ASTNode *node) {
     // ステップ値がある場合
     if (node->for_stmt.step != NULL) {
         Value step_val = evaluate(eval, node->for_stmt.step);
-        if (eval->had_error) return value_null();
+        if (eval->had_error || eval->throwing) return value_null();
         if (step_val.type != VALUE_NUMBER) {
             runtime_error(eval, node->location.line, node->location.column,
                          "ステップ値は数値でなければなりません");
@@ -3043,7 +3062,7 @@ static Value evaluate_for(Evaluator *eval, ASTNode *node) {
         value_free(&result);
         result = evaluate(eval, node->for_stmt.body);
         
-        if (eval->returning) break;
+        if (eval->returning || eval->had_error || eval->throwing) break;
         
         if (eval->breaking) {
             eval->breaking = false;
@@ -3592,7 +3611,7 @@ static Value evaluate_new(Evaluator *eval, ASTNode *node) {
         // 引数をバインド
         for (int i = 0; i < init->method.param_count; i++) {
             Value arg = evaluate(eval, node->new_expr.arguments[i]);
-            if (eval->had_error) {
+            if (eval->had_error || eval->throwing) {
                 eval->current = saved_env;
                 env_release(method_env);
                 return value_null();
@@ -3696,7 +3715,7 @@ static Value evaluate_member(Evaluator *eval, ASTNode *node) {
     }
     
     Value object = evaluate(eval, node->member.object);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // インスタンスのフィールドアクセス
     if (object.type == VALUE_INSTANCE) {
@@ -3860,14 +3879,18 @@ static Value evaluate_try(Evaluator *eval, ASTNode *node) {
 
     // 例外が発生した場合
     if (!caught_runtime_error && eval->throwing && node->try_stmt.catch_block != NULL) {
-        // 例外をキャッチ
+        // 例外をキャッチ（値を退避して、再スローに備えて空にする）
+        Value exception = eval->exception_value;
+        eval->exception_value = value_null();
         eval->throwing = false;
         
         // 新しいスコープを作成して例外変数をバインド
         Environment *catch_scope = env_new(eval->current);
         if (node->try_stmt.catch_var != NULL) {
-            env_define(catch_scope, node->try_stmt.catch_var, 
-                      value_copy(eval->exception_value), false);
+            if (!env_define(catch_scope, node->try_stmt.catch_var, exception, false))
+                value_free(&exception);
+        } else {
+            value_free(&exception);
         }
         
         // 捕獲ブロックを実行
@@ -3883,27 +3906,40 @@ static Value evaluate_try(Evaluator *eval, ASTNode *node) {
     
     // 最終ブロックがあれば必ず実行
     if (node->try_stmt.finally_block != NULL) {
-        // 例外状態を保存
         bool was_throwing = eval->throwing;
-        Value saved_exception = eval->exception_value;
+        Value saved_exception = was_throwing ? eval->exception_value : value_null();
         bool was_returning = eval->returning;
-        Value saved_return = eval->return_value;
-        
-        // 例外・戻り値状態を一時的にクリア
-        eval->throwing = false;
-        eval->returning = false;
-        
+        Value saved_return = was_returning ? eval->return_value : value_null();
+        bool was_breaking = eval->breaking, was_continuing = eval->continuing;
+        bool was_error = eval->had_error;
+        int saved_line = eval->error_line, saved_column = eval->error_column;
+        char saved_message[sizeof(eval->error_message)];
+        memcpy(saved_message, eval->error_message, sizeof(saved_message));
+
+        // 値を所有権ごと退避する。finallyが新たに投げた場合は古い状態を復活させない。
+        eval->exception_value = value_null();
+        eval->return_value = value_null();
+        eval->throwing = eval->returning = eval->breaking = eval->continuing = false;
+        evaluator_clear_error(eval);
+
         discarded = evaluate(eval, node->try_stmt.finally_block);
         value_free(&discarded);
-        
-        // finally中に新しい例外や戻り値がなければ元に戻す
-        if (!eval->throwing && was_throwing) {
-            eval->throwing = true;
+
+        if (!eval->throwing && !eval->returning && !eval->breaking &&
+            !eval->continuing && !eval->had_error) {
+            eval->throwing = was_throwing;
             eval->exception_value = saved_exception;
-        }
-        if (!eval->returning && was_returning) {
-            eval->returning = true;
+            eval->returning = was_returning;
             eval->return_value = saved_return;
+            eval->breaking = was_breaking;
+            eval->continuing = was_continuing;
+            eval->had_error = was_error;
+            eval->error_line = saved_line;
+            eval->error_column = saved_column;
+            memcpy(eval->error_message, saved_message, sizeof(saved_message));
+        } else {
+            value_free(&saved_exception);
+            value_free(&saved_return);
         }
     }
     
@@ -3912,7 +3948,7 @@ static Value evaluate_try(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_throw(Evaluator *eval, ASTNode *node) {
     Value exception = evaluate(eval, node->throw_stmt.expression);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     eval->throwing = true;
     eval->exception_value = exception;
@@ -3989,7 +4025,7 @@ static Value evaluate_string_interpolation(Evaluator *eval, const char *str, int
             if (!parser_had_error(&expr_parser) && 
                 expr_parser.current.type == TOKEN_EOF) {
                 Value val = evaluate(eval, expr);
-                if (!eval->had_error) {
+                if (!eval->had_error && !eval->throwing) {
                     char *val_str = value_to_string(val);
                     int val_len = strlen(val_str);
                     while (length + val_len + 1 >= capacity) {
@@ -4037,14 +4073,14 @@ static Value evaluate_lambda(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_switch(Evaluator *eval, ASTNode *node) {
     Value target = evaluate(eval, node->switch_stmt.target);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     // 各場合句をチェック
     for (int i = 0; i < node->switch_stmt.case_count; i++) {
         Value case_val = evaluate(eval, node->switch_stmt.case_values[i]);
         bool matches = value_equals(target, case_val);
         value_free(&case_val);
-        if (eval->had_error) { value_free(&target); return value_null(); }
+        if (eval->had_error || eval->throwing) { value_free(&target); return value_null(); }
 
         if (matches) {
             value_free(&target);
@@ -4080,7 +4116,7 @@ static Value evaluate_switch(Evaluator *eval, ASTNode *node) {
 
 static Value evaluate_foreach(Evaluator *eval, ASTNode *node) {
     Value iterable = evaluate(eval, node->foreach_stmt.iterable);
-    if (eval->had_error) return value_null();
+    if (eval->had_error || eval->throwing) return value_null();
     
     Value result = value_null();
     
@@ -4097,7 +4133,7 @@ static Value evaluate_foreach(Evaluator *eval, ASTNode *node) {
             value_free(&result);
             result = evaluate(eval, node->foreach_stmt.body);
             
-            if (eval->returning) break;
+            if (eval->returning || eval->throwing || eval->had_error) break;
             if (eval->breaking) {
                 eval->breaking = false;
                 break;
@@ -4117,7 +4153,7 @@ static Value evaluate_foreach(Evaluator *eval, ASTNode *node) {
             value_free(&result);
             result = evaluate(eval, node->foreach_stmt.body);
             
-            if (eval->returning) break;
+            if (eval->returning || eval->throwing || eval->had_error) break;
             if (eval->breaking) {
                 eval->breaking = false;
                 break;
@@ -4143,7 +4179,7 @@ static Value evaluate_foreach(Evaluator *eval, ASTNode *node) {
                 value_free(&result);
                 result = evaluate(eval, node->foreach_stmt.body);
                 
-                if (eval->returning) break;
+                if (eval->returning || eval->throwing || eval->had_error) break;
                 if (eval->breaking) {
                     eval->breaking = false;
                     break;
@@ -4171,7 +4207,7 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
     
     // 反復対象を評価
     Value iterable = evaluate(eval, node->list_comp.iterable);
-    if (eval->had_error) {
+    if (eval->had_error || eval->throwing) {
         value_free(&iterable);
         return value_null();
     }
@@ -4193,7 +4229,7 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
             // 条件式を評価（あれば）
             if (node->list_comp.condition != NULL) {
                 Value cond = evaluate(eval, node->list_comp.condition);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
                     value_free(&cond);
                     goto cleanup;
                 }
@@ -4206,9 +4242,9 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
             
             // 式を評価して結果に追加
             Value expr_result = evaluate(eval, node->list_comp.expression);
-            if (!eval->had_error) array_push(&result, expr_result);
+            if (!eval->had_error && !eval->throwing) array_push(&result, expr_result);
             value_free(&expr_result);
-            if (eval->had_error) goto cleanup;
+            if (eval->had_error || eval->throwing) goto cleanup;
         }
     } else if (iterable.type == VALUE_STRING) {
         // 文字列の各文字をループ
@@ -4220,7 +4256,7 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
             // 条件式を評価（あれば）
             if (node->list_comp.condition != NULL) {
                 Value cond = evaluate(eval, node->list_comp.condition);
-                if (eval->had_error) {
+                if (eval->had_error || eval->throwing) {
                     value_free(&cond);
                     goto cleanup;
                 }
@@ -4235,9 +4271,9 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
             
             // 式を評価して結果に追加
             Value expr_result = evaluate(eval, node->list_comp.expression);
-            if (!eval->had_error) array_push(&result, expr_result);
+            if (!eval->had_error && !eval->throwing) array_push(&result, expr_result);
             value_free(&expr_result);
-            if (eval->had_error) goto cleanup;
+            if (eval->had_error || eval->throwing) goto cleanup;
         }
     } else if (iterable.type == VALUE_DICT) {
         // 辞書のキーをループ
@@ -4249,7 +4285,7 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
                 // 条件式を評価（あれば）
                 if (node->list_comp.condition != NULL) {
                     Value cond = evaluate(eval, node->list_comp.condition);
-                    if (eval->had_error) {
+                    if (eval->had_error || eval->throwing) {
                         value_free(&cond);
                         goto cleanup;
                     }
@@ -4264,9 +4300,9 @@ static Value evaluate_list_comprehension(Evaluator *eval, ASTNode *node) {
                 
                 // 式を評価して結果に追加
                 Value expr_result = evaluate(eval, node->list_comp.expression);
-                if (!eval->had_error) array_push(&result, expr_result);
+                if (!eval->had_error && !eval->throwing) array_push(&result, expr_result);
                 value_free(&expr_result);
-                if (eval->had_error) goto cleanup;
+                if (eval->had_error || eval->throwing) goto cleanup;
             }
         }
     } else {
