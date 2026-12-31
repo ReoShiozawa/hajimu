@@ -2,6 +2,9 @@
 const {execFileSync} = require('node:child_process');
 const registry = require('../registry/index.json').packages;
 const deps = {
+  hajimu_exchange:['json-c libarchive','libarchive13t64 libjson-c5 libxml2','libarchive json-c libxml2 gcc-libs libwinpthread'],
+  hajimu_jobs:['','','gcc-libs libwinpthread'],
+  hajimu_mcp:['json-c','libjson-c5',''],
   hajimu_auth:['libsodium openssl@3','libsodium23 libssl3t64 libcurl4t64','libsodium openssl curl'],
   hajimu_crypto:['libsodium','libsodium23','libsodium'],
   hajimu_datetime:['icu4c@78','libicu74','icu'],

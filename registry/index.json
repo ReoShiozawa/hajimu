@@ -665,6 +665,8 @@
       ]
     },
     "hajimu_mcp": {
+      "macos_runtime": "Homebrew: json-c",
+      "linux_runtime": "Ubuntu 24.04: libjson-c5",
       "version": "0.1.0",
       "commit": "2e430783fbc8302c311081885e94f13a6eca2978",
       "distribution": "source",
@@ -678,15 +680,14 @@
       ]
     },
     "mesh": {
-      "windows_runtime": "Microsoft Visual C++ Redistributable x64",
+      "targets": ["macos-arm64", "linux-x64"],
       "version": "0.22.0",
       "commit": "f9c572d6f91a42063b7fd637d79b88124c860674",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_mesh",
       "description": "三角形メッシュの対話編集と形状検査・共有メッシュ計測",
       "macos-arm64": "2d4ee73da6bc8e84f94bd824408107b1498dcbc167f81785372cf08ef4b991e8",
-      "linux-x64": "4b3aafd7dbb71c315bb5484e36b84ac65830037d044263b9eab4db5f23c6612b",
-      "windows-x64": "60465c0eb1a3c2741cde97c691e931309dc39e6a219a34faedd7080fb4415316"
+      "linux-x64": "4b3aafd7dbb71c315bb5484e36b84ac65830037d044263b9eab4db5f23c6612b"
     }
   }
 }
