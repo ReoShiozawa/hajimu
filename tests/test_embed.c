@@ -26,6 +26,16 @@ static void *exercise(void *argument) {
 
 int main(void) {
     assert(hajimu_embed_abi_version()==1);
+    // 末尾NULに依存しない。途中のNUL・孤立surrogate・過長UTF-8では実行しない。
+    const unsigned char source[]={'2','+','3'};
+    char *raw=hajimu_embed_run_utf8(source,sizeof(source),"raw.haj");
+    assert(raw && strstr(raw,"\"ok\":true") && strstr(raw,"\"value\":\"5\""));
+    hajimu_embed_free(raw);
+    const unsigned char nul[]={'1',0,'2'};
+    const unsigned char invalid[]={0xed,0xa0,0x80};
+    assert(!hajimu_embed_run_utf8(nul,sizeof(nul),"raw.haj"));
+    assert(!hajimu_embed_run_utf8(invalid,sizeof(invalid),"raw.haj"));
+    assert(!hajimu_embed_run_utf8(source,16u*1024u*1024u+1u,"raw.haj"));
     char *typed=hajimu_embed_run_json("入力データ[0] + input_data[1]\n","test.jp","[19,23]");
     assert(typed && strstr(typed,"\"ok\":true") && strstr(typed,"\"value\":42"));
     hajimu_embed_free(typed);
