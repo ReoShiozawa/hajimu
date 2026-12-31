@@ -169,6 +169,8 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `時間`, `time` | 0..1 |  |
 | `JSON化`, `json_encode` | 1 |  |
 | `JSON解析`, `json_decode` | 1 |  |
+| `JSON厳密解析`, `json_decode_strict` | 1..4 | `text: string, maxBytes?: number, maxValues?: number, maxDepth?: number` |
+| `JSON厳密読込`, `read_json_strict` | 1..4 | `path: string, maxBytes?: number, maxValues?: number, maxDepth?: number` |
 | `HTTP取得`, `http_get` | 1..2 |  |
 | `HTTP送信`, `http_post` | 1..3 |  |
 | `HTTP更新`, `http_put` | 1..3 |  |
