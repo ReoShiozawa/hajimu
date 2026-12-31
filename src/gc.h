@@ -2,6 +2,7 @@
 #define GC_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 struct Environment;
 
@@ -19,9 +20,16 @@ typedef struct GC {
     int threshold;
     int collections;
     int collected;
+    uint64_t environments_tracked;
+    int peak_tracked;
 } GC;
 
+typedef struct {
+    int tracked, peak_tracked, collections, collected;
+    uint64_t environments_tracked;
+} GCProfile;
 extern GC *g_gc;
+GCProfile gc_profile_snapshot(GC *gc);
 
 void gc_init(GC *gc);
 void gc_shutdown(GC *gc);

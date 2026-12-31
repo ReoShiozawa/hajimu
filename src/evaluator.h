@@ -249,6 +249,7 @@ void evaluator_set_ast_profile_enabled(Evaluator *eval, bool enabled);
  * ASTノード単位の評価プロファイルを出力する
  */
 void evaluator_print_ast_profile(Evaluator *eval, int limit);
+Value evaluator_ast_profile_value(Evaluator *eval,int limit);
 
 /**
  * 実行時エラーを報告

@@ -215,6 +215,7 @@ void gc_init(GC *gc) {
     gc->threshold = 128;
     gc->collections = 0;
     gc->collected = 0;
+    gc->environments_tracked=0;gc->peak_tracked=0;
     pthread_mutex_unlock(&g_gc_mutex);
 }
 
@@ -275,6 +276,8 @@ void gc_track(GC *gc, Environment *env) {
     node->gc_marked = false;
     node->gc_tracked = true;
     gc->tracked_count++;
+    gc->environments_tracked++;
+    if (gc->tracked_count>gc->peak_tracked) gc->peak_tracked=gc->tracked_count;
     pthread_mutex_unlock(&g_gc_mutex);
 }
 
@@ -348,4 +351,14 @@ void gc_stats(GC *gc) {
     printf("[GC] tracked=%d threshold=%d collections=%d collected=%d\n",
            gc->tracked_count, gc->threshold, gc->collections, gc->collected);
     pthread_mutex_unlock(&g_gc_mutex);
+}
+
+
+GCProfile gc_profile_snapshot(GC *gc) {
+    GCProfile result={0};
+    if (!gc) return result;
+    pthread_mutex_lock(&g_gc_mutex);
+    result=(GCProfile){gc->tracked_count,gc->peak_tracked,gc->collections,gc->collected,gc->environments_tracked};
+    pthread_mutex_unlock(&g_gc_mutex);
+    return result;
 }

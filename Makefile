@@ -198,6 +198,7 @@ test-tooling: $(TARGET) $(APP_HOST)
 	node tests/tooling.test.cjs
 	node tests/developer_cli.test.cjs
 	node tests/publish.test.cjs
+	node tests/profile_json.test.cjs
 
 test-conformance: $(TARGET) test-json test-checked-numeric
 	node tests/conformance/equivalence.test.cjs
