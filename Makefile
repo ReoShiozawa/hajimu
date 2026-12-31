@@ -195,6 +195,7 @@ generate-api: $(TARGET)
 
 test-tooling: $(TARGET) $(APP_HOST)
 	node scripts/generate-api.cjs --check
+	node tests/offline-sbom.test.cjs
 	node tests/tooling.test.cjs
 	node tests/developer_cli.test.cjs
 	node tests/publish.test.cjs
