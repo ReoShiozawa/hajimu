@@ -17,9 +17,22 @@ if (@($paths | Where-Object { $_ -eq $dir }).Count -ne 1) { throw "PATH registra
 $env:Path = "$dir;$env:Path"
 function Run-Hajimu {
   & "$dir\hajimu.exe" @args
-  if ($LASTEXITCODE) { throw "hajimu failed: $args" }
+  if ($LASTEXITCODE) { throw "hajimu failed (exit $LASTEXITCODE, cwd $PWD): $args" }
 }
 Run-Hajimu --version
+# 解決済みのパスを入れ子で保持し、別表記で同じモジュールを読んでも初期化は一度だけ。
+$imports = Join-Path $env:RUNNER_TEMP "nested imports"
+New-Item -ItemType Directory -Path (Join-Path $imports "lib") -Force | Out-Null
+Push-Location $imports
+try {
+  Set-Content lib/leaf.haj 'print("leaf-loaded")' -Encoding utf8NoBOM
+  Set-Content lib/wrapper.haj 'import "leaf.haj" as Leaf' -Encoding utf8NoBOM
+  Set-Content main.haj @('import "lib/wrapper.haj" as Wrapper', 'import "./lib/leaf.haj" as Again', 'print("done")') -Encoding utf8NoBOM
+  $lines = @(Run-Hajimu main.haj)
+  if (($lines -join "|") -cne "leaf-loaded|done") { throw "Nested import failed: $lines" }
+} finally {
+  Pop-Location
+}
 foreach ($file in @("lsp.cjs","dap.cjs","protocol.cjs","publish.cjs","api.json")) {
   if (!(Test-Path "$dir\tools\$file" -PathType Leaf)) { throw "Missing developer tool: $file" }
 }

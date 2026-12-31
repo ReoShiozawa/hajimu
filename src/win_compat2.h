@@ -56,9 +56,15 @@ static inline void win_usleep2(unsigned int us) {
 #ifndef realpath
 #  include <stdlib.h>  /* _fullpath */
 static inline char *win_realpath(const char *path, char *resolved) {
-    static char buf[4096];
-    char *out = resolved ? resolved : buf;
-    return _fullpath(out, path, resolved ? 4096 : sizeof(buf));
+    /* realpath(path, NULL) の結果は呼び出し側が保持・解放する。
+     * _fullpath も出力先が NULL なら呼び出しごとに領域を確保する。 */
+    char *out = _fullpath(resolved, path, 4096);
+    if (!out) return NULL;
+    /* 評価器は相対 import の親ディレクトリを '/' で探す。 */
+    for (char *p = out; *p; ++p) {
+        if (*p == '\\') *p = '/';
+    }
+    return out;
 }
 #  define realpath(path, resolved)  win_realpath(path, resolved)
 #endif
