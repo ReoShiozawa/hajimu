@@ -677,6 +677,28 @@ void evaluator_print_ast_profile(Evaluator *eval, int limit) {
     free(sorted);
 }
 
+// 人間向け表と同じ計測の上位ノードを、機械で比較できる形にする。
+Value evaluator_ast_profile_value(Evaluator *eval,int limit) {
+    Value rows=value_array();
+    if (!eval || eval->ast_profile_count==0) return rows;
+    if (limit<1 || limit>eval->ast_profile_count) limit=eval->ast_profile_count;
+    AstProfileEntry **entries=malloc((size_t)eval->ast_profile_count*sizeof(*entries));
+    if (!entries) {value_free(&rows);return value_null();}
+    for (int i=0;i<eval->ast_profile_count;i++) entries[i]=&eval->ast_profile_entries[i];
+    qsort(entries,(size_t)eval->ast_profile_count,sizeof(*entries),compare_ast_profile_entries);
+    for (int i=0;i<limit;i++) {
+        AstProfileEntry *e=entries[i];
+        Value row=value_dict(),kind=value_string(node_type_name(e->type));
+        dict_set(&row,"kind",kind);dict_set(&row,"count",value_number(e->count));
+        dict_set(&row,"inclusive_cpu_ms",value_number(e->total_ms));
+        dict_set(&row,"max_cpu_ms",value_number(e->max_ms));
+        dict_set(&row,"line",value_number(e->line));dict_set(&row,"column",value_number(e->column));
+        array_push(&rows,row);value_free(&kind);value_free(&row);
+    }
+    free(entries);
+    return rows;
+}
+
 // =============================================================================
 // 組み込み関数の登録
 // =============================================================================

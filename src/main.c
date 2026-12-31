@@ -9,6 +9,9 @@
 #include <string.h>
 #include <locale.h>
 #include <time.h>
+#ifndef _WIN32
+#include <sys/resource.h>
+#endif
 
 /* Windows: コンソール UTF-8 設定を main() 决と履行するための最小ヘッダー。
  * windows.h 内の winnt.h が TokenType を enum 値として定義しており lexer.h の
@@ -34,9 +37,12 @@
 #include "debug_protocol.h"
 #include "dev_cli.h"
 #include "app_bundle.h"
+#include "gc.h"
+#include "http.h"
 static bool test_file_mode;
 
 static bool debug_protocol_mode;
+static bool profile_json_mode;
 
 // =============================================================================
 // バージョン情報
@@ -50,7 +56,61 @@ static bool debug_protocol_mode;
 // =============================================================================
 
 static double profile_now_ms(void) {
+#ifdef _WIN32
+    LARGE_INTEGER ticks,freq;
+    if (QueryPerformanceFrequency(&freq) && QueryPerformanceCounter(&ticks) && freq.QuadPart>0)
+        return (double)ticks.QuadPart*1000.0/(double)freq.QuadPart;
+#else
+    struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC,&t)==0)
+        return (double)t.tv_sec*1000.0+(double)t.tv_nsec/1e6;
+#endif
     return ((double)clock() * 1000.0) / (double)CLOCKS_PER_SEC;
+}
+
+static double cpu_ms(void) {
+    return ((double)clock()*1000.0)/(double)CLOCKS_PER_SEC;
+}
+
+static Value peak_rss_bytes(void) {
+#ifndef _WIN32
+    struct rusage u;
+    if (getrusage(RUSAGE_SELF,&u)==0) {
+#if defined(__APPLE__)
+        return value_number((double)u.ru_maxrss);
+#else
+        return value_number((double)u.ru_maxrss*1024.0);
+#endif
+    }
+#endif
+    // 対応していないOS・取得失敗は0と混同しない。
+    return value_null();
+}
+
+static void emit_machine_profile(int exit_code,double read_ms,double parse_ms,double exec_ms,
+                                  double cleanup_ms,double wall_ms,double cpu,
+                                  GCProfile stats,Value ast) {
+    if (!profile_json_mode) return;
+    Value out=value_dict(),gc=value_dict();
+    dict_set(&out,"schema_version",value_number(1));
+    dict_set(&out,"exit_code",value_number(exit_code));
+    dict_set(&out,"read_ms",value_number(read_ms));
+    dict_set(&out,"parse_ms",value_number(parse_ms));
+    dict_set(&out,"execute_ms",value_number(exec_ms));
+    dict_set(&out,"cleanup_ms",value_number(cleanup_ms));
+    dict_set(&out,"wall_total_ms",value_number(wall_ms));
+    dict_set(&out,"cpu_total_ms",value_number(cpu));
+    dict_set(&out,"process_peak_rss_bytes",peak_rss_bytes());
+    dict_set(&gc,"environments_tracked",value_number((double)stats.environments_tracked));
+    dict_set(&gc,"peak_live_environments",value_number(stats.peak_tracked));
+    dict_set(&gc,"live_after_cleanup",value_number(stats.tracked));
+    dict_set(&gc,"collections",value_number(stats.collections));
+    dict_set(&gc,"collected_environments",value_number(stats.collected));
+    dict_set(&out,"gc",gc);value_free(&gc);
+    dict_set(&out,"ast_top",ast);
+    Value text=json_encode(out);
+    if(text.type==VALUE_STRING) fprintf(stderr,"HAJIMU_PROFILE %s\n",text.string.data);
+    value_free(&text);value_free(&out);
 }
 
 static char *read_file(const char *path) {
@@ -122,9 +182,12 @@ static char *read_program_source(const char *path) {
 
 static int run_file(const char *path, bool debug_mode, bool profile_mode, bool profile_ast_mode, int script_argc, char **script_argv) {
     double total_start_ms = profile_now_ms();
+    double cpu_start=cpu_ms();
     double read_start_ms = total_start_ms;
     char *source = read_program_source(path);
     if (source == NULL) {
+        double elapsed=profile_now_ms()-total_start_ms;
+        emit_machine_profile(1,elapsed,0,0,0,elapsed,cpu_ms()-cpu_start,(GCProfile){0},value_null());
         return 1;
     }
     double read_end_ms = profile_now_ms();
@@ -147,6 +210,9 @@ static int run_file(const char *path, bool debug_mode, bool profile_mode, bool p
                     parse_end_ms - parse_start_ms,
                     profile_now_ms() - total_start_ms);
         }
+        double end=profile_now_ms();
+        emit_machine_profile(1,read_end_ms-read_start_ms,parse_end_ms-parse_start_ms,0,
+                             end-parse_end_ms,end-total_start_ms,cpu_ms()-cpu_start,(GCProfile){0},value_null());
         return 1;
     }
     
@@ -189,20 +255,25 @@ static int run_file(const char *path, bool debug_mode, bool profile_mode, bool p
     double eval_start_ms = profile_now_ms();
     Value result = evaluator_run(eval, program);
     double eval_end_ms = profile_now_ms();
-    (void)result;  // 結果は使用しない
+    value_free(&result);  // 評価結果を所有したまま終了しない
     
     int exit_code = evaluator_had_error(eval) ? 1 : 0;
     if (test_file_mode && !exit_code) exit_code = evaluator_finish_tests();
 
-    if (profile_ast_mode) {
-        evaluator_print_ast_profile(eval, 20);
-    }
-    
+    if (profile_ast_mode && !profile_json_mode) evaluator_print_ast_profile(eval,20);
+    Value ast_summary=profile_json_mode&&profile_ast_mode?evaluator_ast_profile_value(eval,20):value_null();
+    double cleanup_start=profile_now_ms();
+
     // クリーンアップ
     evaluator_free(eval);
     parser_free(&parser);
     node_free(program);
     free(source);
+    double end=profile_now_ms();
+    emit_machine_profile(exit_code,read_end_ms-read_start_ms,parse_end_ms-parse_start_ms,
+                         eval_end_ms-eval_start_ms,end-cleanup_start,end-total_start_ms,
+                         cpu_ms()-cpu_start,gc_profile_snapshot(g_gc),ast_summary);
+    value_free(&ast_summary);
 
     if (profile_mode) {
         fprintf(stderr, "プロファイル: 読込 %.3f ms, パース %.3f ms, 実行 %.3f ms, 合計 %.3f ms\n",
@@ -490,6 +561,7 @@ static void print_usage(const char *program_name) {
     printf("  -d, --debug    デバッグモードで実行\n");
     printf("  -p, --profile  読み込み・パース・実行時間を表示\n");
     printf("      --profile-ast  ASTノード単位の評価時間を表示\n");
+    printf("      --profile-json  実測時間・CPU・メモリ統計をJSONで標準エラーに出力\n");
     printf("  -t, --tokens   トークンを表示\n");
     printf("  -a, --ast      ASTを表示\n");
     printf("\n");
@@ -912,6 +984,8 @@ int main(int argc, char *argv[]) {
             profile_mode = true;
         } else if (strcmp(argv[i], "--profile-ast") == 0) {
             profile_ast_mode = true;
+        } else if (strcmp(argv[i], "--profile-json") == 0) {
+            profile_json_mode = true;
         } else if (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--tokens") == 0) {
             show_tok = true;
         } else if (strcmp(argv[i], "-a") == 0 || strcmp(argv[i], "--ast") == 0) {
@@ -941,31 +1015,16 @@ int main(int argc, char *argv[]) {
     
     // ファイル指定がある場合
     if (filename != NULL) {
-        char *source = read_program_source(filename);
-        if (source == NULL) {
-            return 1;
+        // 通常実行はrun_fileで一度だけ読む。表示モードの前処理に限り別途読む。
+        if (show_tok || show_tree) {
+            char *source=read_program_source(filename);
+            if (!source) return 1;
+            if (show_tok) show_tokens(source,filename);
+            if (show_tree) show_ast(source,filename);
+            free(source);
+            if (!debug_mode) return 0;
         }
-        
-        // トークン表示
-        if (show_tok) {
-            show_tokens(source, filename);
-            if (!show_tree && !debug_mode) {
-                free(source);
-                return 0;
-            }
-        }
-        
-        // AST表示
-        if (show_tree) {
-            show_ast(source, filename);
-            if (!debug_mode) {
-                free(source);
-                return 0;
-            }
-        }
-        
-        free(source);
-        
+
         // 実行
         int script_argc = 0;
         char **script_argv = NULL;
