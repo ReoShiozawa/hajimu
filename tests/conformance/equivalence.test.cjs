@@ -25,3 +25,5 @@ try {
 
 // 例外の巻き戻しは、ソース・バイトコードとも実行を完了できるか確かめる。
 require('./unwind.test.cjs');
+
+require('./async_lifecycle.test.cjs');

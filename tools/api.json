@@ -2944,6 +2944,22 @@
         "待機"
       ]
     },
+    "待機結果": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "await_task_result"
+      ],
+      "args": "task: number, timeoutSeconds?: number"
+    },
+    "await_task_result": {
+      "min": 1,
+      "max": 2,
+      "aliases": [
+        "待機結果"
+      ],
+      "args": "task: number, timeoutSeconds?: number"
+    },
     "全待機": {
       "min": 1,
       "max": 1,

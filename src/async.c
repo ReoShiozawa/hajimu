@@ -15,6 +15,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <limits.h>
+#include <math.h>
 
 /* ── プラットフォーム依存ヘッダー ─────────────────────────── */
 #ifdef _WIN32
@@ -38,6 +40,10 @@
 // グローバル状態
 // =============================================================================
 
+// Evaluatorの世代が変わっても古いtask IDが新しいslotを指さない。
+static int next_process_task_id=1;
+// task_mutexで保護。pool切替・終了中の投入を拒む。
+static bool pool_accepting;
 static AsyncRuntime g_runtime;
 // schedule_mutex で開始・終了と停止要求を直列化する。
 static pthread_cond_t background_changed = PTHREAD_COND_INITIALIZER;
@@ -202,7 +208,7 @@ static AsyncTask *find_task_locked(int task_id) {
 }
 
 // タスクを1つ実行する共通ロジック
-static void execute_task(AsyncTask *task) {
+static void execute_task(AsyncTask *task,const atomic_bool *cancel) {
     Evaluator *eval = get_async_evaluator();
     if (eval == NULL) {
         task->status = TASK_FAILED;
@@ -211,12 +217,22 @@ static void execute_task(AsyncTask *task) {
     }
     
     task->status = TASK_RUNNING;
+    if (atomic_load(cancel)) { task->status=TASK_CANCELLED; return; }
     
     if (task->function.type == VALUE_BUILTIN) {
+        // 実行時診断をメイン評価器に書き込まず、このタスクに隔離する。
+        Evaluator *thread_eval=evaluator_new_detached();
+        thread_eval->cancel_requested=cancel;
         task->result = task->function.builtin.fn(task->arg_count, task->args);
-        task->status = TASK_COMPLETED;
+        task->status = thread_eval->had_error?TASK_FAILED:TASK_COMPLETED;
+        if (thread_eval->had_error) {
+            snprintf(task->error_message,sizeof(task->error_message),"%s",thread_eval->error_message);
+            value_free(&task->result);task->result=value_null();
+        }
+        evaluator_free(thread_eval);
     } else if (task->function.type == VALUE_FUNCTION) {
         Evaluator *thread_eval = evaluator_new_detached();
+        thread_eval->cancel_requested=cancel;
         
         ASTNode *def = task->function.function.definition;
         Parameter *params;
@@ -253,10 +269,19 @@ static void execute_task(AsyncTask *task) {
         
         thread_eval->current = prev;
         
-        if (thread_eval->had_error) {
+        if (thread_eval->had_error || thread_eval->throwing) {
             task->status = TASK_FAILED;
-            snprintf(task->error_message, sizeof(task->error_message),
-                     "%s", thread_eval->error_message);
+            if (thread_eval->throwing) {
+                char *message=value_to_string(thread_eval->exception_value);
+                snprintf(task->error_message,sizeof(task->error_message),"%s",message?message:"例外");
+                free(message);
+                value_free(&thread_eval->exception_value);
+                thread_eval->exception_value=value_null();
+            } else {
+                snprintf(task->error_message, sizeof(task->error_message),
+                         "%s", thread_eval->error_message);
+            }
+            value_free(&result);
             task->result = value_null();
         } else {
             task->result = result;
@@ -271,74 +296,69 @@ static void execute_task(AsyncTask *task) {
     }
 }
 
-// Promise チェーンを処理（タスク完了後に呼ばれる）
-static void process_promise_chain(AsyncTask *task) {
-    if (task->status == TASK_COMPLETED && task->then_fn.type != VALUE_NULL) {
-        // then コールバックを実行: fn(result) → 新結果
-        Value args[1] = { value_copy(task->result) };
-        AsyncTask temp;
-        memset(&temp, 0, sizeof(temp));
-        temp.function = task->then_fn;
-        temp.args = args;
-        temp.arg_count = 1;
-        temp.status = TASK_PENDING;
-        execute_task(&temp);
-        
-        // チェーン先タスクに結果を渡す
-        if (task->chain_next_id >= 0) {
-            pthread_mutex_lock(&g_runtime.task_mutex);
-            AsyncTask *next = find_task_locked(task->chain_next_id);
-            if (next) {
-                next->result = temp.status == TASK_COMPLETED ? temp.result : value_null();
-                next->status = temp.status;
-                if (temp.status == TASK_FAILED) {
-                    snprintf(next->error_message, sizeof(next->error_message),
-                             "%s", temp.error_message);
-                }
-                // 完了通知
-                pthread_mutex_lock(&next->completion_mutex);
-                next->completion_signaled = true;
-                pthread_cond_broadcast(&next->completion_cond);
-                pthread_mutex_unlock(&next->completion_mutex);
-            }
-            pthread_mutex_unlock(&g_runtime.task_mutex);
-        }
-        value_free(&args[0]);
-    } else if (task->status == TASK_FAILED && task->catch_fn.type != VALUE_NULL) {
-        // catch コールバックを実行
-        Value err_val = value_string(task->error_message);
-        Value args[1] = { err_val };
-        AsyncTask temp;
-        memset(&temp, 0, sizeof(temp));
-        temp.function = task->catch_fn;
-        temp.args = args;
-        temp.arg_count = 1;
-        temp.status = TASK_PENDING;
-        execute_task(&temp);
-        
-        if (task->chain_next_id >= 0) {
-            pthread_mutex_lock(&g_runtime.task_mutex);
-            AsyncTask *next = find_task_locked(task->chain_next_id);
-            if (next) {
-                next->result = temp.status == TASK_COMPLETED ? temp.result : value_null();
-                next->status = temp.status;
-                pthread_mutex_lock(&next->completion_mutex);
-                next->completion_signaled = true;
-                pthread_cond_broadcast(&next->completion_cond);
-                pthread_mutex_unlock(&next->completion_mutex);
-            }
-            pthread_mutex_unlock(&g_runtime.task_mutex);
-        }
-        value_free(&args[0]);
-    }
-}
+static bool thread_pool_submit(int task_id);
 
-// タスク完了を通知する（条件変数をシグナル）
+// task_mutexを保持して呼ぶ。条件変数通知とslot解放に隙間を作らない。
 static void signal_task_completion(AsyncTask *task) {
     pthread_mutex_lock(&task->completion_mutex);
     task->completion_signaled = true;
     pthread_cond_broadcast(&task->completion_cond);
     pthread_mutex_unlock(&task->completion_mutex);
+}
+
+static bool task_terminal(TaskStatus s) {
+    return s==TASK_COMPLETED || s==TASK_FAILED || s==TASK_CANCELLED;
+}
+
+// コールバックをロック内で実行しない。後続タスクに処理を移してキューへ投入。
+// callbackが適合しない場合は値・失敗・取消をそのまま次に伝播する。
+static void complete_task_locked(AsyncTask *task) {
+    while (task && task_terminal(task->status)) {
+        signal_task_completion(task);
+        AsyncTask *next=find_task_locked(task->chain_next_id);
+        if (!next || next->status!=TASK_PENDING || next->function.type!=VALUE_NULL) return;
+        Value *callback=task->status==TASK_COMPLETED?&task->then_fn:
+                        task->status==TASK_FAILED?&task->catch_fn:NULL;
+        if (callback && callback->type!=VALUE_NULL) {
+            next->args=malloc(sizeof(Value));
+            if (next->args) {
+                next->args[0]=task->status==TASK_COMPLETED?value_copy(task->result):value_string(task->error_message);
+                next->arg_count=1;
+                next->function=value_copy(*callback);
+                if (thread_pool_submit(next->id)) return;
+            }
+            next->status=TASK_FAILED;
+            snprintf(next->error_message,sizeof(next->error_message),"非同期キューの上限またはメモリ不足");
+        } else {
+            next->status=task->status;
+            next->result=value_copy(task->result);
+            snprintf(next->error_message,sizeof(next->error_message),"%s",task->error_message);
+        }
+        task=next; // 深いチェーンでもC再帰を使わない
+    }
+}
+
+static void run_claimed_task(AsyncTask *source) {
+    // sourceはRUNNINGのため、完了するまでwaiterもcancelもこれを解放しない。
+    AsyncTask computed={0};
+    computed.function=source->function;
+    computed.args=source->args;
+    computed.arg_count=source->arg_count;
+    computed.result=value_null();
+    execute_task(&computed,&source->cancel_requested);
+
+    pthread_mutex_lock(&g_runtime.task_mutex);
+    if (atomic_load(&source->cancel_requested)) {
+        source->status=TASK_CANCELLED;
+        value_free(&computed.result);
+        snprintf(source->error_message,sizeof(source->error_message),"キャンセルされました");
+    } else {
+        source->result=computed.result;
+        source->status=computed.status;
+        snprintf(source->error_message,sizeof(source->error_message),"%s",computed.error_message);
+    }
+    complete_task_locked(source);
+    pthread_mutex_unlock(&g_runtime.task_mutex);
 }
 
 // スレッドプール ワーカー関数
@@ -370,12 +390,12 @@ static void *pool_worker_thread(void *arg) {
         // タスクを実行
         pthread_mutex_lock(&g_runtime.task_mutex);
         AsyncTask *task = find_task_locked(job.task_id);
+        if (task && task->status==TASK_PENDING) task->status=TASK_RUNNING;
+        else task=NULL;
         pthread_mutex_unlock(&g_runtime.task_mutex);
         
-        if (task && task->used && task->status == TASK_PENDING) {
-            execute_task(task);
-            process_promise_chain(task);
-            signal_task_completion(task);
+        if (task) {
+            run_claimed_task(task);
             
             pthread_mutex_lock(&pool->queue_mutex);
             pool->completed_jobs++;
@@ -394,54 +414,40 @@ static void thread_pool_init(int num_threads) {
     if (num_threads <= 0) num_threads = THREAD_POOL_DEFAULT_SIZE;
     if (num_threads > THREAD_POOL_MAX_SIZE) num_threads = THREAD_POOL_MAX_SIZE;
     
-    pool->thread_count = num_threads;
-    pool->threads = calloc(num_threads, sizeof(pthread_t));
-    pool->queue_capacity = THREAD_POOL_QUEUE_SIZE;
-    pool->queue = calloc(pool->queue_capacity, sizeof(PoolJob));
-    pool->queue_head = 0;
-    pool->queue_tail = 0;
-    pool->queue_count = 0;
-    pool->shutdown = false;
-    pool->total_jobs = 0;
-    pool->completed_jobs = 0;
-    
-    pthread_mutex_init(&pool->queue_mutex, NULL);
-    pthread_cond_init(&pool->queue_not_empty, NULL);
-    pthread_cond_init(&pool->queue_not_full, NULL);
-    
-    for (int i = 0; i < num_threads; i++) {
-        pthread_create(&pool->threads[i], NULL, pool_worker_thread, NULL);
+    pool->thread_count=0;
+    pool->threads=calloc((size_t)num_threads,sizeof(pthread_t));
+    pool->queue_capacity=THREAD_POOL_QUEUE_SIZE;
+    pool->queue=calloc((size_t)pool->queue_capacity,sizeof(PoolJob));
+    pool->queue_head=pool->queue_tail=pool->queue_count=0;
+    pool->shutdown=false;
+    pool->total_jobs=pool->completed_jobs=0;
+    if (!pool->threads || !pool->queue) goto cleanup;
+    if (pthread_mutex_init(&pool->queue_mutex,NULL)!=0) goto cleanup;
+    if (pthread_cond_init(&pool->queue_not_empty,NULL)!=0) goto mutex_cleanup;
+    if (pthread_cond_init(&pool->queue_not_full,NULL)!=0) goto first_cond_cleanup;
+    for (int i=0;i<num_threads;i++) {
+        if (pthread_create(&pool->threads[i],NULL,pool_worker_thread,NULL)!=0) break;
+        pool->thread_count++;
     }
-    
-    pool->initialized = true;
+    if (pool->thread_count>0) {pool->initialized=true;return;}
+    pthread_cond_destroy(&pool->queue_not_full);
+first_cond_cleanup:
+    pthread_cond_destroy(&pool->queue_not_empty);
+mutex_cleanup:
+    pthread_mutex_destroy(&pool->queue_mutex);
+cleanup:
+    free(pool->threads);free(pool->queue);pool->threads=NULL;pool->queue=NULL;
 }
 
 // スレッドプールにジョブを投入
 static bool thread_pool_submit(int task_id) {
-    ThreadPool *pool = &g_runtime.pool;
-    if (!pool->initialized) {
-        thread_pool_init(THREAD_POOL_DEFAULT_SIZE);
-    }
-    
+    ThreadPool *pool=&g_runtime.pool;
+    if (!pool_accepting || !pool->initialized) return false;
     pthread_mutex_lock(&pool->queue_mutex);
-    
-    // キューが満杯なら少し待つ
-    while (pool->queue_count >= pool->queue_capacity && !pool->shutdown) {
-        struct timespec ts;
-        clock_gettime(CLOCK_REALTIME, &ts);
-        ts.tv_sec += 1;  // 最大1秒待機
-        int ret = pthread_cond_timedwait(&pool->queue_not_full, &pool->queue_mutex, &ts);
-        if (ret == ETIMEDOUT) {
-            pthread_mutex_unlock(&pool->queue_mutex);
-            return false;
-        }
-    }
-    
-    if (pool->shutdown) {
+    if (pool->queue_count >= pool->queue_capacity || pool->shutdown) {
         pthread_mutex_unlock(&pool->queue_mutex);
         return false;
     }
-    
     pool->queue[pool->queue_tail].task_id = task_id;
     pool->queue_tail = (pool->queue_tail + 1) % pool->queue_capacity;
     pool->queue_count++;
@@ -506,6 +512,7 @@ void async_runtime_init(void) {
     memset(g_ws_connections, 0, sizeof(g_ws_connections));
     
     g_runtime.initialized = true;
+    pool_accepting=true;
     
     // デフォルトでスレッドプールを起動
     thread_pool_init(THREAD_POOL_DEFAULT_SIZE);
@@ -528,6 +535,18 @@ void async_runtime_cleanup(void) {
     for (int i = 0; i < MAX_WS_CONNECTIONS; i++)
         ws_close_locked(&g_ws_connections[i], false);
     pthread_mutex_unlock(&g_ws_mutex);
+    pthread_mutex_lock(&g_runtime.task_mutex);
+    pool_accepting=false;
+    for (int i=0;i<MAX_ASYNC_TASKS;i++) if (g_runtime.tasks[i].used && !task_terminal(g_runtime.tasks[i].status)) {
+        AsyncTask *task=&g_runtime.tasks[i];
+        atomic_store(&task->cancel_requested,true);
+        if (task->status==TASK_PENDING) {
+            task->status=TASK_CANCELLED;
+            snprintf(task->error_message,sizeof(task->error_message),"実行環境を終了します");
+            complete_task_locked(task);
+        }
+    }
+    pthread_mutex_unlock(&g_runtime.task_mutex);
     thread_pool_shutdown();
     pthread_mutex_lock(&g_runtime.schedule_mutex);
     while (background_count)
@@ -629,17 +648,26 @@ void async_runtime_cleanup(void) {
 
 // プール作成(ワーカー数) → 真偽
 Value builtin_pool_create(int argc, Value *argv) {
-    int num = THREAD_POOL_DEFAULT_SIZE;
-    if (argc > 0 && argv[0].type == VALUE_NUMBER) {
-        num = (int)argv[0].number;
+    int num=THREAD_POOL_DEFAULT_SIZE;
+    if (argc>0) {
+        if (argv[0].type!=VALUE_NUMBER || !isfinite(argv[0].number) ||
+            floor(argv[0].number)!=argv[0].number ||
+            argv[0].number<1 || argv[0].number>THREAD_POOL_MAX_SIZE) return value_bool(false);
+        num=(int)argv[0].number;
     }
     if (!g_runtime.initialized) async_runtime_init();
-    
-    // 既存プールがあればシャットダウンして再作成
-    if (g_runtime.pool.initialized) {
-        thread_pool_shutdown();
+    pthread_mutex_lock(&g_runtime.task_mutex);
+    if (!pool_accepting) {pthread_mutex_unlock(&g_runtime.task_mutex);return value_bool(false);}
+    for (int i=0;i<MAX_ASYNC_TASKS;i++) {
+        if (g_runtime.tasks[i].used && !task_terminal(g_runtime.tasks[i].status)) {
+            pthread_mutex_unlock(&g_runtime.task_mutex);return value_bool(false);
+        }
     }
+    pool_accepting=false;
+    pthread_mutex_unlock(&g_runtime.task_mutex);
+    thread_pool_shutdown();
     thread_pool_init(num);
+    pthread_mutex_lock(&g_runtime.task_mutex);pool_accepting=true;pthread_mutex_unlock(&g_runtime.task_mutex);
     return value_bool(g_runtime.pool.initialized);
 }
 
@@ -650,7 +678,10 @@ Value builtin_pool_stats(int argc, Value *argv) {
     Value dict = value_dict();
     ThreadPool *pool = &g_runtime.pool;
     
-    if (!pool->initialized) {
+    bool locked=g_runtime.initialized;
+    if (locked) pthread_mutex_lock(&g_runtime.task_mutex);
+    if (!locked || !pool_accepting || !pool->initialized) {
+        if (locked) pthread_mutex_unlock(&g_runtime.task_mutex);
         dict_set(&dict, "ワーカー数", value_number(0));
         dict_set(&dict, "キュー待ち", value_number(0));
         dict_set(&dict, "完了数", value_number(0));
@@ -659,6 +690,7 @@ Value builtin_pool_stats(int argc, Value *argv) {
     }
     
     pthread_mutex_lock(&pool->queue_mutex);
+    pthread_mutex_unlock(&g_runtime.task_mutex);
     dict_set(&dict, "ワーカー数", value_number(pool->thread_count));
     dict_set(&dict, "キュー待ち", value_number(pool->queue_count));
     dict_set(&dict, "完了数", value_number((double)pool->completed_jobs));
@@ -669,35 +701,42 @@ Value builtin_pool_stats(int argc, Value *argv) {
 }
 
 // =============================================================================
-// 非同期タスク - スレッドラッパー（プール未使用時のフォールバック）
-// =============================================================================
-
-static void *async_task_runner_standalone(void *arg) {
-    AsyncTask *task = (AsyncTask *)arg;
-    execute_task(task);
-    process_promise_chain(task);
-    signal_task_completion(task);
-    background_done();
-    return NULL;
-}
-
-static void start_standalone(AsyncTask *task) {
-    pthread_mutex_lock(&g_runtime.schedule_mutex);
-    bool started = !stopping && !pthread_create(&task->thread, NULL, async_task_runner_standalone, task);
-    if (started) {
-        background_count++;
-        pthread_detach(task->thread);
-    }
-    pthread_mutex_unlock(&g_runtime.schedule_mutex);
-    if (!started) {
-        task->status = TASK_FAILED;
-        signal_task_completion(task);
-    }
-}
-
-// =============================================================================
 // 非同期処理 - 組み込み関数
 // =============================================================================
+
+static int checked_task_id(Value v) {
+    if (v.type!=VALUE_NUMBER || !isfinite(v.number) || v.number<1 ||
+        v.number>INT_MAX || floor(v.number)!=v.number) return -1;
+    return (int)v.number;
+}
+
+static AsyncTask *new_task_locked(void) {
+    if (next_process_task_id==INT_MAX) return NULL;
+    for (int i=0;i<MAX_ASYNC_TASKS;i++) if (!g_runtime.tasks[i].used) {
+        AsyncTask *task=&g_runtime.tasks[i];
+        memset(task,0,sizeof(*task));
+        task->id=next_process_task_id++;
+        task->status=TASK_PENDING;
+        task->function=task->result=task->then_fn=task->catch_fn=value_null();
+        task->chain_next_id=-1;
+        atomic_init(&task->cancel_requested,false);
+        if (pthread_mutex_init(&task->completion_mutex,NULL)!=0) return NULL;
+        pthread_condattr_t attr;
+        if (pthread_condattr_init(&attr)!=0) { pthread_mutex_destroy(&task->completion_mutex); return NULL; }
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(HAJIMU_WASM)
+        if (pthread_condattr_setclock(&attr,CLOCK_MONOTONIC)!=0) {
+            pthread_condattr_destroy(&attr); pthread_mutex_destroy(&task->completion_mutex); return NULL;
+        }
+#endif
+        int rc=pthread_cond_init(&task->completion_cond,&attr);
+        pthread_condattr_destroy(&attr);
+        if (rc!=0) { pthread_mutex_destroy(&task->completion_mutex);return NULL; }
+        task->used=true;
+        task_index_insert_locked(task);
+        return task;
+    }
+    return NULL;
+}
 
 // 非同期実行(関数, [引数...]) → タスクID
 Value builtin_async_run(int argc, Value *argv) {
@@ -709,139 +748,118 @@ Value builtin_async_run(int argc, Value *argv) {
     if (!g_runtime.initialized) async_runtime_init();
     
     pthread_mutex_lock(&g_runtime.task_mutex);
-    
-    // 空きスロットを探す
-    int slot = -1;
-    for (int i = 0; i < MAX_ASYNC_TASKS; i++) {
-        if (!g_runtime.tasks[i].used) {
-            slot = i;
-            break;
+    if (!pool_accepting) {pthread_mutex_unlock(&g_runtime.task_mutex);return value_number(-1);}
+
+    AsyncTask *task=new_task_locked();
+    if (!task) { pthread_mutex_unlock(&g_runtime.task_mutex);return value_number(-1); }
+    task->function=value_copy(argv[0]);
+    if (argc>1) {
+        task->args=malloc((size_t)(argc-1)*sizeof(Value));
+        if (task->args) {
+            task->arg_count=argc-1;
+            for (int i=0;i<task->arg_count;i++) task->args[i]=value_copy(argv[i+1]);
         }
     }
-    
-    if (slot < 0) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        return value_number(-1);
+    int task_id=task->id;
+    if ((argc>1&&!task->args) || !thread_pool_submit(task_id)) {
+        task->status=TASK_FAILED;
+        snprintf(task->error_message,sizeof(task->error_message),"非同期キューの上限またはメモリ不足");
+        complete_task_locked(task);
     }
-    
-    AsyncTask *task = &g_runtime.tasks[slot];
-    memset(task, 0, sizeof(AsyncTask));
-    task->id = g_runtime.next_task_id++;
-    task->status = TASK_PENDING;
-    task->used = true;
-    task_index_insert_locked(task);
-    task->function = value_copy(argv[0]);
-    task->result = value_null();
-    task->then_fn = value_null();
-    task->catch_fn = value_null();
-    task->chain_next_id = -1;
-    
-    // 条件変数を初期化
-    pthread_mutex_init(&task->completion_mutex, NULL);
-    pthread_cond_init(&task->completion_cond, NULL);
-    task->completion_signaled = false;
-    
-    // 引数をコピー
-    if (argc > 1) {
-        task->arg_count = argc - 1;
-        task->args = malloc(sizeof(Value) * task->arg_count);
-        for (int i = 0; i < task->arg_count; i++) {
-            task->args[i] = value_copy(argv[i + 1]);
-        }
-    } else {
-        task->arg_count = 0;
-        task->args = NULL;
-    }
-    
-    int task_id = task->id;
     pthread_mutex_unlock(&g_runtime.task_mutex);
-    
-    // スレッドプールにジョブを投入
-    if (g_runtime.pool.initialized) {
-        task->use_pool = true;
-        if (!thread_pool_submit(task_id)) {
-            // プールに投入できなかった場合はフォールバック
-            task->use_pool = false;
-            start_standalone(task);
-        }
-    } else {
-        task->use_pool = false;
-        start_standalone(task);
-    }
-    
     return value_number(task_id);
 }
 
 // 待機(タスクID, タイムアウト秒=-1) → 結果値
-Value builtin_async_await(int argc, Value *argv) {
-    if (argc < 1 || argv[0].type != VALUE_NUMBER) return value_null();
-    
-    int task_id = (int)argv[0].number;
-    double timeout_sec = -1.0;  // デフォルト: 無制限
-    if (argc > 1 && argv[1].type == VALUE_NUMBER) {
-        timeout_sec = argv[1].number;
-    }
-    
-    // タスクを見つける
-    pthread_mutex_lock(&g_runtime.task_mutex);
-    AsyncTask *task = find_task_locked(task_id);
-    pthread_mutex_unlock(&g_runtime.task_mutex);
-    
-    if (task == NULL) return value_null();
-    
-    // 条件変数で完了を待機（ポーリングの代わり）
-    pthread_mutex_lock(&task->completion_mutex);
-    if (!task->completion_signaled) {
-        if (timeout_sec < 0) {
-            // 無制限待機
-            while (!task->completion_signaled) {
-                pthread_cond_wait(&task->completion_cond, &task->completion_mutex);
-            }
-        } else {
-            // タイムアウト付き待機
-            struct timespec ts;
-            clock_gettime(CLOCK_REALTIME, &ts);
-            ts.tv_sec += (long)timeout_sec;
-            ts.tv_nsec += (long)((timeout_sec - (long)timeout_sec) * 1000000000);
-            if (ts.tv_nsec >= 1000000000) {
-                ts.tv_sec++;
-                ts.tv_nsec -= 1000000000;
-            }
-            
-            while (!task->completion_signaled) {
-                int ret = pthread_cond_timedwait(&task->completion_cond, &task->completion_mutex, &ts);
-                if (ret == ETIMEDOUT) {
-                    pthread_mutex_unlock(&task->completion_mutex);
-                    return value_null();  // タイムアウト
-                }
-            }
-        }
-    }
-    pthread_mutex_unlock(&task->completion_mutex);
-    
-    Value result = value_copy(task->result);
-    
-    // タスクをクリーンアップ
-    pthread_mutex_lock(&g_runtime.task_mutex);
-    if (task->args) {
-        for (int i = 0; i < task->arg_count; i++) {
-            value_free(&task->args[i]);
-        }
-        free(task->args);
-        task->args = NULL;
-    }
-    value_free(&task->result);
-    value_free(&task->function);
-    if (task->then_fn.type != VALUE_NULL) value_free(&task->then_fn);
-    if (task->catch_fn.type != VALUE_NULL) value_free(&task->catch_fn);
-    pthread_mutex_destroy(&task->completion_mutex);
-    pthread_cond_destroy(&task->completion_cond);
-    task_index_remove_locked(task->id);
-    task->used = false;
-    pthread_mutex_unlock(&g_runtime.task_mutex);
-    
-    return result;
+static Value await_reply(bool report,const char *status,Value value,const char *error) {
+    if (!report) return value;
+    Value reply=value_dict();
+    Value state=value_string(status),detail=error&&*error?value_string(error):value_null();
+    dict_set(&reply,"status",state);
+    dict_set(&reply,"value",value);
+    dict_set(&reply,"error",detail);
+    value_free(&state);value_free(&detail);value_free(&value);
+    return reply;
 }
+
+static void release_task_locked(AsyncTask *task) {
+    if (task->args) {
+        for (int i=0;i<task->arg_count;i++) value_free(&task->args[i]);
+        free(task->args);
+        task->args=NULL;
+    }
+    value_free(&task->result);value_free(&task->function);
+    value_free(&task->then_fn);value_free(&task->catch_fn);
+    pthread_mutex_destroy(&task->completion_mutex);pthread_cond_destroy(&task->completion_cond);
+    task_index_remove_locked(task->id);task->used=false;
+}
+
+static Value await_task_common(int argc,Value *argv,bool report) {
+    int task_id=argc>=1?checked_task_id(argv[0]):-1;
+    if (task_id<0) return await_reply(report,"argument",value_null(),"無効なタスクID");
+    double timeout=argc==2 && argv[1].type==VALUE_NUMBER?argv[1].number:-1;
+    if ((argc==2 && argv[1].type!=VALUE_NUMBER) || !isfinite(timeout) ||
+        timeout < -1 || timeout>86400 || (timeout<0 && timeout!=-1))
+        return await_reply(report,"argument",value_null(),"タイムアウト範囲外");
+    if (!g_runtime.initialized) return await_reply(report,"unknown",value_null(),NULL);
+    pthread_mutex_lock(&g_runtime.task_mutex);
+    AsyncTask *task=find_task_locked(task_id);
+    if (!task || task->waiter_active) {
+        const char *state=task?"busy":"unknown";
+        pthread_mutex_unlock(&g_runtime.task_mutex);
+        return await_reply(report,state,value_null(),NULL);
+    }
+    task->waiter_active=true;
+    pthread_mutex_unlock(&g_runtime.task_mutex);
+    pthread_mutex_lock(&task->completion_mutex);
+    struct timespec deadline={0};
+#if defined(__APPLE__) || (!defined(_WIN32) && !defined(HAJIMU_WASM))
+    clock_gettime(CLOCK_MONOTONIC,&deadline);
+#else
+    clock_gettime(CLOCK_REALTIME,&deadline);
+#endif
+    if (timeout>=0) {
+        deadline.tv_sec+=(long)timeout;
+        deadline.tv_nsec+=(long)((timeout-floor(timeout))*1e9);
+        if (deadline.tv_nsec>=1000000000) {deadline.tv_sec++;deadline.tv_nsec-=1000000000;}
+    }
+    int rc=0;
+    while (!task->completion_signaled) {
+        if (timeout<0) rc=pthread_cond_wait(&task->completion_cond,&task->completion_mutex);
+        else {
+#if defined(__APPLE__)
+            struct timespec now,remaining;
+            clock_gettime(CLOCK_MONOTONIC,&now);
+            remaining.tv_sec=deadline.tv_sec-now.tv_sec;
+            remaining.tv_nsec=deadline.tv_nsec-now.tv_nsec;
+            if (remaining.tv_nsec<0) {remaining.tv_sec--;remaining.tv_nsec+=1000000000;}
+            if (remaining.tv_sec<0) rc=ETIMEDOUT;
+            else rc=pthread_cond_timedwait_relative_np(&task->completion_cond,&task->completion_mutex,&remaining);
+#else
+            rc=pthread_cond_timedwait(&task->completion_cond,&task->completion_mutex,&deadline);
+#endif
+        }
+        if (rc!=0) break;
+    }
+    bool completed=task->completion_signaled;
+    pthread_mutex_unlock(&task->completion_mutex);
+    pthread_mutex_lock(&g_runtime.task_mutex);
+    if (!completed) {
+        task->waiter_active=false;
+        pthread_mutex_unlock(&g_runtime.task_mutex);
+        return await_reply(report,rc==ETIMEDOUT?"timeout":"failed",value_null(),rc==ETIMEDOUT?NULL:"待機失敗");
+    }
+    Value result=value_copy(task->result);
+    const char *state=task->status==TASK_COMPLETED?"completed":task->status==TASK_CANCELLED?"cancelled":"failed";
+    char detail[sizeof(task->error_message)];
+    memcpy(detail,task->error_message,sizeof(detail));
+    release_task_locked(task);
+    pthread_mutex_unlock(&g_runtime.task_mutex);
+    return await_reply(report,state,result,detail);
+}
+
+Value builtin_async_await(int argc,Value *argv) {return await_task_common(argc,argv,false);}
+Value builtin_async_await_result(int argc,Value *argv) {return await_task_common(argc,argv,true);}
 
 // 待機全(タスクID配列) → 結果配列
 Value builtin_async_await_all(int argc, Value *argv) {
@@ -853,6 +871,7 @@ Value builtin_async_await_all(int argc, Value *argv) {
         Value id_val = argv[0].array.elements[i];
         Value result = builtin_async_await(1, &id_val);
         array_push(&results, result);
+        value_free(&result);
     }
     
     return results;
@@ -860,9 +879,8 @@ Value builtin_async_await_all(int argc, Value *argv) {
 
 // タスク状態(タスクID) → 状態文字列
 Value builtin_task_status(int argc, Value *argv) {
-    if (argc < 1 || argv[0].type != VALUE_NUMBER) return value_null();
-    
-    int task_id = (int)argv[0].number;
+    int task_id=argc>=1?checked_task_id(argv[0]):-1;
+    if (task_id<0 || !g_runtime.initialized) return value_string("不明");
     
     pthread_mutex_lock(&g_runtime.task_mutex);
     AsyncTask *task = find_task_locked(task_id);
@@ -873,6 +891,7 @@ Value builtin_task_status(int argc, Value *argv) {
             case TASK_RUNNING:   status = "実行中"; break;
             case TASK_COMPLETED: status = "完了"; break;
             case TASK_FAILED:    status = "失敗"; break;
+            case TASK_CANCELLED: status = "取消"; break;
             default:             status = "不明"; break;
         }
         pthread_mutex_unlock(&g_runtime.task_mutex);
@@ -885,186 +904,76 @@ Value builtin_task_status(int argc, Value *argv) {
 
 // 競争待機(タスクID配列) → 辞書{番号, 結果}
 Value builtin_async_race(int argc, Value *argv) {
-    if (argc < 1 || argv[0].type != VALUE_ARRAY) return value_null();
-    
-    int count = argv[0].array.length;
-    if (count == 0) return value_null();
-    
-    // 各タスクの完了を待つ — 短いスリープでポーリング
-    while (1) {
+    if (argc<1 || argv[0].type!=VALUE_ARRAY || !g_runtime.initialized) return value_null();
+    int count=argv[0].array.length;
+    while (true) {
+        bool available=false;
         pthread_mutex_lock(&g_runtime.task_mutex);
-        for (int i = 0; i < count; i++) {
-            int tid = (int)argv[0].array.elements[i].number;
-            AsyncTask *t = find_task_locked(tid);
-            if (t && (t->status == TASK_COMPLETED || t->status == TASK_FAILED)) {
-                Value result = value_copy(t->result);
-                int index = i;
-                pthread_mutex_unlock(&g_runtime.task_mutex);
-                
-                // 結果の辞書を作成
-                Value dict = value_dict();
-                dict_set(&dict, "番号", value_number(index));
-                dict_set(&dict, "結果", result);
-                
-                // 完了したタスクのリソースを解放
-                Value tid_val = value_number(tid);
-                builtin_async_await(1, &tid_val);
-                
-                return dict;
+        for (int i=0;i<count;i++) {
+            int id=checked_task_id(argv[0].array.elements[i]);
+            AsyncTask *task=id<0?NULL:find_task_locked(id);
+            if (task && !task->waiter_active) {
+                available=true;
+                if (task_terminal(task->status)) {
+                    Value result=value_copy(task->result);
+                    release_task_locked(task);
+                    pthread_mutex_unlock(&g_runtime.task_mutex);
+                    Value dict=value_dict();
+                    dict_set(&dict,"番号",value_number(i));
+                    dict_set(&dict,"結果",result);
+                    value_free(&result);
+                    return dict;
+                }
             }
         }
         pthread_mutex_unlock(&g_runtime.task_mutex);
-        usleep(500);  // 0.5ms
+        if (!available) return value_null();
+        usleep(500);
     }
 }
 
 // タスクキャンセル(タスクID) → 真偽
 Value builtin_task_cancel(int argc, Value *argv) {
-    if (argc < 1 || argv[0].type != VALUE_NUMBER) return value_bool(false);
-    
-    int task_id = (int)argv[0].number;
-    
+    int id=argc>=1?checked_task_id(argv[0]):-1;
+    if (id<0 || !g_runtime.initialized) return value_bool(false);
     pthread_mutex_lock(&g_runtime.task_mutex);
-    AsyncTask *task = find_task_locked(task_id);
-    if (task && task->status == TASK_PENDING) {
-        task->status = TASK_FAILED;
-        snprintf(task->error_message, sizeof(task->error_message), "キャンセルされました");
-        task->result = value_null();
-        signal_task_completion(task);
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        return value_bool(true);
+    AsyncTask *task=find_task_locked(id);
+    if (!task || task_terminal(task->status)) {pthread_mutex_unlock(&g_runtime.task_mutex);return value_bool(false);}
+    atomic_store(&task->cancel_requested,true);
+    if (task->status==TASK_PENDING) {
+        task->status=TASK_CANCELLED;
+        snprintf(task->error_message,sizeof(task->error_message),"キャンセルされました");
+        complete_task_locked(task);
     }
     pthread_mutex_unlock(&g_runtime.task_mutex);
-    return value_bool(false);
+    return value_bool(true);
 }
 
-// =============================================================================
-// Promise チェーン - 組み込み関数
-// =============================================================================
-
-// 成功時(タスクID, 関数) → 新タスクID
-Value builtin_then(int argc, Value *argv) {
-    if (argc < 2 || argv[0].type != VALUE_NUMBER) return value_number(-1);
-    if (argv[1].type != VALUE_FUNCTION && argv[1].type != VALUE_BUILTIN) return value_number(-1);
-    
-    if (!g_runtime.initialized) async_runtime_init();
-    
-    int task_id = (int)argv[0].number;
-    
-    // チェーン先となる新しいタスクスロットを確保
+// 1つのsourceは1つの後続先を持つ。実行開始済みの後続先にはcallbackを上書きしない。
+static Value register_continuation(int argc,Value *argv,bool success) {
+    int id=argc>=2?checked_task_id(argv[0]):-1;
+    if (id<0 || !g_runtime.initialized || (argv[1].type!=VALUE_FUNCTION&&argv[1].type!=VALUE_BUILTIN))
+        return value_number(-1);
     pthread_mutex_lock(&g_runtime.task_mutex);
-    
-    AsyncTask *source = find_task_locked(task_id);
-    if (!source) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        return value_number(-1);
+    AsyncTask *source=find_task_locked(id);
+    if (!source) {pthread_mutex_unlock(&g_runtime.task_mutex);return value_number(-1);}
+    AsyncTask *next=source->chain_next_id>=0?find_task_locked(source->chain_next_id):NULL;
+    if (source->chain_next_id<0) {
+        next=new_task_locked();
+        if (next) source->chain_next_id=next->id;
     }
-    
-    // 新しいスロットを確保（チェーン結果の受け皿）
-    int slot = -1;
-    for (int i = 0; i < MAX_ASYNC_TASKS; i++) {
-        if (!g_runtime.tasks[i].used) {
-            slot = i;
-            break;
-        }
+    if (!next || next->status!=TASK_PENDING || next->function.type!=VALUE_NULL) {
+        pthread_mutex_unlock(&g_runtime.task_mutex);return value_number(-1);
     }
-    if (slot < 0) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        return value_number(-1);
-    }
-    
-    AsyncTask *chain_task = &g_runtime.tasks[slot];
-    memset(chain_task, 0, sizeof(AsyncTask));
-    chain_task->id = g_runtime.next_task_id++;
-    chain_task->status = TASK_PENDING;
-    chain_task->used = true;
-    task_index_insert_locked(chain_task);
-    chain_task->function = value_null();
-    chain_task->result = value_null();
-    chain_task->then_fn = value_null();
-    chain_task->catch_fn = value_null();
-    chain_task->chain_next_id = -1;
-    pthread_mutex_init(&chain_task->completion_mutex, NULL);
-    pthread_cond_init(&chain_task->completion_cond, NULL);
-    chain_task->completion_signaled = false;
-    
-    int chain_id = chain_task->id;
-    
-    // ソースタスクに then コールバックを設定
-    source->then_fn = value_copy(argv[1]);
-    source->chain_next_id = chain_id;
-    
-    // ソースが既に完了している場合は即座にチェーンを実行
-    if (source->status == TASK_COMPLETED || source->status == TASK_FAILED) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        process_promise_chain(source);
-    } else {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-    }
-    
-    return value_number(chain_id);
+    Value *callback=success?&source->then_fn:&source->catch_fn;
+    value_free(callback);*callback=value_copy(argv[1]);
+    int next_id=next->id;
+    if (task_terminal(source->status)) complete_task_locked(source);
+    pthread_mutex_unlock(&g_runtime.task_mutex);
+    return value_number(next_id);
 }
-
-// 失敗時(タスクID, 関数) → 新タスクID
-Value builtin_catch(int argc, Value *argv) {
-    if (argc < 2 || argv[0].type != VALUE_NUMBER) return value_number(-1);
-    if (argv[1].type != VALUE_FUNCTION && argv[1].type != VALUE_BUILTIN) return value_number(-1);
-    
-    if (!g_runtime.initialized) async_runtime_init();
-    
-    int task_id = (int)argv[0].number;
-    
-    pthread_mutex_lock(&g_runtime.task_mutex);
-    
-    AsyncTask *source = find_task_locked(task_id);
-    if (!source) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        return value_number(-1);
-    }
-    
-    // チェーン先タスクが既にあればそれを使う、なければ新規作成
-    int chain_id = source->chain_next_id;
-    if (chain_id < 0) {
-        int slot = -1;
-        for (int i = 0; i < MAX_ASYNC_TASKS; i++) {
-            if (!g_runtime.tasks[i].used) {
-                slot = i;
-                break;
-            }
-        }
-        if (slot < 0) {
-            pthread_mutex_unlock(&g_runtime.task_mutex);
-            return value_number(-1);
-        }
-        AsyncTask *chain_task = &g_runtime.tasks[slot];
-        memset(chain_task, 0, sizeof(AsyncTask));
-        chain_task->id = g_runtime.next_task_id++;
-        chain_task->status = TASK_PENDING;
-        chain_task->used = true;
-        task_index_insert_locked(chain_task);
-        chain_task->function = value_null();
-        chain_task->result = value_null();
-        chain_task->then_fn = value_null();
-        chain_task->catch_fn = value_null();
-        chain_task->chain_next_id = -1;
-        pthread_mutex_init(&chain_task->completion_mutex, NULL);
-        pthread_cond_init(&chain_task->completion_cond, NULL);
-        chain_task->completion_signaled = false;
-        chain_id = chain_task->id;
-        source->chain_next_id = chain_id;
-    }
-    
-    source->catch_fn = value_copy(argv[1]);
-    
-    if (source->status == TASK_COMPLETED || source->status == TASK_FAILED) {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-        process_promise_chain(source);
-    } else {
-        pthread_mutex_unlock(&g_runtime.task_mutex);
-    }
-    
-    return value_number(chain_id);
-}
+Value builtin_then(int argc,Value *argv){return register_continuation(argc,argv,true);}
+Value builtin_catch(int argc,Value *argv){return register_continuation(argc,argv,false);}
 
 // =============================================================================
 // 並列処理 - 組み込み関数

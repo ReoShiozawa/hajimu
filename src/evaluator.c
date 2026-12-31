@@ -476,6 +476,7 @@ static Evaluator *evaluator_new_internal(bool owns_runtime_context) {
     eval->continuing = false;
     eval->return_value = value_null();
     eval->throwing = false;
+    eval->cancel_requested = NULL;
     eval->exception_value = value_null();
     eval->current_instance = NULL;
     eval->in_generator = false;
@@ -1095,6 +1096,8 @@ static const BuiltinEntry builtin_entries[] = {
     {"async_run", builtin_async_run, 1, -1},
     {"待機", builtin_async_await, 1, 2},
     {"await_task", builtin_async_await, 1, 2},
+    {"待機結果", builtin_async_await_result, 1, 2},
+    {"await_task_result", builtin_async_await_result, 1, 2},
     {"全待機", builtin_async_await_all, 1, 1},
     {"await_all", builtin_async_await_all, 1, 1},
     {"タスク状態", builtin_task_status, 1, 1},
@@ -1769,6 +1772,13 @@ Value evaluator_run(Evaluator *eval, ASTNode *program) {
 Value evaluate(Evaluator *eval, ASTNode *node) {
     if (node == NULL) return value_null();
     if (eval->had_error || eval->throwing) return value_null();
+    if (eval->cancel_requested && atomic_load(eval->cancel_requested)) {
+        eval->had_error=true;
+        eval->error_line=node->location.line;eval->error_column=node->location.column;
+        snprintf(eval->error_message,sizeof(eval->error_message),"非同期タスクが取り消されました");
+        return value_null();
+    }
+
     
     // 制御フローのチェック
     if (eval->returning || eval->breaking || eval->continuing) {

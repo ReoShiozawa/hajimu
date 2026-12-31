@@ -20,6 +20,7 @@ const typed = {
   tensor_get:'data: tensor, indices: array', tensor_sum:'data: tensor, axis?: number',
   tensor_add:'left: tensor | number, right: tensor | number', tensor_mul:'left: tensor | number, right: tensor | number',
   tensor_transpose:'data: tensor, axes?: array',
+  await_task_result:'task: number, timeoutSeconds?: number',
   matmul:'left: matrix | tensor, right: matrix | tensor', transpose:'data: matrix | tensor',
   shape:'data: array | vector | matrix | tensor', dtype:'data: vector | matrix | tensor',
   len:'value: string | array | vector | tensor', typeof:'value: any', to_string:'value: any',
