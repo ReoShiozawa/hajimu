@@ -76,6 +76,22 @@ Windows の公式インストーラーとポータブルZIPには openssl とプ
 既存の直接指定を移行するときは、取得元が同じことを確認して `source` を外し、
 `pkg update 名前` で再解決します。従来のlockは自動で書き換えません。
 
+## オフラインSBOM（依存一覧と導入済みentryの照合）
+
+本体のソースcheckoutから、対象プロジェクトのルートを指定します。ネットワークに接続せず、lock/manifestも更新しません。
+
+```sh
+node scripts/offline-sbom.cjs /path/to/project > bom.json
+node scripts/offline-sbom.cjs /path/to/project --require-pinned-binary > verified-bom.json
+node scripts/offline-sbom.cjs /path/to/project --lock-only > pinned-bom.json
+```
+
+CycloneDX 1.5 JSONに固定版・commit・依存グラフ・導入されたmanifest/entryのSHA-256を記録します。対象OS/CPUは実行環境（明示する場合は `--target macos-arm64` 等）。lockの公式バイナリハッシュがある場合は実entryがprebuiltかどうかとSHA-256を比較し、Mach-O/ELF/PEのヘッダーによるOS/CPU/種類照合を行います（HJPBはportable形式のヘッダー確認のみ）。未対応のバイナリヘッダーは拒否します。合成ヘッダーでのテストはOS上でロードできることの保証ではありません。
+
+ハッシュの無いsourceビルドは `measured_only` として区別します。 `--require-pinned-binary` は固定バイナリハッシュの無いentryを拒否します。未導入でも利用できる `--lock-only` は導入済みdigestや推移依存の検証を行わず、固定一覧・rootの依存だけを出力します。破損、定義重複、依存循環、未到達のlock、経路逸脱、symlink等の異常では非ゼロで終了し、標準出力に途中のBOMは出しません。ローカル絶対パス・時刻・URLの認証情報をBOMに書かず、同一入力に対し同じJSONになります（自己管理の信頼できる作業ディレクトリで使用）。lockのrelease archive SHA-256はentryハッシュと区別して記載します。
+
+これは固定された自分のlockと導入状態の照合であり、lockの署名、配布元の真正性、リンクライブラリの列挙・完全なSBOM、native ABI/署名/公証を検証するものではありません。既存の署名付きレジストリ・ `pkg audit` ・実OSでの読み込み試験も行ってください。標準出力に出すため外部送信は使用者が必要に応じて別途行います。
+
 ## 主な変更
 
 - `hajimu.json`に`schema_version: 2`を追加
