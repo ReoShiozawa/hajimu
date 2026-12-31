@@ -21,7 +21,9 @@ function probes(name){
     for(const key of [jp,en]){
       names.push(key);
       const call='P["'+key+'"]('+Array(arity).fill('null').join(',')+')';
-      if(name==='hajimu_python' && en==='hold'){
+      if(name==='hajimu_test' && en==='monotonic_ms'){
+        lines.push('if not is_number('+call+') or P["last_error"]() != "":','    failed_checks += 1','end');
+      } else if(name==='hajimu_python' && en==='hold'){
         // 無はPythonのNoneとして保持できる。取得も無なのでエラーの有無を検査する。
         const handle=key===jp?'held_ja':'held_en';
         lines.push('var '+handle+' = '+call,
@@ -68,6 +70,12 @@ const nativeChecks = {
   hajimu_signal:'P["fft"]([0,1,0,-1])',
 };
 const expressions = {
+  hajimu_jobs:'P["last_error"]()',
+  hajimu_exchange:'P["last_error"]()',
+  hajimu_system:'P["monotonic_ms"]()',
+  hajimu_mcp:'P["last_error"]()',
+  hajimu_webview:'P["last_error"]()',
+  mesh:'json_decode(P["edit_mesh"](json_encode({})))["ok"]',
   ...nativeChecks,
   hajimu_ml:'P["linear_fit"]([1,2,3],[3,5,7])',
   hajimu_pdf:'P["write"]("out.pdf",["Test"])',
@@ -135,6 +143,7 @@ try {
       ...probes(name), setup[name] || '',
       'var idx = 0','while idx < 50:', '    var data_result = '+expr,
       '    var retained = data_result',
+      ...(name==='mesh' ? ['    assert(retained == false,"missing mesh command must fail")'] : []),
       ...(nativeChecks[name] ? ['    assert(is_null(retained)==false,"native result")',
         '    assert(P["last_error"]()=="","native error")'] : []),
       '    idx += 1', 'end',

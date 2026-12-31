@@ -20,12 +20,17 @@ while read -r name; do
     jq '.dependencies.hajimu_gui={"source":"ReoShiozawa/hajimu_gui","version":">=14.51.0"}' hajimu.json > project.json
     mv project.json hajimu.json
     "$runner" pkg install
-    "$runner" pkg update --dry-run hajimu_gui | grep '14.51.0'
+    "$runner" pkg update --dry-run hajimu_gui | grep -F "$(jq -r '.packages.hajimu_gui.version' "$root/registry/index.json")"
   else
     "$runner" pkg add "$name"
   fi
-  jq -e --arg name "$name" --arg os "$target" '.packages[$name][$os] | length == 64' hajimu.lock
-  test -f "hajimu_packages/$name/hajimu-prebuilt.hjp"
+  if jq -e --arg name "$name" '.packages[$name].kind == "script"' "$root/registry/index.json" >/dev/null; then
+    commit=$(jq -r --arg name "$name" '.packages[$name].commit' "$root/registry/index.json")
+    jq -e --arg name "$name" --arg commit "$commit" '.packages[$name].commit == $commit' hajimu.lock
+  else
+    jq -e --arg name "$name" --arg os "$target" '.packages[$name][$os] | length == 64' hajimu.lock
+    test -f "hajimu_packages/$name/hajimu-prebuilt.hjp"
+  fi
   printf '取り込む "%s" として 試験\n表示("load-ok")\n' "$name" > check.jp
   "$runner" pkg audit
   "$runner" check.jp | grep load-ok

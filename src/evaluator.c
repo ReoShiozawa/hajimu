@@ -1361,16 +1361,16 @@ void register_builtins(Evaluator *eval) {
         env_define(eval->global, "arch",
                    value_string(arch), true);
         env_define(eval->global, "はじむバージョン",
-                   value_string("1.6.0"), true);
+                   value_string("1.7.0"), true);
         env_define(eval->global, "hajimu_version",
-                   value_string("1.6.0"), true);
+                   value_string("1.7.0"), true);
 
         /* システム辞書: システム["OS"] / system["architecture"] など二言語で参照できる。 */
         Value sys = value_dict();
         const char *sys_fields[][2] = {
             {"OS", os_name}, {"os", os_name}, {"システム名", os_name}, {"system_name", os_name},
             {"アーキテクチャ", arch}, {"architecture", arch}, {"arch", arch},
-            {"バージョン", "1.6.0"}, {"version", "1.6.0"},
+            {"バージョン", "1.7.0"}, {"version", "1.7.0"},
 #if defined(_WIN32)
             {"区切り文字", "\\"}, {"path_separator", "\\"}, {"改行", "\r\n"}, {"newline", "\r\n"},
 #else

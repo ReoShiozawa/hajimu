@@ -19,6 +19,11 @@ static void parse_and_free(void) {
 }
 
 int main(void) {
+    Parser empty;
+    empty.current = (Token){ .type = TOKEN_NEWLINE, .length = 1 };
+    parser_init(&empty, "", "<empty-expression>");
+    assert(empty.current.type == TOKEN_EOF && empty.previous.type == TOKEN_EOF);
+    parser_free(&empty);
     for (int i = 0; i < 100; i++) parse_and_free();
 #ifdef __APPLE__
     malloc_statistics_t before = {0}, after = {0};

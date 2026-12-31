@@ -79,6 +79,8 @@ static ValueType parse_type(Parser *parser);
 // =============================================================================
 
 void parser_init(Parser *parser, const char *source, const char *filename) {
+    // 初回の advance も current を previous に移す。空の埋め込み式には前トークンがない。
+    parser->current = (Token){ .type = TOKEN_EOF };
     parser->lexer = malloc(sizeof(Lexer));
     lexer_init(parser->lexer, source, filename);
     parser->filename = filename;

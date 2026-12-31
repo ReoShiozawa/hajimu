@@ -3,15 +3,15 @@
   "schema_version": 1,
   "packages": {
     "jp_cel": {
-      "version": "0.2.2",
-      "commit": "7ec56f226fda62f4b22956754ae2c7a6a929ab1f",
+      "version": "0.3.0",
+      "commit": "09e64350a26416136c0055d2f867018731e6a863",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_cel",
-      "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
+      "windows_runtime": "Visual C++ Redistributable x64: MSVCP140.dll, VCRUNTIME140.dll, VCRUNTIME140_1.dll (UCRT; static zlib)",
       "description": "xlsx、CSV、セル、範囲を扱う表計算パッケージ",
-      "macos-arm64": "b233c692045eddf0a3f250f2d4c0e77668ea6955033236bee3c49a7c9c661952",
-      "linux-x64": "363842d1677d51ce0fcff8a0f8f47566f1c570d5c26e67d7270ddb90b7fce69d",
-      "windows-x64": "d8848d849d9eaf352366309a8f8696c08681423353e93b0aa768229dd71072b4",
+      "macos-arm64": "a8693c082ed17329657be49c82e6c3952080da06245d85c91baa48379e3e7abd",
+      "linux-x64": "ca770bba8b42eac714c53c7cbd07fb0ebf55fda63259158b95055b2037d98ae4",
+      "windows-x64": "674ca7f317a5ccad78c01f7eac9f6ed639fc7ad426d3ef2a5085c594574f6b4d",
       "security_minimum": "0.2.2"
     },
     "engine_2d": {
@@ -25,17 +25,17 @@
       "windows-x64": "676e2e6a6a353706d52725bcb74877facfe679e1c686e1ac45bab7f80f7ec64b"
     },
     "engine_3d": {
-      "version": "2.0.2",
-      "commit": "7e2ab6b69ee8dbba6b30df06f2f2609ce42503cf",
+      "version": "2.1.0",
+      "commit": "0996aea2db65128c3413fedfb39295ba8563bc7f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_3d",
       "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
       "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "OpenGLベースの3Dエンジン",
-      "macos-arm64": "3bfbee368f08f0ed918e7340e2c7ad66ed7e5ed69b1b6883dc2788b954e12666",
-      "linux-x64": "9c06caef2ea1b80bab257d2eb96be78609dfc181c0ad5f21dafd35cd0786a7d4",
-      "windows-x64": "07c0a2d60e8ec987055a099811a36cc7652ac40acd55914a8b64967cd598df27",
+      "macos-arm64": "8c4798c525385efce935d0f36f0a54040c541164f514145e20b459409de114ba",
+      "linux-x64": "7779359cfbe7ac84f088b7b8b0c92387900869c5c2acb80669ba9bb29ef6134c",
+      "windows-x64": "6f5b13cc626aa146656ca4cf722f8ab9554b026df77a5cb72c94110075b7ca21",
       "security_minimum": "2.0.2"
     },
     "engine_audio": {
@@ -49,39 +49,39 @@
       "windows-x64": "c053d206bd8ac17b380e34c856ae7dc2e6f0e1b05c586c3b4580e461dde14bb0"
     },
     "engine_core": {
-      "version": "1.1.2",
-      "commit": "76233f24b39628300eee93100cc03d94c5e977b4",
+      "version": "1.2.0",
+      "commit": "b8b3939701bcbe549b30d47a9c1829e1e77b0bd7",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_core",
       "windows_runtime": "UCRT64: libwinpthread-1.dll",
       "description": "ECS、RenderGraph、VFS、入力、タスク実行基盤",
-      "macos-arm64": "403daa5b748cbdbf1d6869106d66d088d3084575c4a677b7361d582736b9a01e",
-      "linux-x64": "709690bb33bfb193911ac80c70e563ac60352d91a53279b56be78eef00cf41dc",
-      "windows-x64": "056015efeab38530e9b55c30ac883a6cfb3617938aac533aaf246e35feceabf0",
+      "macos-arm64": "aa3433eca802d3d02ba1ae0556c45ae554810b8ad37812f91219cc77b5e91e7f",
+      "linux-x64": "9a4aba75a9a5883f94df24e556cf6a058d0dbce7655f2c36cd904dd0d99c4bb3",
+      "windows-x64": "c5f3f584b20f905ccaf419619c83ab2f39f0f6856e1ef03905907f4ee29b1571",
       "security_minimum": "1.1.2"
     },
     "engine_physics": {
-      "version": "1.0.1",
-      "commit": "74eae59a5be60a8fdb624c598064a08b609317e2",
+      "version": "1.1.0",
+      "commit": "676483292b4de0b8aab497b17b696ecbede44831",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_physics",
       "description": "剛体、コライダー、ジョイントを扱う物理エンジン",
-      "macos-arm64": "00308e12cd2ecc7cb3c0e68f7fdd947470dc474606e5e5ea1e50d3bc5e6f5971",
-      "linux-x64": "3736bd07ddf7bf722464c117fc923f4b352c0b196edaf6aa34afcadabf5ea122",
-      "windows-x64": "b6803e29a680acc22a4b67fe1f6766a7cade7d194930bf0f33387898452f7dd6"
+      "macos-arm64": "f1772c0ed17ea2b60cee45f20bb36738b66175709e9ba61d614526680b9b5d11",
+      "linux-x64": "c27dcf117271f57549b7130e77e967ac627529bd3a2ca35fba193d60e6de598b",
+      "windows-x64": "e021a98894f3593c6a4638ad0fb382003356ab0383359c9e0d000cdb2cd5b96c"
     },
     "engine_render": {
-      "version": "1.4.2",
-      "commit": "0c5881f8476714c25216d0db2439a7b7095a67f3",
+      "version": "1.5.0",
+      "commit": "5ad67c77257839f541e617c59e988175ff0cf70f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_render",
       "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
       "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "SDL2とOpenGLによる2D描画エンジン",
-      "macos-arm64": "c6f9ce3b400a420a9a3185bdc20d25300af8a71c56db037c0bb0b97a5515bd1b",
-      "linux-x64": "486c88d74966e97fbbdf6fc3759be68d2fb34b1872477545298085b5979a9474",
-      "windows-x64": "c63f480afab8917b8d93ecb1aee954647198b1ef36914680dda6c8f186863dfc"
+      "macos-arm64": "1913dafdd8b79ced4775ed8038a52e08fdcffbd674f0c344d7981b890b223eea",
+      "linux-x64": "920ad50b4d673dcc8f77ad0c1378c9696cb8f6e87a732d8580723f49bc4f4f17",
+      "windows-x64": "abec3bf9ce5da82c1d242ce748f1adbe05bfbf470aa80eb62b246cd15b15d888"
     },
     "engine_rpg": {
       "version": "1.3.1",
@@ -94,36 +94,36 @@
       "windows-x64": "3855c4ddc912724d1163421d6723e1aeaaed8040d63041727c527e6daa0f08f4"
     },
     "engine_ui": {
-      "version": "1.2.1",
-      "commit": "7cc2f1d428aede9903b07bdc696e514442c3d1d0",
+      "version": "1.3.0",
+      "commit": "7e02d3e2b000b37762a01c3dd1186afbdac1f048",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_ui",
       "description": "ゲーム内UIシステム",
-      "macos-arm64": "8b18155de796d0dacaf0d9009ceb754d8f4f4e3076aa24e54f5c121cf51bf628",
-      "linux-x64": "2c5bf1082322f0cd03874f7578da134c67d1bb24f222c75912deb53d1b73c73a",
-      "windows-x64": "6e5a3d7ea28380d030758bfb9ea0af959d3ebd99819c8c30a425962a24decce5"
+      "macos-arm64": "da1f4cc9b4a4584d8d9458a95e385eeef03081202ca32c12f374120d25dccbf7",
+      "linux-x64": "573340fbfa3be1dfee7532e9c00b13ca6cfbb59538e9523548645b4fd7c1c44d",
+      "windows-x64": "da6802e23f064f5d3d27ead1a4d45cb4b85b6b42edc832a239431fea3507ee31"
     },
     "hajimu_gui": {
-      "version": "14.51.0",
-      "commit": "96f767f62a470a45f27e967e6effb5f6cbafd3a4",
+      "version": "14.52.0",
+      "commit": "d427756f614046c6b2cd6bb0d4533500d32f1f12",
       "distribution": "dist",
       "source": "ReoShiozawa/hajimu_gui",
       "linux_runtime": "X11, OpenGL, FreeType (Ubuntu: libx11-6 libgl1 libfreetype6)",
       "description": "はじむ向けデスクトップGUIパッケージ",
-      "macos-arm64": "49f6a4d051eebad8d7fb592390b3fd80603fc73793fdc65be718498247546c3b",
-      "linux-x64": "ff960b6b52ad468188ce2ed8ec63019ae77796dcd776bbc98349424cb0b59a17",
-      "windows-x64": "91e6993f72b3b6420f2ee1d2c233565c2ae53b0c550062b04b252fc1cb75138d"
+      "macos-arm64": "63a60b9884ff97eaf1387605d8314f0bc7113de2fab678db7c0acf7c83e79cf6",
+      "linux-x64": "c873b833b79e50b3164e212075d8f0b47762101289c001382b60bec196baeef9",
+      "windows-x64": "50e830074d1ff9db8bb04edd0489541782fb56b243c818b513ba667cf097f4d4"
     },
     "hajimu_web": {
-      "version": "5.4.3",
-      "commit": "6c3cf307f90ee91ba5599d05717cda8537b68311",
+      "version": "5.5.0",
+      "commit": "15cc9df248bf2f7dcde35300a6fe2a3ec65f8f57",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_web",
       "windows_runtime": "UCRT64: libwinpthread-1.dll, libz-1.dll",
       "description": "HTTPサーバー、ルーティング、セッション、テンプレート",
-      "macos-arm64": "1d90ae4b8c4ff7b6449f39c3839096ac619d388bd093b644e7c88d5dd6966100",
-      "linux-x64": "6bce0bd34509a92ff2ddb22e7b026d993de6817355c6041dc3ff3e502684f6ec",
-      "windows-x64": "48fa61c4c631b7e49ab82cc494a1868a6728050dddf1923bb6dee1ab73cd16a5",
+      "macos-arm64": "4cc26b6619f2ae28bef0e2e6199f3ae91dfcab42293377b52efdb7169581feb2",
+      "linux-x64": "b67e115874569e0d229697b5b4a960059fdea1218c5bbdf6d85fdd15b9e738bb",
+      "windows-x64": "30589efffa9166f52da3703a2423d3fb1489e27ebe1b5a94173e5b970369af52",
       "security_minimum": "5.4.2"
     },
     "hajimu_discord": {
@@ -140,17 +140,17 @@
       "security_minimum": "2.3.2"
     },
     "hajimu_sqlite": {
-      "version": "0.4.0",
-      "commit": "91e8a66cfeb28d1ff0c9bf88879d47de5c5c545b",
+      "version": "0.5.0",
+      "commit": "5dbababfb880c317bdbc7e4410daa2800ed35fd0",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_sqlite",
-      "description": "カーソルによる逐次取得、マイグレーション、セーブポイント、実行時間制限、エラー分類",
+      "description": "BLOBの区間読み込みと制約・トリガーを保持する部分更新を追加",
       "macos_runtime": "system sqlite3",
       "linux_runtime": "libsqlite3-0",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-sqlite3",
-      "macos-arm64": "99c53d0d265a0ebece587cf069c9c6092688645b36dc85a04d86b429be43d922",
-      "linux-x64": "600792845511847be5a66acfa12eb1946cc34204c7964c86e5fbd6f8b4cd7d5b",
-      "windows-x64": "7de3e4fb55ff05bc54f491187915e7b84d82ad13fe397e5b10f0412251162be3"
+      "macos-arm64": "ab38b25c4114b0417e5c497f4fcc493f750761687bb3276041f679befad4ce5e",
+      "linux-x64": "4c4df70ae9aaac6c4826f6c77c668ddc74029918b159efca145e881afd4b698f",
+      "windows-x64": "dfad1eb8e4899719fb509b1cdbf31aaa3f9c64d75d71e064e91e841dc4dd95c2"
     },
     "hajimu_postgres": {
       "version": "0.4.0",
@@ -166,17 +166,17 @@
       "windows-x64": "e31eeaa86a1005ac0df6868a64fb0eb3947bdfdeae6b44910c31ed8d53a06a20"
     },
     "hajimu_image": {
-      "version": "0.4.0",
-      "commit": "e9c62d3eeff1b106a61c55ac66028314cfd3a4cc",
+      "version": "0.5.0",
+      "commit": "9e23938d67fa8dfd32f326dd22d718b40438cea2",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_image",
-      "description": "RGBA・画像バイト列の相互変換、文字と図形描画、任意角度の回転、輪郭抽出",
+      "description": "stride・行順指定のRGBA部分転送とPNG・JPEGのDPI指定を追加",
       "macos_runtime": "Homebrew imagemagick 7, pango",
       "linux_runtime": "ImageMagick 6 Q16 (Ubuntu 24.04), WebP, libpangocairo-1.0-0",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-imagemagick mingw-w64-ucrt-x86_64-pango",
-      "macos-arm64": "ac4c965e7172d965a8df8d92b0f398904401bf61c1a48ec60f0feed25334014e",
-      "linux-x64": "764824824a3125be56e8b12743ce2501ebcf86b39b129ca0d6541909607abbe5",
-      "windows-x64": "fc120a0b0dc3b00443778dc0efc9b8de04574596771b30fc348b355ed4faa3c3"
+      "macos-arm64": "f5ef90c9a9a871d228ea340bdc486f56ac6214f920eef154712316c8503d0d82",
+      "linux-x64": "e08296e0c109e1cfd2141402bcc56bd272b7d614cc93e82408fcd4539e274fac",
+      "windows-x64": "d3f3a07a620b586c386122dff1d624065e85e2ef5e142263933f6df28d79165d"
     },
     "hajimu_plot": {
       "version": "0.4.0",
@@ -192,43 +192,43 @@
       "windows-x64": "7c49ee20aea500454065eda16adffa8dbdcb390156f397e28efe0961e4bdbeec"
     },
     "hajimu_dataframe": {
-      "version": "0.4.0",
-      "commit": "8b244f2712410e89ac3f37c974590f96b4e652be",
+      "version": "0.5.0",
+      "commit": "93d71ded44a5db3f56d52cf2b79dc4b6dec89be9",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_dataframe",
-      "description": "名前付き列、型・日付変換、計算列、集計、CSV分割読み込みとSQLite連携",
+      "description": "表計算向けに文字列セルへ接頭辞を付けるCSV出力を追加",
       "macos_runtime": "system libc++",
       "linux_runtime": "libsqlite3-0",
       "windows_runtime": "MSYS2 UCRT64: mingw-w64-ucrt-x86_64-sqlite3",
-      "macos-arm64": "f5d07a948557b30159520f473989b2ac33be4304a377d181dff85c21b4a5165f",
-      "linux-x64": "f57fdf5c489f4e9d4b46f6566c7133c10b19bdb4fc2308e2486a1fdd57f5bcca",
-      "windows-x64": "264e53cfbf67d34b01ebd91417d84b0cba6cf094dea73be9f573200be95f368c"
+      "macos-arm64": "2131c045901a54c9b3ad233ddee9544a476898d5d8f81fb03e8bd2e0282f4289",
+      "linux-x64": "a03c312008fa608db93fe1465b364e85011830342bdc84ce7a25b1633796b34e",
+      "windows-x64": "305baaed673aedc81494a80590093091653f7bafa95d737c2a9091095030bc19"
     },
     "hajimu_test": {
-      "version": "0.4.0",
-      "commit": "5d9d832e5ae15b6e3831c8a10b087fbdfed717c5",
+      "version": "0.5.0",
+      "commit": "84711bd974f5c25f07198856f6dd0553052f0f8d",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_test",
-      "description": "辞書比較、差分の経路表示、相対誤差、JUnitへの位置記録とCLI用テスト例",
+      "description": "再現可能な性質検査・差分近似・基準比較・時間予算を追加",
       "macos_runtime": "system libc++",
       "linux_runtime": "libstdc++6",
       "windows_runtime": "UCRT64: libwinpthread-1.dll",
-      "macos-arm64": "7652bbacd2a5413a4bed872e3fd1e4a37eb1cc6e03ab236b7b60f3da04ad6f69",
-      "linux-x64": "5f6211a45640f28bbea8737a543eb448c5f4358ecaf8ea1b68262ab830eef6ae",
-      "windows-x64": "5b8884fb114f4be3e71444f9840edfda68251bdad5a3a579b59d18f968e6f07a"
+      "macos-arm64": "0483454e5d71afb729e8d45568d7f369d854c0e47f3f3d20516f8f9ce8e04f4a",
+      "linux-x64": "adcb2f180f0dfd01d10c831ef4d5e2698ce872f295b4188c91de571c952eaa7f",
+      "windows-x64": "0a3412e00d3404e6e63acfefee599c3493d631d30768c8118a48d2d8d4f8f31d"
     },
     "hajimu_zip": {
-      "version": "0.4.0",
-      "commit": "52c66a7f8194183737c4f20a3ffe9a645209e79c",
+      "version": "0.5.0",
+      "commit": "23c46b042a9636eee1c0842a0a90a55ac9ea0695",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_zip",
-      "description": "フォルダー圧縮、展開容量制限、一括展開と中断、既存ZIPを残す別名編集",
+      "description": "分割読み込み・保存とヘッダ整合性・CRC・展開率の検証を追加",
       "macos_runtime": "Homebrew libarchive",
       "linux_runtime": "libarchive13t64",
       "windows_runtime": "MSYS2 UCRT64: libarchive-13.dll, libwinpthread-1.dll",
-      "macos-arm64": "a025768ab8e15243191411fa40ebd816c38f05cf529434cd6c6b8d34d9b6fe56",
-      "linux-x64": "dee4e2a0ca651d86ebd45a7fda71deca33ce86df1b3d514279c14d3ec301b73c",
-      "windows-x64": "d1073dcca79b46056e6da2c3a87fd8eda27cbc5f2ebcfa034c57a122f890201f"
+      "macos-arm64": "f9de879341e249df628bdac46f2084bc42955173e0b49476448d7662c24fe43f",
+      "linux-x64": "712dab15cb5ea774338d2a27442b268fc74a5b1ee85148bb001cb26063ae8542",
+      "windows-x64": "a194eeee4b8491595db7a14a3ef5ccb4b18d4dcefdc2c2d3802c4bdebaf48ee9"
     },
     "hajimu_python": {
       "version": "0.4.0",
@@ -277,34 +277,34 @@
       "windows-x64": "e78228d670ce50db18154e7267d6235a30aa851c4958cffb80e72d5343ac73f8"
     },
     "hajimu_pdf": {
-      "version": "0.3.0",
-      "commit": "ef868245a908c123be313a1516a3fcff139f8faf",
+      "version": "0.4.0",
+      "commit": "652a9a0a171de5b3e79b1befa82bf57bdee5b8db",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_pdf",
-      "description": "PNGと表の埋め込み、改ページ、用紙・フォント設定、座標指定と罫線",
+      "description": "mm・縮尺指定の複数ページ図面とSVG・断面ハッチ・寸法線を追加",
       "macos_runtime": "cairo",
       "linux_runtime": "libcairo2, fonts-noto-cjk",
       "windows_runtime": "MSYS2 UCRT64: cairo",
-      "macos-arm64": "9169934a338bd7b222a51684b51471543815fcdfb6780d4d28d38e85fa4b90a1",
-      "linux-x64": "423b81f6048a99149a0256804a163d4cbca0a5c0c92b293c34282871269c6103",
-      "windows-x64": "8045909fd1656b7b0115c46af9ad980c6d4e7e962d47972dc902ab929f712b0a"
+      "macos-arm64": "f367155c6d168ba2f2f219b7839f905f13812b4f98f15d48cadbdad5a1002b99",
+      "linux-x64": "13f36aaced7dccb3338c7580b1c2daaa86d1b5b3a1b6d261ee733b2a4b8d59ff",
+      "windows-x64": "7ff4174dd7a31e4aef832b6f5d16a97d9bc5d90d486d69360af1ad7c8c6e9867"
     },
     "hajimu_browser": {
-      "version": "0.3.0",
-      "commit": "bef8355d3920855c5996e76aae174b3b98c0b34d",
+      "version": "0.4.0",
+      "commit": "32a029f41226fe112eabe6af5f0b14bae4d7df00",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_browser",
-      "description": "操作可能待機、画面保存、タブ・フレーム、ヘッドレス起動と要素状態の取得",
+      "description": "WebDriverでのキー・マウス・タッチ操作とファイル選択を拡張",
       "macos_runtime": "json-c",
       "linux_runtime": "libjson-c5, libcurl4t64",
       "windows_runtime": "MSYS2 UCRT64: json-c, curl",
-      "macos-arm64": "9fc4bdb3025a9b08c877e1ecbbbde9e16aa77f486753c61424dbb153c65dd8fa",
-      "linux-x64": "cdd595901f70d41d5d6013bff009ff9635916fc5aab4aecf1d573569d8e5403d",
-      "windows-x64": "725ad128087c202ca6f8d3a5a2a43ffcf8ff83ba5d0d324d06d3a64b6d144608"
+      "macos-arm64": "02a88efc335affbec0ced0a9bc03e01ebbbb64625deffe56adb46201fed86fc4",
+      "linux-x64": "fbef27c02ddccf5a870f9c8d97e50dfdb03c3c24a1bb5c1ddf158e12e69d4189",
+      "windows-x64": "b5ac3d3237987d200a99499ab8400c54b18192b11c22b57c2e7e4dec03efe7e0"
     },
     "hajimu_http": {
-      "version": "0.2.0",
-      "commit": "1184204d7f5c224c00c45fbb28ac274e44a9c6ee",
+      "version": "0.3.0",
+      "commit": "6c06dc92ff966d33cf567985999d0d8bb80d09c1",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_http",
       "description": "HTTP通信、セッションとファイル転送",
@@ -313,15 +313,15 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "01dc0ba3992f9eb52665e44e80ec156fec19939947d121cee43ecf669261da0a",
-      "linux-x64": "274875b1aa2af5814c1d1e8c918113aa4063e9735b39f370b0181baff6f37792",
-      "windows-x64": "c105e83f9b1eeb51941c2b8397460e83315340a32d0e9192caa66848b4a39e72",
+      "macos-arm64": "5f0a88da891bdd023b00c7eb0d115bc1d7df8e090e3a8ce74ee145f5934786e9",
+      "linux-x64": "ddac39eb5adecd7b620c44fa52866c383a33d4d3be7ffddebb21b118d738edba",
+      "windows-x64": "94ea50a56f37ad1f5fe2d6db7fc732dc3a09d27bc00cf170924d0aabdfc612ad",
       "linux_runtime": "Ubuntu 24.04: libcurl4t64",
       "windows_runtime": "MSYS2 UCRT64: curl"
     },
     "hajimu_crypto": {
-      "version": "0.2.0",
-      "commit": "35d30778754f6e3009abc1d871ad9a3448474f79",
+      "version": "0.3.0",
+      "commit": "5d7a600661924d5617de5220ab37a62b50ff72d7",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_crypto",
       "description": "ハッシュ・署名・暗号化とパスワード保護",
@@ -330,16 +330,16 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "75dfd38307474f19fee35a9420fb96c83219180028491ff8603c42080b12eaae",
+      "macos-arm64": "a098bf5b04032a79a7c2af242f8a4b7a90b7710a090a27f32b94f16830aa2790",
       "macos_runtime": "Homebrew: libsodium",
-      "linux-x64": "ea28debe6bf422db7b251976fac1a9f5aeca6603522ae27bdd92e718942128e0",
-      "windows-x64": "c1b69dacd446713ab92cab8ec662c940fe041f99a5ca8a23066e1e17674f701a",
+      "linux-x64": "2e8da8e29db684a42b22e37ed6e4c54747a04fb00c5733533fd53798c6fab521",
+      "windows-x64": "27717f25a4cf315c5a0e55cf837da307e49d9062cbc7b6f00963bb036f5ac926",
       "linux_runtime": "Ubuntu 24.04: libsodium23",
       "windows_runtime": "MSYS2 UCRT64: libsodium"
     },
     "hajimu_datetime": {
-      "version": "0.2.0",
-      "commit": "b142a62242d7107244694448c0c8be8a880c1229",
+      "version": "0.3.0",
+      "commit": "5e033b991cf797365f49d595220665a9fe6b956e",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_datetime",
       "description": "日時演算、書式とタイムゾーン",
@@ -348,16 +348,16 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "c648a332922a58cb8791d5fe1dfdab95b0b64022608ed6cbfdc53693570514e8",
+      "macos-arm64": "c225f6512ee0688ca82d70ad817022475950ac8f9dfad201f9445d111ff1959c",
       "macos_runtime": "Homebrew: icu4c@78",
-      "linux-x64": "0ea680090ddc204bed38a010c2e8124c217da4f770e60476d204fe4919a7cfd4",
-      "windows-x64": "0ab90d92b066ee40594eefa53858da16ccc41aa382af0754f92957f31f81c370",
+      "linux-x64": "2cbcf1ff8a65e041fc6a455add97611a7760ccb86c2515c4c24de5d445d63eb2",
+      "windows-x64": "2c608143adbe9e8b4c3f0711151bead0ed28b3deb97b3a232ab9d2bef84c99f8",
       "linux_runtime": "Ubuntu 24.04: libicu74",
       "windows_runtime": "MSYS2 UCRT64: icu"
     },
     "hajimu_log": {
-      "version": "0.2.0",
-      "commit": "8a640baf4880c4f690ce9892e23c44066c43eeb4",
+      "version": "0.3.0",
+      "commit": "c64b89127f5dff78211fd0308cbf38b85cffb368",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_log",
       "description": "構造化ログとファイル管理",
@@ -366,13 +366,13 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "6651c7891d55008df440b75bff0b53fbf8791eeb3d9374ccf7fbcb028535bc69",
-      "linux-x64": "24407128c485a82d5be02c4bf1268e46536a76a59c88b9e26103d9d8c5a7b1b8",
-      "windows-x64": "7f38c5f93ed2a4160cbcc0e34e594f552d640ce4859a7c8bd4a0b7aa651fe5a4"
+      "macos-arm64": "92582f31aef046692268be4786d14d87ed0644a1ee8ba4278b47afedac73915b",
+      "linux-x64": "2838723168a50d6acd1a95b93e6de7a079f5f11cfb35dfda35ab3f1cea0288d8",
+      "windows-x64": "da3c488484a866cfe85ba40025ae455fea078e9a7d8b43b3cc3652823bca24c4"
     },
     "hajimu_config": {
-      "version": "0.2.0",
-      "commit": "ca495adf414976cef466b77410f0d07ca3c28ef3",
+      "version": "0.3.0",
+      "commit": "70c2a3b12b4feaf7e34fa27660f6b507def40011",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_config",
       "description": "設定ファイルの読み書き",
@@ -381,9 +381,9 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "0b902b0e33d6567078a231699e07d2bc9b63c85b13adcf6bc623929a2c8a33f6",
-      "linux-x64": "a965bdf1a04ca4248601d283992cdb714c4b4aebfedc183e8a61a09057261f24",
-      "windows-x64": "5790d6601f01fdc14c23382fc7392018a1247f6b66468bbd67bb4f1080de66e1",
+      "macos-arm64": "4dbb9c4017f8a839df45010e9cb91a3e252bdecc7bb0806cee9186d4eee78b2a",
+      "linux-x64": "7ee9ca3bd82c049b9e06ad28fe09ef9efaf3f0c92fd6cadc49beae1617aab789",
+      "windows-x64": "2c50e2d8137ec066ae61f39fe2edc966962de1a5f9e0b4a80a7ac7816d5f3b35",
       "linux_runtime": "Ubuntu 24.04: libyaml-0-2",
       "windows_runtime": "MSYS2 UCRT64: libyaml"
     },
@@ -406,8 +406,8 @@
       "windows_runtime": "MSYS2 UCRT64: libsodium openssl curl"
     },
     "hajimu_html": {
-      "version": "0.2.0",
-      "commit": "da7bc27278784f8d848ff4f52760c4654853937d",
+      "version": "0.3.0",
+      "commit": "7a72076e7620721cc44f6265ffc9d6024ffe1096",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_html",
       "description": "HTML解析と要素抽出",
@@ -416,9 +416,9 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "40182cf9323cdcf90aa85dd869fa36d1e035180be71658ca50cf1b901afa2e72",
-      "linux-x64": "ce90558c580b72ab214fc3684fad57894111705b8fed38b9d398241ccd5f6185",
-      "windows-x64": "21c76887a30e242c4b398b10016744dc10afedb8ce3201a8136178a7eea59042",
+      "macos-arm64": "d91578ccb52a09ccac24995157260c66c8fc664a276a16901d29b224e15888a1",
+      "linux-x64": "570004327033218b88093819bd8f46b4d8336719c800c101cb1bd5360a418d06",
+      "windows-x64": "67d3e2a7d4486b27ed2279f2dfed420ed23be3f72f343f7ad423334a87be0abc",
       "linux_runtime": "Ubuntu 24.04: libxml2",
       "windows_runtime": "MSYS2 UCRT64: libxml2"
     },
@@ -439,8 +439,8 @@
       "windows_runtime": "Microsoft Visual C++ Redistributable x64"
     },
     "hajimu_science": {
-      "version": "0.2.0",
-      "commit": "bbb67ef5411a5531819be9ff2cc8c582e4c11792",
+      "version": "0.3.0",
+      "commit": "6299d6af24b1b06eb7bda8011aad312dbe854c69",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_science",
       "description": "数値積分、微分、最適化と補間",
@@ -449,9 +449,9 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "3da82f926268013b137d46301ce5f47b96b617904be7fc183a3a6125477657e2",
-      "linux-x64": "749b94d655b4e3dd41452389d684a36a48e2bb40e5e8d967d5bfa3ed43eacb41",
-      "windows-x64": "43d7e49fc5419a4862a5af5d9f7d62b290b75fe855edfe2652fe2e8497c5afea"
+      "macos-arm64": "61987332dbb1ea238acdb986faab0fce57bc88ada76c03f103a554d02f9c443c",
+      "linux-x64": "087be07751f8070528e62700e8c4de056b98c92a0facca2f60a035e195490ae9",
+      "windows-x64": "15a1518495304f5aedcba227064ca5df8f00c3cf30b6eabf6a422d3cadb94f77"
     },
     "hajimu_japanese": {
       "version": "0.2.0",
@@ -487,8 +487,8 @@
       "windows-x64": "2586c9e654930d30826cd34c1fce4a1bae8d46817c948c8ea164080fd0cadff7"
     },
     "hajimu_linalg": {
-      "version": "0.2.0",
-      "commit": "9011fbfbae5c677225ff95e9285a317fdcc799a1",
+      "version": "0.3.0",
+      "commit": "8a766b141ad1d55cc37544697ca681be44b44a3b",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_linalg",
       "description": "行列分解と最小二乗法",
@@ -497,9 +497,9 @@
         "linux-x64",
         "windows-x64"
       ],
-      "macos-arm64": "ad7d88bcfc2d9d45b0bb21fce12a3ef01d189e2179cf8c6cf62051abd66f000c",
-      "linux-x64": "b9f8d6f682140e2cabdd72c43d62194c9e2215b6a722caac15ecdfc3e991b4e2",
-      "windows-x64": "ed326194a9fff09c8d36abde33e12fa63488d7e59d16eb8b9accc52c8cb21249",
+      "macos-arm64": "7fa718d67aeb1184acbd9a44c2f3de078fb60322710c88213dde1cb8c9d88101",
+      "linux-x64": "3b04df421a23aef2d1853a69b7281ae4c127183d476c58f351e70c7f9c148f58",
+      "windows-x64": "1f80fa19713bfc2e0652c7905ca848bc7ed08ac15aad1bcffdcd4712990b1928",
       "linux_runtime": "Ubuntu 24.04: libopenblas0",
       "windows_runtime": "MSYS2 UCRT64: openblas"
     },
@@ -566,6 +566,127 @@
       "windows-x64": "8de6176cfd014a516a5034a28943858e2aa782f3746d0c753602ed3666e2cab3",
       "linux_runtime": "Ubuntu 24.04: libopenblas0",
       "windows_runtime": "MSYS2 UCRT64: openblas"
+    },
+    "hajimu_cam": {
+      "version": "0.1.0",
+      "commit": "8d4a33c37019377be686043bebaa035dbe38511d",
+      "source": "ReoShiozawa/hajimu_cam",
+      "description": "仮想工程と材料計画の幾何・数値ライブラリ",
+      "kind": "script"
+    },
+    "hajimu_cae": {
+      "version": "0.1.0",
+      "commit": "fcacfe6b62828feea09bcb7f333c1254076384f3",
+      "source": "ReoShiozawa/hajimu_cae",
+      "description": "はじむによる小規模線形有限要素解析",
+      "kind": "script"
+    },
+    "hajimu_drawing": {
+      "version": "0.1.0",
+      "commit": "295bdf9ca8111227542cd23c54c9b4dc349bfa78",
+      "source": "ReoShiozawa/hajimu_drawing",
+      "description": "精密投影からの図面・寸法中間表現とページ配置",
+      "kind": "script"
+    },
+    "hajimu_kinematics": {
+      "version": "0.1.0",
+      "commit": "dc6a1bdcfc53fa9e624b812ae9458fc922455a35",
+      "source": "ReoShiozawa/hajimu_kinematics",
+      "description": "純はじむの機構位置解と連続軌跡の保守的幾何評価",
+      "kind": "script"
+    },
+    "model": {
+      "version": "0.2.1",
+      "commit": "791c481b359d3d3047229e231acbf1bae1e5882d",
+      "source": "ReoShiozawa/hajimu_model",
+      "description": "部品定義・配置・依存順・改訂・BOMを純はじむで扱う",
+      "kind": "script"
+    },
+    "hajimu_pdm": {
+      "version": "0.1.0",
+      "commit": "1f2d01f1d16f231dcc8f5512cb48708bb6ced3fd",
+      "source": "ReoShiozawa/hajimu_pdm",
+      "description": "SQLiteによるローカル設計リビジョンとCAS保存",
+      "kind": "script"
+    },
+    "hajimu_model_api": {
+      "version": "0.1.0",
+      "commit": "05aab8e915bf9361e0225b58fd1d36ec02754fa1",
+      "source": "ReoShiozawa/hajimu_model_api",
+      "description": "設計スナップショット・読取照会・承認付き確定の共通契約",
+      "kind": "script"
+    },
+    "hajimu_jobs": {
+      "version": "0.1.0",
+      "commit": "530aa18e3bfbb61273297753ff4103c0acd7b98f",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_jobs",
+      "description": "ローカル処理の待ち行列・期限・世代管理",
+      "windows_runtime": "UCRT64: libgcc_s_seh-1.dll, libstdc++-6.dll, libwinpthread-1.dll",
+      "linux-x64": "bb12305ded2c6aa1d467cc0d9bd992e666f5d9c42169dd9250db847c7a58b28a",
+      "macos-arm64": "f9cd16f11a61d767a93fe1f1bf02253f4979e823621512eca7e91bd68bfa0eed",
+      "windows-x64": "23138653ed919f7301f37c007d2b2039721c22b56014c3f4b33ba3b302a2b26f"
+    },
+    "hajimu_exchange": {
+      "version": "0.1.0",
+      "commit": "9e1a1d8de1ce106de369d8e207eccab6402781b9",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_exchange",
+      "description": "三角形メッシュと2D図面の制限付き幾何データ交換",
+      "macos_runtime": "macOS 26+: brew install json-c libarchive",
+      "linux_runtime": "Ubuntu 22.04: libarchive13 libjson-c5 libxml2",
+      "windows_runtime": "UCRT64: libarchive-13.dll, libjson-c-5.dll, libxml2-16.dll, libgcc_s_seh-1.dll, libstdc++-6.dll, libwinpthread-1.dll",
+      "linux-x64": "2d76c8685f4d043ed8bef59dbf68f9ace7e0c78a190a83cbc3d97b3c1310844c",
+      "macos-arm64": "8cabe84641fdf358702f9b7bbc099da0250d50057fc0a13876845154d19fcf57",
+      "windows-x64": "29d53c944c8df7570648991a549b2a23bd4fe8800de7a18802c0827bf6d6f163"
+    },
+    "hajimu_webview": {
+      "version": "0.1.0",
+      "commit": "fb1f9d8b6ad929afbad5f337e31569d785d1b98b",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_webview",
+      "description": "macOSローカル資産向けWKWebViewと型付きRPC",
+      "macos-arm64": "f84c7d7bab754bb62cdbfcc6370535ab8259142bda2bd72f733cc046f3966013",
+      "targets": [
+        "macos-arm64"
+      ]
+    },
+    "hajimu_system": {
+      "version": "0.1.0",
+      "commit": "3bd7b3f1a8775bfbe29656291b79111a98952030",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_system",
+      "description": "ヘッドレスのバイナリdata・プロセス・ファイル基盤",
+      "macos-arm64": "f85451bf6e44f468cc434d0e26cb1cb84b6f20f100d8b021c052bf3c6630390a",
+      "linux-x64": "8e262d3ac5feff333ecfa0b3312589d0d819311fe7a016a4f58411efcbcfdffb",
+      "targets": [
+        "macos-arm64",
+        "linux-x64"
+      ]
+    },
+    "hajimu_mcp": {
+      "version": "0.1.0",
+      "commit": "2e430783fbc8302c311081885e94f13a6eca2978",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_mcp",
+      "description": "ローカルstdio JSON-RPC / MCP",
+      "macos-arm64": "38b8edda0143bdaaa8c0b41d5c6e86c6b852c352e568efb6cfd711a67bf39c2e",
+      "linux-x64": "b8edb2cb328a37143540df1949ebc7655ea3dc3b0cf8f0fc94fc268c93c12768",
+      "targets": [
+        "macos-arm64",
+        "linux-x64"
+      ]
+    },
+    "mesh": {
+      "windows_runtime": "Microsoft Visual C++ Redistributable x64",
+      "version": "0.22.0",
+      "commit": "f9c572d6f91a42063b7fd637d79b88124c860674",
+      "distribution": "source",
+      "source": "ReoShiozawa/hajimu_mesh",
+      "description": "三角形メッシュの対話編集と形状検査・共有メッシュ計測",
+      "macos-arm64": "2d4ee73da6bc8e84f94bd824408107b1498dcbc167f81785372cf08ef4b991e8",
+      "linux-x64": "4b3aafd7dbb71c315bb5484e36b84ac65830037d044263b9eab4db5f23c6612b",
+      "windows-x64": "60465c0eb1a3c2741cde97c691e931309dc39e6a219a34faedd7080fb4415316"
     }
   }
 }

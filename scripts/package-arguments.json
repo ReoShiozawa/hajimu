@@ -310,6 +310,18 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "図面作成",
+      "drawing_mm",
+      3,
+      "path, paperMm, pages"
+    ],
+    [
+      "SVG図面作成",
+      "drawing_svg",
+      3,
+      "path, paperMm, commands"
     ]
   ],
   "hajimu_browser": [
@@ -492,6 +504,36 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "特殊キー",
+      "special_key",
+      3,
+      "session, css, key"
+    ],
+    [
+      "ドラッグ",
+      "drag",
+      5,
+      "session, css, dx, dy, durationMs"
+    ],
+    [
+      "タッチ移動",
+      "touch_drag",
+      5,
+      "session, css, dx, dy, durationMs"
+    ],
+    [
+      "ウィンドウ寸法",
+      "window_size",
+      3,
+      "session, width, height"
+    ],
+    [
+      "ファイル選択",
+      "select_file",
+      3,
+      "session, css, path"
     ]
   ],
   "hajimu_camera": [
@@ -730,6 +772,18 @@
       "error_code",
       0,
       ""
+    ],
+    [
+      "BLOB領域読込",
+      "blob_read_range",
+      6,
+      "db, table, column, rowid, offset, length"
+    ],
+    [
+      "BLOB領域更新",
+      "blob_patch_range",
+      6,
+      "db, table, column, rowid, offset, bytes"
     ]
   ],
   "hajimu_postgres": [
@@ -1300,6 +1354,12 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "表計算用CSV",
+      "write_csv_spreadsheet",
+      2,
+      "frame, path"
     ]
   ],
   "hajimu_plot": [
@@ -1580,6 +1640,30 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "解像度DPI",
+      "get_dpi",
+      1,
+      "image"
+    ],
+    [
+      "解像度DPI設定",
+      "set_dpi",
+      3,
+      "image, dpiX, dpiY"
+    ],
+    [
+      "RGBA領域読込",
+      "read_rgba_region",
+      7,
+      "image, x, y, width, height, stride, rowOrder"
+    ],
+    [
+      "RGBA領域更新",
+      "write_rgba_region",
+      8,
+      "image, x, y, width, height, stride, rowOrder, bytes"
     ]
   ],
   "hajimu_zip": [
@@ -1660,6 +1744,36 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "全体検証",
+      "verify_archive",
+      4,
+      "path, maxTotalBytes, maxEntries, maxRatio"
+    ],
+    [
+      "バイト読込開始",
+      "binary_open",
+      3,
+      "path, name, maxBytes"
+    ],
+    [
+      "バイト読込続行",
+      "binary_read",
+      2,
+      "handle, maxBytes"
+    ],
+    [
+      "バイト読込中断",
+      "binary_cancel",
+      1,
+      "handle"
+    ],
+    [
+      "バイト書込",
+      "write_bytes",
+      3,
+      "path, name, bytes"
     ]
   ],
   "hajimu_test": [
@@ -1740,6 +1854,48 @@
       "error_info",
       0,
       ""
+    ],
+    [
+      "種付き整数",
+      "seeded_integers",
+      4,
+      "seed, min, max, count"
+    ],
+    [
+      "性質検査",
+      "property",
+      3,
+      "name, outcomes, seed"
+    ],
+    [
+      "期待失敗",
+      "expected_failure",
+      2,
+      "name, succeeded"
+    ],
+    [
+      "基準比較",
+      "snapshot",
+      3,
+      "name, path, actualText"
+    ],
+    [
+      "差分近似",
+      "differential",
+      5,
+      "name, actual, expected, absolute, relative"
+    ],
+    [
+      "単調時刻",
+      "monotonic_ms",
+      0,
+      ""
+    ],
+    [
+      "時間予算",
+      "time_budget",
+      3,
+      "name, elapsedMs, maxMs"
     ]
   ]
 }

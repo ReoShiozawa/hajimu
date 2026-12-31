@@ -47,6 +47,10 @@ $names = @($index.packages.psobject.Properties | Where-Object {
 } | ForEach-Object { $_.Name })
 if ($names.Count -lt 41) { throw "Incomplete registry" }
 foreach ($name in $names) {
+  if ($index.packages.$name.kind -eq 'script') {
+    if ($index.packages.$name.commit -notmatch '^[a-f0-9]{40}$') { throw "Missing script commit: $name" }
+    continue
+  }
   $hash = $index.packages.$name.'windows-x64'
   if ((Get-FileHash "$dir\registry\binaries\$hash.hjp").Hash -ne $hash) { throw "Bad package: $name" }
 }
@@ -61,7 +65,7 @@ foreach ($name in $names) {
   # Extend PATH only for the optional external runtimes.
   $cleanPath = $env:Path
   try {
-    if ($name -in @("hajimu_sqlite", "hajimu_dataframe", "hajimu_postgres", "hajimu_image", "hajimu_plot", "hajimu_zip", "hajimu_python", "hajimu_browser", "hajimu_pdf")) {
+    if ($name -in @("hajimu_sqlite", "hajimu_dataframe", "hajimu_postgres", "hajimu_image", "hajimu_plot", "hajimu_zip", "hajimu_python", "hajimu_browser", "hajimu_pdf", "hajimu_jobs", "hajimu_exchange")) {
       if (-not $env:HJP_RUNTIME) { throw "Set HJP_RUNTIME to the UCRT64 bin directory" }
       $env:Path = "$cleanPath;$env:HJP_RUNTIME"
     }
