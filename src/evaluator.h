@@ -26,7 +26,13 @@
 typedef struct {
     char *source;       // ソースコード
     ASTNode *ast;       // AST
+    char *path;
+    bool ready, namespaced;
+    Value exports;
+    uint64_t scope_id; // 直接importの評価スコープの識別子
 } ImportedModule;
+
+typedef struct { uint64_t scope_id; char *alias; int module_index; } ImportedBinding;
 
 typedef struct {
     const char *path;
@@ -117,6 +123,11 @@ typedef struct {
     ImportedPathEntry *imported_path_entries;
     int imported_path_entry_count;
     int imported_path_entry_capacity;
+    const char *active_import_paths[128];
+    int active_import_depth;
+    char *entry_import_path;
+    ImportedBinding *imported_bindings;
+    int imported_binding_count, imported_binding_capacity;
     
     // C拡張プラグインマネージャ
     PluginManager plugin_manager;

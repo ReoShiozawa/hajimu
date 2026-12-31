@@ -32,6 +32,9 @@ static uint32_t hash_string(const char *s) {
 // 環境の作成・解放
 // =============================================================================
 
+#include <stdatomic.h>
+static atomic_uint_fast64_t next_import_scope_id=1;
+
 Environment *env_new(Environment *parent) {
     Environment *env = calloc(1, sizeof(Environment));
     if (env == NULL) return NULL;
@@ -48,6 +51,7 @@ Environment *env_new(Environment *parent) {
         gc_track(g_gc, env);
     }
     
+    env->import_scope_id=atomic_fetch_add(&next_import_scope_id,1);
     return env;
 }
 
