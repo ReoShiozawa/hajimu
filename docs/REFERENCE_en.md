@@ -693,6 +693,7 @@ Numeric vectors store only numbers in contiguous memory. They are less flexible 
 | `nbytes(vector)` | Return logical byte size based on dtype |
 | `storage_bytes(vector)` | Return the current internal storage byte size |
 | `astype(vector, dtype)` | Return a vector converted to `"f64"`, `"f32"`, `"i64"`, `"i32"`, or `"bool"` |
+| `astype_checked(vectorOrMatrix, dtype [, allowRounding])` | Checked conversion (rejects implicit truncation and saturation) |
 | `zeros(length)` | Create a zero-filled numeric vector |
 | `ones(length)` | Create a one-filled numeric vector |
 | `range_vector(end)` | Numeric vector from `0` to `end` exclusive |
@@ -737,6 +738,9 @@ Numeric vectors store only numbers in contiguous memory. They are less flexible 
 | `dot(vector1, vector2)` | Dot product |
 | `describe(vector)` | Return count, mean, std, min, and max as a dictionary |
 | `is_vector(value)` | Check whether a value is a numeric vector |
+
+`astype_checked` validates every element before allocating a converted copy. It rejects non-finite values for all targets, out-of-range or fractional integers, and negative zero for integer/bool targets. The checked i64 range is ±(2^53−1), since language scalars are binary64; source i64 values outside that range are also rejected. f32 conversion must be exact unless the third argument is explicitly true; even then, overflow and nonzero-to-zero underflow are rejected. Errors include the offending zero-based index or row/column. Evaluation does not recover precision lost before conversion. Ordinary `astype` still supports truncation and saturation; overflowing i64 writes now clamp directly to the stored 64-bit boundary without an out-of-range C cast.
+
 
 Japanese aliases: `ベクトル`, `配列化`, `データ型`, `データ型サイズ`, `論理バイト数`, `保存バイト数`, `型変換`, `ゼロ配列`, `一配列`, `範囲ベクトル`, `ベクトル合計`, `平均`, `分散`, `標準偏差`, `分位点`, `中央値`, `標準化`, `Zスコア`, `ノルム`, `最小最大スケール`, `クリップ`, `共分散`, `相関`, `ヒストグラム`, `訓練テスト分割`, `欠損削除`, `欠損補完`, `NaNか`, `平均二乗誤差`, `平均絶対誤差`, `決定係数`, `正解率`, `適合率`, `再現率`, `F1スコア`, `混同行列`, `最大`, `最小`, `ベクトル加算`, `ベクトル減算`, `ベクトル乗算`, `ベクトル除算`, `ベクトル絶対値`, `ベクトル平方根`, `ベクトル正弦`, `ベクトル余弦`, `ベクトル対数`, `内積`, `数値ベクトルか`
 

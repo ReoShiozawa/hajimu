@@ -19,6 +19,8 @@
 #include <math.h>
 #include <time.h>
 #include <errno.h>
+#include <float.h>
+#include <limits.h>
 
 #if defined(HAJIMU_USE_ACCELERATE)
 #  include <Accelerate/Accelerate.h>
@@ -191,6 +193,7 @@ static Value builtin_dtype_size(int argc, Value *argv);
 static Value builtin_nbytes(int argc, Value *argv);
 static Value builtin_storage_bytes(int argc, Value *argv);
 static Value builtin_astype(int argc, Value *argv);
+static Value builtin_astype_checked(int argc, Value *argv);
 static Value builtin_to_number(int argc, Value *argv);
 static Value builtin_to_string(int argc, Value *argv);
 static Value builtin_to_array(int argc, Value *argv);
@@ -715,6 +718,8 @@ static const BuiltinEntry builtin_entries[] = {
     {"storage_bytes", builtin_storage_bytes, 1, 1},
     {"型変換", builtin_astype, 2, 2},
     {"astype", builtin_astype, 2, 2},
+    {"型安全変換", builtin_astype_checked, 2, 3},
+    {"astype_checked", builtin_astype_checked, 2, 3},
     {"数値化", builtin_to_number, 1, 1},
     {"to_number", builtin_to_number, 1, 1},
     {"文字列化", builtin_to_string, 1, 1},
@@ -4493,6 +4498,113 @@ static Value builtin_astype(int argc, Value *argv) {
     builtin_runtime_error("astype の第1引数は数値ベクトルまたは行列でなければなりません（実際: %s）",
                           value_type_name(argv[0].type));
     return value_null();
+}
+
+// 言語の数値は倍精度なので、プラグインと交換する整数も安全に往復できる範囲に限る。
+#define CHECKED_SAFE_INTEGER INT64_C(9007199254740991)
+
+static const char *checked_numeric_reason(double n, NumericDType dtype, bool rounding) {
+    if (!isfinite(n)) return "non_finite";
+    if (dtype == NUMERIC_DTYPE_F32) {
+        if (fabs(n) > FLT_MAX) return "range";
+        float reduced = (float)n;
+        if (n != 0.0 && reduced == 0.0f) return "underflow";
+        if (!rounding && (double)reduced != n) return "inexact";
+    } else if (dtype == NUMERIC_DTYPE_I32 || dtype == NUMERIC_DTYPE_I64 ||
+               dtype == NUMERIC_DTYPE_BOOL) {
+        if (n == 0.0 && signbit(n)) return "negative_zero";
+        if (trunc(n) != n) return "fractional";
+        double lo = dtype == NUMERIC_DTYPE_BOOL ? 0 :
+                    dtype == NUMERIC_DTYPE_I32 ? INT32_MIN : -(double)CHECKED_SAFE_INTEGER;
+        double hi = dtype == NUMERIC_DTYPE_BOOL ? 1 :
+                    dtype == NUMERIC_DTYPE_I32 ? INT32_MAX : (double)CHECKED_SAFE_INTEGER;
+        if (n < lo || n > hi) return "range";
+    }
+    return NULL;
+}
+
+// i64の外部バッファをいったんdoubleにすると、既にここで精度が失われ得る。
+// 数値として取り出す前に元の保存値をチェックする。
+static bool checked_source_i64(NumericDType dtype, const void *data, int index) {
+    if (dtype != NUMERIC_DTYPE_I64) return true;
+    int64_t n = ((const int64_t *)data)[index];
+    return n >= -CHECKED_SAFE_INTEGER && n <= CHECKED_SAFE_INTEGER;
+}
+
+static Value builtin_astype_checked(int argc, Value *argv) {
+    NumericDType dtype;
+    Value *src = &argv[0];
+    if (argv[1].type != VALUE_STRING ||
+        (size_t)argv[1].string.byte_length != strlen(argv[1].string.data) ||
+        !numeric_dtype_from_name(argv[1].string.data, &dtype) ||
+        (argc == 3 && argv[2].type != VALUE_BOOL)) {
+        builtin_runtime_error("astype_checked: dtype または丸め許可の引数が不正です (argument)");
+        return value_null();
+    }
+    bool rounding = argc == 3 && argv[2].boolean;
+    if (rounding && dtype != NUMERIC_DTYPE_F32) {
+        builtin_runtime_error("astype_checked: 丸め許可は f32 のみに指定できます (argument)");
+        return value_null();
+    }
+
+    bool vector = src->type == VALUE_NUMERIC_ARRAY;
+    bool matrix = src->type == VALUE_MATRIX;
+    if (!vector && !matrix) {
+        builtin_runtime_error("astype_checked: 数値ベクトルまたは行列が必要です (argument)");
+        return value_null();
+    }
+    int rows = vector ? 1 : src->matrix.rows;
+    int cols = vector ? src->numeric_array.length : src->matrix.cols;
+    NumericDType source_type = vector ? src->numeric_array.dtype : src->matrix.dtype;
+    const void *source_data = vector ? src->numeric_array.data : src->matrix.data;
+    int item_size = numeric_dtype_size(dtype);
+    if (rows < 0 || cols < 0 ||
+        (int64_t)rows * cols > INT_MAX ||
+        (uint64_t)rows * (uint64_t)cols > SIZE_MAX / (size_t)item_size ||
+        (rows > 0 && cols > 0 && source_data == NULL)) {
+        builtin_runtime_error("astype_checked: バッファ形状が不正、または大きすぎます (range)");
+        return value_null();
+    }
+
+    // 先にすべて検査する。途中のエラーで変更済みの配列が外に出ない。
+    for (int r = 0; cols > 0 && r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            int index = vector ? c : src->matrix.offset + r * src->matrix.row_stride +
+                                     c * src->matrix.col_stride;
+            const char *reason = NULL;
+            if (!checked_source_i64(source_type, source_data, index)) {
+                reason = "unsafe_integer";
+            } else {
+                double n = vector ? numeric_array_get(src,c) : matrix_get(src,r,c);
+                reason = checked_numeric_reason(n,dtype,rounding);
+            }
+            if (reason) {
+                if (vector) {
+                    builtin_runtime_error("astype_checked: 要素[%d] を %s に変換できません (%s)",
+                                          c, numeric_dtype_name(dtype), reason);
+                } else {
+                    builtin_runtime_error("astype_checked: 要素[%d,%d] を %s に変換できません (%s)",
+                                          r, c, numeric_dtype_name(dtype), reason);
+                }
+                return value_null();
+            }
+        }
+    }
+
+    Value result = vector ? value_numeric_array_with_dtype(cols,dtype) :
+                            value_matrix_with_dtype(rows,cols,dtype);
+    if (result.type == VALUE_NULL || (vector && result.numeric_array.data == NULL)) {
+        value_free(&result);
+        builtin_runtime_error("astype_checked: 変換用バッファを確保できません (memory)");
+        return value_null();
+    }
+    for (int r = 0; cols > 0 && r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (vector) numeric_array_push(&result, numeric_array_get(src,c));
+            else matrix_set(&result,r,c,matrix_get(src,r,c));
+        }
+    }
+    return result;
 }
 
 static Value builtin_to_array(int argc, Value *argv) {

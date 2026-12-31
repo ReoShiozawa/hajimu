@@ -18,6 +18,7 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `論理バイト数`, `nbytes` | 1 |  |
 | `保存バイト数`, `storage_bytes` | 1 |  |
 | `型変換`, `astype` | 2 |  |
+| `型安全変換`, `astype_checked` | 2..3 | `data: vector \| matrix, dtype: string, allowRounding?: boolean` |
 | `数値化`, `to_number` | 1 |  |
 | `文字列化`, `to_string` | 1 | `value: any` |
 | `配列化`, `to_array` | 1 |  |

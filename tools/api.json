@@ -204,6 +204,22 @@
         "型変換"
       ]
     },
+    "型安全変換": {
+      "min": 2,
+      "max": 3,
+      "aliases": [
+        "astype_checked"
+      ],
+      "args": "data: vector | matrix, dtype: string, allowRounding?: boolean"
+    },
+    "astype_checked": {
+      "min": 2,
+      "max": 3,
+      "aliases": [
+        "型安全変換"
+      ],
+      "args": "data: vector | matrix, dtype: string, allowRounding?: boolean"
+    },
     "数値化": {
       "min": 1,
       "max": 1,

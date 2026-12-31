@@ -25,6 +25,7 @@ const typed = {
   len:'value: string | array | vector | tensor', typeof:'value: any', to_string:'value: any',
   sqrt:'value: number', abs:'value: number', floor:'value: number', ceil:'value: number',
   test:'name: string, callback: function', expect_error:'callback: function',
+  astype_checked:'data: vector | matrix, dtype: string, allowRounding?: boolean',
   sleep:'seconds: number', print:'...values: any'
 };
 const lines = [

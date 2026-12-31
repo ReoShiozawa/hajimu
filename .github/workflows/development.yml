@@ -70,6 +70,9 @@ jobs:
           emsdk-version: 5.0.5
           actions-cache-folder: emsdk-cache
       - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
-      - run: make -j4
+      - run: |
+          make -j4
+          make wasm WASM_OUT_DIR=build/wasm
+          HAJIMU_WASM_JS="$PWD/build/wasm/hajimu_wasm.js" make test-checked-numeric
       - run: make wasm WASM_OUT_DIR=build/wasm
       - run: HAJIMU_WASM_JS="$PWD/build/wasm/hajimu_wasm.js" make test-json
