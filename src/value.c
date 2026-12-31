@@ -11,6 +11,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <limits.h>
+#include <float.h>
 
 #define VALUE_INITIAL_CAPACITY 8
 
@@ -103,26 +104,6 @@ int numeric_dtype_size(NumericDType dtype) {
     }
 }
 
-static double numeric_cast_for_dtype(double value, NumericDType dtype) {
-    switch (dtype) {
-        case NUMERIC_DTYPE_F32:
-            return (double)(float)value;
-        case NUMERIC_DTYPE_I64:
-            if (isnan(value)) return 0.0;
-            return (double)(int64_t)value;
-        case NUMERIC_DTYPE_I32:
-            if (isnan(value)) return 0.0;
-            if (value > (double)INT32_MAX) return (double)INT32_MAX;
-            if (value < (double)INT32_MIN) return (double)INT32_MIN;
-            return (double)(int32_t)value;
-        case NUMERIC_DTYPE_BOOL:
-            return value != 0.0 && !isnan(value) ? 1.0 : 0.0;
-        case NUMERIC_DTYPE_F64:
-        default:
-            return value;
-    }
-}
-
 static size_t numeric_buffer_bytes(int capacity, NumericDType dtype) {
     if (capacity <= 0) return 0;
     return (size_t)capacity * (size_t)numeric_dtype_size(dtype);
@@ -148,25 +129,32 @@ static double numeric_read_at(const void *data, NumericDType dtype, int index) {
 
 static void numeric_write_at(void *data, NumericDType dtype, int index, double value) {
     if (data == NULL || index < 0) return;
-    double casted = numeric_cast_for_dtype(value, dtype);
     switch (dtype) {
         case NUMERIC_DTYPE_F64:
-            ((double *)data)[index] = casted;
+            ((double *)data)[index] = value;
             break;
         case NUMERIC_DTYPE_F32:
-            ((float *)data)[index] = (float)casted;
+            // double→float と整数化で表現範囲を越えるC変換を直接行わない。
+            ((float *)data)[index] = value > FLT_MAX ? INFINITY :
+                                     value < -FLT_MAX ? -INFINITY : (float)value;
             break;
         case NUMERIC_DTYPE_I64:
-            ((int64_t *)data)[index] = (int64_t)casted;
+            // INT64_MAX を double にすると 2^63 になり、int64_t への変換が未定義。
+            // 飽和時は double を介さず境界値を格納する。
+            ((int64_t *)data)[index] = isnan(value) ? 0 :
+                        value >= 0x1p63 ? INT64_MAX :
+                        value <= -0x1p63 ? INT64_MIN : (int64_t)value;
             break;
         case NUMERIC_DTYPE_I32:
-            ((int32_t *)data)[index] = (int32_t)casted;
+            ((int32_t *)data)[index] = isnan(value) ? 0 :
+                        value > INT32_MAX ? INT32_MAX :
+                        value < INT32_MIN ? INT32_MIN : (int32_t)value;
             break;
         case NUMERIC_DTYPE_BOOL:
-            ((uint8_t *)data)[index] = casted != 0.0 ? 1u : 0u;
+            ((uint8_t *)data)[index] = value != 0.0 && !isnan(value) ? 1u : 0u;
             break;
         default:
-            ((double *)data)[index] = casted;
+            ((double *)data)[index] = value;
             break;
     }
 }

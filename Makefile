@@ -199,12 +199,16 @@ test-tooling: $(TARGET) $(APP_HOST)
 	node tests/developer_cli.test.cjs
 	node tests/publish.test.cjs
 
-test-conformance: $(TARGET) test-json
+test-conformance: $(TARGET) test-json test-checked-numeric
 	node tests/conformance/equivalence.test.cjs
 
 .PHONY: test-json
 test-json: $(TARGET)
 	node tests/json.test.cjs
+
+.PHONY: test-checked-numeric
+test-checked-numeric: $(TARGET)
+	node tests/numeric_checked.test.cjs
 
 test-abi: $(TARGET) test-registry
 	node tests/plugin_abi.test.cjs
