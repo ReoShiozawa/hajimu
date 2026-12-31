@@ -12,6 +12,7 @@
 #include "environment.h"
 #include "plugin.h"
 #include <stdbool.h>
+#include <stdatomic.h>
 
 // =============================================================================
 // 定数
@@ -56,6 +57,7 @@ typedef struct {
     bool breaking;              // break中
     bool continuing;            // continue中
     Value return_value;         // return値
+    const atomic_bool *cancel_requested; // 非同期ユーザー関数の協調取消。借用。
     
     // 例外処理
     bool throwing;              // 例外発生中

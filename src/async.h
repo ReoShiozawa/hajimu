@@ -12,6 +12,7 @@
 #include "value.h"
 #include <pthread.h>
 #include <stdbool.h>
+#include <stdatomic.h>
 
 // =============================================================================
 // 定数
@@ -41,7 +42,8 @@ typedef enum {
     TASK_PENDING,       // 待機中
     TASK_RUNNING,       // 実行中
     TASK_COMPLETED,     // 完了
-    TASK_FAILED         // 失敗
+    TASK_FAILED,        // 失敗
+    TASK_CANCELLED      // 取消（結果を公開しない）
 } TaskStatus;
 
 typedef struct {
@@ -55,6 +57,8 @@ typedef struct {
     char error_message[1024];    // エラーメッセージ
     bool used;                  // 使用中フラグ
     bool use_pool;              // スレッドプール使用フラグ
+    atomic_bool cancel_requested;
+    bool waiter_active;         // 消費者は一度に1つ。task_mutexで保護。
     
     // 条件変数待機（ポーリングの代わり）
     pthread_mutex_t completion_mutex;
@@ -241,6 +245,7 @@ Value builtin_async_run(int argc, Value *argv);
 
 /** 待機(タスクID, タイムアウト秒=-1) → 結果値 */
 Value builtin_async_await(int argc, Value *argv);
+Value builtin_async_await_result(int argc, Value *argv);
 
 /** 待機全(タスクID配列) → 結果配列 */
 Value builtin_async_await_all(int argc, Value *argv);

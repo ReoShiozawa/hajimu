@@ -1294,6 +1294,11 @@ Returns `"実行中"` (running), `"完了"` (done), or `"エラー"` (error).
 
 ---
 
+### `await_task_result(task [, timeoutSeconds])`
+
+Returns `{status,value,error}` with states completed, failed, cancelled, timeout, busy, unknown, or argument. A timeout does not consume the result. Completion is consumed once by one waiter. Zero is a poll, -1 is unlimited. `task_cancel` requests cooperative cancellation of running language tasks at AST boundaries; native blocking calls are not forcibly interrupted. Cancelled results are discarded, but prior side effects are not rolled back. Queue overflow fails instead of spawning unbounded fallback threads. Pool reconfiguration is refused while tasks are unfinished. Task IDs are not reused across evaluator generations.
+
+
 ## Parallel Execution
 
 ### `並列実行(fnArray)` — Run in Parallel

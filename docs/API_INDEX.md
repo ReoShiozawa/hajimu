@@ -192,6 +192,7 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `終了`, `exit_program` | 0..1 |  |
 | `非同期実行`, `async_run` | 1..* |  |
 | `待機`, `await_task` | 1..2 |  |
+| `待機結果`, `await_task_result` | 1..2 | `task: number, timeoutSeconds?: number` |
 | `全待機`, `await_all` | 1 |  |
 | `タスク状態`, `task_status` | 1 |  |
 | `競争待機`, `race` | 1 |  |
