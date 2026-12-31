@@ -36,6 +36,8 @@ Value builtin_json_encode(int argc, Value *argv);
 Value builtin_json_decode(int argc, Value *argv);
 Value builtin_json_decode_strict(int argc, Value *argv);
 Value builtin_read_json_strict(int argc, Value *argv);
+Value builtin_json_encode_deterministic(int argc, Value *argv);
+Value builtin_read_json_record_strict(int argc, Value *argv);
 
 // =============================================================================
 // 組み込み関数（HTTPクライアント）

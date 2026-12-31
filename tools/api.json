@@ -2542,6 +2542,38 @@
       ],
       "args": "path: string, maxBytes?: number, maxValues?: number, maxDepth?: number"
     },
+    "JSON決定的生成": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "json_encode_deterministic"
+      ],
+      "args": "value: any, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "json_encode_deterministic": {
+      "min": 1,
+      "max": 4,
+      "aliases": [
+        "JSON決定的生成"
+      ],
+      "args": "value: any, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "JSON一行厳密読込": {
+      "min": 2,
+      "max": 5,
+      "aliases": [
+        "read_json_record_strict"
+      ],
+      "args": "path: string, offset: number, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
+    "read_json_record_strict": {
+      "min": 2,
+      "max": 5,
+      "aliases": [
+        "JSON一行厳密読込"
+      ],
+      "args": "path: string, offset: number, maxBytes?: number, maxValues?: number, maxDepth?: number"
+    },
     "HTTP取得": {
       "min": 1,
       "max": 2,

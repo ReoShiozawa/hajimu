@@ -171,6 +171,8 @@ Arguments: * = variadic, ? = not recorded. Names on the same row are aliases.
 | `JSON解析`, `json_decode` | 1 |  |
 | `JSON厳密解析`, `json_decode_strict` | 1..4 | `text: string, maxBytes?: number, maxValues?: number, maxDepth?: number` |
 | `JSON厳密読込`, `read_json_strict` | 1..4 | `path: string, maxBytes?: number, maxValues?: number, maxDepth?: number` |
+| `JSON決定的生成`, `json_encode_deterministic` | 1..4 | `value: any, maxBytes?: number, maxValues?: number, maxDepth?: number` |
+| `JSON一行厳密読込`, `read_json_record_strict` | 2..5 | `path: string, offset: number, maxBytes?: number, maxValues?: number, maxDepth?: number` |
 | `HTTP取得`, `http_get` | 1..2 |  |
 | `HTTP送信`, `http_post` | 1..3 |  |
 | `HTTP更新`, `http_put` | 1..3 |  |
