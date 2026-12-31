@@ -29,7 +29,7 @@
       "commit": "0996aea2db65128c3413fedfb39295ba8563bc7f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_3d",
-      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
+      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1 libopengl0)",
       "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "OpenGLベースの3Dエンジン",
@@ -75,7 +75,7 @@
       "commit": "5ad67c77257839f541e617c59e988175ff0cf70f",
       "distribution": "source",
       "source": "ReoShiozawa/hajimu_engine_render",
-      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1)",
+      "linux_runtime": "SDL2, OpenGL (Ubuntu: libsdl2-2.0-0 libgl1 libopengl0)",
       "windows_runtime": "SDL2.dll, OpenGL",
       "macos_runtime": "Homebrew: brew install sdl2-compat",
       "description": "SDL2とOpenGLによる2D描画エンジン",
@@ -566,128 +566,6 @@
       "windows-x64": "8de6176cfd014a516a5034a28943858e2aa782f3746d0c753602ed3666e2cab3",
       "linux_runtime": "Ubuntu 24.04: libopenblas0",
       "windows_runtime": "MSYS2 UCRT64: openblas"
-    },
-    "hajimu_cam": {
-      "version": "0.1.0",
-      "commit": "8d4a33c37019377be686043bebaa035dbe38511d",
-      "source": "ReoShiozawa/hajimu_cam",
-      "description": "仮想工程と材料計画の幾何・数値ライブラリ",
-      "kind": "script"
-    },
-    "hajimu_cae": {
-      "version": "0.1.0",
-      "commit": "fcacfe6b62828feea09bcb7f333c1254076384f3",
-      "source": "ReoShiozawa/hajimu_cae",
-      "description": "はじむによる小規模線形有限要素解析",
-      "kind": "script"
-    },
-    "hajimu_drawing": {
-      "version": "0.1.0",
-      "commit": "295bdf9ca8111227542cd23c54c9b4dc349bfa78",
-      "source": "ReoShiozawa/hajimu_drawing",
-      "description": "精密投影からの図面・寸法中間表現とページ配置",
-      "kind": "script"
-    },
-    "hajimu_kinematics": {
-      "version": "0.1.0",
-      "commit": "dc6a1bdcfc53fa9e624b812ae9458fc922455a35",
-      "source": "ReoShiozawa/hajimu_kinematics",
-      "description": "純はじむの機構位置解と連続軌跡の保守的幾何評価",
-      "kind": "script"
-    },
-    "model": {
-      "version": "0.2.1",
-      "commit": "791c481b359d3d3047229e231acbf1bae1e5882d",
-      "source": "ReoShiozawa/hajimu_model",
-      "description": "部品定義・配置・依存順・改訂・BOMを純はじむで扱う",
-      "kind": "script"
-    },
-    "hajimu_pdm": {
-      "version": "0.1.0",
-      "commit": "1f2d01f1d16f231dcc8f5512cb48708bb6ced3fd",
-      "source": "ReoShiozawa/hajimu_pdm",
-      "description": "SQLiteによるローカル設計リビジョンとCAS保存",
-      "kind": "script"
-    },
-    "hajimu_model_api": {
-      "version": "0.1.0",
-      "commit": "05aab8e915bf9361e0225b58fd1d36ec02754fa1",
-      "source": "ReoShiozawa/hajimu_model_api",
-      "description": "設計スナップショット・読取照会・承認付き確定の共通契約",
-      "kind": "script"
-    },
-    "hajimu_jobs": {
-      "version": "0.1.0",
-      "commit": "530aa18e3bfbb61273297753ff4103c0acd7b98f",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_jobs",
-      "description": "ローカル処理の待ち行列・期限・世代管理",
-      "windows_runtime": "UCRT64: libgcc_s_seh-1.dll, libstdc++-6.dll, libwinpthread-1.dll",
-      "linux-x64": "bb12305ded2c6aa1d467cc0d9bd992e666f5d9c42169dd9250db847c7a58b28a",
-      "macos-arm64": "f9cd16f11a61d767a93fe1f1bf02253f4979e823621512eca7e91bd68bfa0eed",
-      "windows-x64": "23138653ed919f7301f37c007d2b2039721c22b56014c3f4b33ba3b302a2b26f"
-    },
-    "hajimu_exchange": {
-      "version": "0.1.0",
-      "commit": "9e1a1d8de1ce106de369d8e207eccab6402781b9",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_exchange",
-      "description": "三角形メッシュと2D図面の制限付き幾何データ交換",
-      "macos_runtime": "macOS 26+: brew install json-c libarchive",
-      "linux_runtime": "Ubuntu 22.04: libarchive13 libjson-c5 libxml2",
-      "windows_runtime": "UCRT64: libarchive-13.dll, libjson-c-5.dll, libxml2-16.dll, libgcc_s_seh-1.dll, libstdc++-6.dll, libwinpthread-1.dll",
-      "linux-x64": "2d76c8685f4d043ed8bef59dbf68f9ace7e0c78a190a83cbc3d97b3c1310844c",
-      "macos-arm64": "8cabe84641fdf358702f9b7bbc099da0250d50057fc0a13876845154d19fcf57",
-      "windows-x64": "29d53c944c8df7570648991a549b2a23bd4fe8800de7a18802c0827bf6d6f163"
-    },
-    "hajimu_webview": {
-      "version": "0.1.0",
-      "commit": "fb1f9d8b6ad929afbad5f337e31569d785d1b98b",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_webview",
-      "description": "macOSローカル資産向けWKWebViewと型付きRPC",
-      "macos-arm64": "f84c7d7bab754bb62cdbfcc6370535ab8259142bda2bd72f733cc046f3966013",
-      "targets": [
-        "macos-arm64"
-      ]
-    },
-    "hajimu_system": {
-      "version": "0.1.0",
-      "commit": "3bd7b3f1a8775bfbe29656291b79111a98952030",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_system",
-      "description": "ヘッドレスのバイナリdata・プロセス・ファイル基盤",
-      "macos-arm64": "f85451bf6e44f468cc434d0e26cb1cb84b6f20f100d8b021c052bf3c6630390a",
-      "linux-x64": "8e262d3ac5feff333ecfa0b3312589d0d819311fe7a016a4f58411efcbcfdffb",
-      "targets": [
-        "macos-arm64",
-        "linux-x64"
-      ]
-    },
-    "hajimu_mcp": {
-      "macos_runtime": "Homebrew: json-c",
-      "linux_runtime": "Ubuntu 24.04: libjson-c5",
-      "version": "0.1.0",
-      "commit": "2e430783fbc8302c311081885e94f13a6eca2978",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_mcp",
-      "description": "ローカルstdio JSON-RPC / MCP",
-      "macos-arm64": "38b8edda0143bdaaa8c0b41d5c6e86c6b852c352e568efb6cfd711a67bf39c2e",
-      "linux-x64": "b8edb2cb328a37143540df1949ebc7655ea3dc3b0cf8f0fc94fc268c93c12768",
-      "targets": [
-        "macos-arm64",
-        "linux-x64"
-      ]
-    },
-    "mesh": {
-      "targets": ["macos-arm64", "linux-x64"],
-      "version": "0.22.0",
-      "commit": "f9c572d6f91a42063b7fd637d79b88124c860674",
-      "distribution": "source",
-      "source": "ReoShiozawa/hajimu_mesh",
-      "description": "三角形メッシュの対話編集と形状検査・共有メッシュ計測",
-      "macos-arm64": "2d4ee73da6bc8e84f94bd824408107b1498dcbc167f81785372cf08ef4b991e8",
-      "linux-x64": "4b3aafd7dbb71c315bb5484e36b84ac65830037d044263b9eab4db5f23c6612b"
     }
   }
 }

@@ -2,9 +2,6 @@
 const {execFileSync} = require('node:child_process');
 const registry = require('../registry/index.json').packages;
 const deps = {
-  hajimu_exchange:['json-c libarchive','libarchive13t64 libjson-c5 libxml2','libarchive json-c libxml2 gcc-libs libwinpthread'],
-  hajimu_jobs:['','','gcc-libs libwinpthread'],
-  hajimu_mcp:['json-c','libjson-c5',''],
   hajimu_auth:['libsodium openssl@3','libsodium23 libssl3t64 libcurl4t64','libsodium openssl curl'],
   hajimu_crypto:['libsodium','libsodium23','libsodium'],
   hajimu_datetime:['icu4c@78','libicu74','icu'],
@@ -17,8 +14,8 @@ const deps = {
   hajimu_signal:['','libopenblas0','openblas'],
   jp_cel:['','zlib1g','zlib'],
   engine_core:['','','libwinpthread'],
-  engine_render:['sdl2-compat','libsdl2-2.0-0 libgl1','SDL2'],
-  engine_3d:['sdl2-compat','libsdl2-2.0-0 libgl1','SDL2'],
+  engine_render:['sdl2-compat','libsdl2-2.0-0 libgl1 libopengl0','SDL2'],
+  engine_3d:['sdl2-compat','libsdl2-2.0-0 libgl1 libopengl0','SDL2'],
   hajimu_web:['','zlib1g','zlib'],
   hajimu_discord:['','libopus0 libsodium23 libssl3t64 libcurl4t64','openssl opus libsodium curl'],
   hajimu_sqlite:['','libsqlite3-0','sqlite3'],

@@ -24,7 +24,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y xvfb xauth libcurl4-openssl-dev libsdl2-dev libgl-dev libfreetype-dev libopus-dev libsodium-dev libssl-dev zlib1g-dev ninja-build libpq-dev libsqlite3-dev libmagickwand-dev libpangocairo-1.0-0 libarchive-dev libpython3.12 libopenblas0 libxml2 libicu74 libyaml-0-2 libcairo2 libjson-c5
+          sudo apt-get install -y xvfb xauth libcurl4-openssl-dev libsdl2-dev libgl-dev libopengl0 libfreetype-dev libopus-dev libsodium-dev libssl-dev zlib1g-dev ninja-build libpq-dev libsqlite3-dev libmagickwand-dev libpangocairo-1.0-0 libarchive-dev libpython3.12 libopenblas0 libxml2 libicu74 libyaml-0-2 libcairo2 libjson-c5
       - uses: msys2/setup-msys2@v2
         if: runner.os == 'Windows'
         with:
