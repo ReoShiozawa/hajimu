@@ -418,3 +418,11 @@ uninstall:
 
 .PHONY: all run hello factorial fibonacci test test-dual test-sha256 test-package test-tooling test-conformance test-abi test-embed embed fuzz-parser bench clean debug release linalg-blas rebuild help \
         install uninstall windows windows-installer clean-windows wasm clean-wasm
+
+# CAD等で使う文書交換と、評価済み配列レシーバの所有権移譲の契約。
+# HAJIMU_LEGACY_BIN, HAJIMU_WASM_JS は検証済みの実バイナリを任意で指定する。
+.PHONY: test-typed-document-contract
+test-typed-document-contract: $(TARGET)
+	HAJIMU_BIN="$(abspath $(TARGET))" node tests/typed_document_contract.test.cjs
+	HAJIMU_BIN="$(abspath $(TARGET))" node tests/owned_index_integration.test.cjs
+	HAJIMU_BIN="$(abspath $(TARGET))" node tests/typed_abi_contract.test.cjs
