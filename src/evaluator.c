@@ -2729,9 +2729,22 @@ static Value evaluate_index(Evaluator *eval, ASTNode *node) {
     if (!eval->had_error && !eval->throwing) index = evaluate(eval, node->index.index);
     if (!eval->had_error && !eval->throwing) {
         result = evaluate_index_value(eval, node, array, index);
-        /* 配列・辞書の要素は借用値なので、レシーバ解放前に独立した値にする。 */
-        if (array.type == VALUE_ARRAY || array.type == VALUE_DICT)
+        /* 通常の識別子評価は配列全体を独立した値にコピー済み。
+         * その一時配列から選んだ要素の所有権だけを移せば、二重コピーは不要。
+         * 呼出し/プラグインの戻り値、辞書、数値行列のview等にはこの経路を拡張しない。
+         * 添字の評価順（副作用・取消を含む）は変えず、環境の値への借用もしない。
+         */
+        if (array.type == VALUE_ARRAY && node->index.array->type == NODE_IDENTIFIER &&
+            !eval->had_error && !eval->throwing &&
+            (result.type == VALUE_ARRAY || result.type == VALUE_NUMERIC_ARRAY ||
+             result.type == VALUE_STRING || result.type == VALUE_TENSOR)) {
+            // evaluate_index_value() が検査済みの添字。破棄する一時配列から要素を切り離す。
+            int slot = (int)index.number;
+            if (slot < 0) slot += array.array.length;
+            array.array.elements[slot] = value_null();
+        } else if (array.type == VALUE_ARRAY || array.type == VALUE_DICT) {
             result = value_copy(result);
+        }
     }
     value_free(&index);
     value_free(&array);

@@ -1,0 +1,69 @@
+# 借用の最適化ではない。すでにコピー済みの一時レシーバから値だけを移す。
+var model_values=[[1,2], [3,4], ["日本🌍語","example"], [vector([10,20])], [tensor([[1,2],[3,4]])]]
+var selected=model_values[0]
+selected[1]=99
+assert(model_values[0][1]==2, "alias")
+var negative=model_values[-3]
+negative[0]="changed"
+assert(model_values[2][0]=="日本🌍語", "string alias")
+var v=model_values[3]
+var vec=v[0]
+vec[0]=90
+assert(model_values[3][0][0]==10, "vector alias")
+var z=model_values[4][0]
+assert(tensor_sum(z)==10, "tensor value")
+
+# 添字を評価する途中でレシーバを差し替える。先に評価された配列のスナップショットが結果。
+var rows=[[101,102],[201,202]]
+function mutate():
+    rows=[[301],[401]]
+    return 1
+end
+var before=rows[mutate()]
+assert(before[0]==201,"receiver snapshot")
+
+# リテラル/関数呼出し/辞書のレシーバは従来のコピー経路のまま。
+var lit=[[1,2],[3,4]][0]
+assert(lit[1]==2,"literal fallback")
+function make_rows():
+    return [[4,5],[6,7]]
+end
+var returned=make_rows()[1]
+assert(returned[0]==6,"call fallback")
+var dictionary={"rows":[[7,8]]}
+var from_dict=dictionary["rows"][0]
+from_dict[0]=100
+assert(dictionary["rows"][0][0]==7,"dict fallback")
+var exception_caught=false
+function raises():
+    throw "during index evaluation"
+end
+try:
+    var broken=rows[raises()]
+catch error:
+    exception_caught=true
+end
+assert(exception_caught and rows[0][0]==301,"callback exception")
+var failed=false
+try:
+    var x=model_values[999]
+catch problem:
+    failed=true
+end
+assert(failed,"out-of-bounds")
+var closure_result=[]
+function escape(a):
+    return a[0]
+end
+var escaped=escape([[22,33]])
+assert(escaped[1]==33,"escaped result")
+var retained=[]
+for i from 1 to 1024:
+    var packed=[[i,2],[3,4]]
+    var ret=packed[0]
+    if i==1024 then
+        retained=ret
+    end
+end
+assert(retained[0]==1024,"GC lifetime")
+print("owned index transfer passed")
